@@ -111,8 +111,12 @@ test("写回后再读：readModelSettingsState 与写入的勾选一致（round 
 test("buildModelSettingsRoutes：读状态 / 写过滤的 HTTP 语义与错误信封", async () => {
   const { dir, configPath } = tmpConfig();
   try {
+    const refreshes = [];
     const byPath = Object.fromEntries(
-      buildModelSettingsRoutes({ configPath, loadCatalog: async () => CATALOG }).map((r) => [r.path, r]),
+      buildModelSettingsRoutes({
+        configPath,
+        loadCatalog: async (opts) => { refreshes.push(opts?.refresh === true); return CATALOG; },
+      }).map((r) => [r.path, r]),
     );
     const req = (path, method, body) => new Request(`http://local${path}`, {
       method,
@@ -124,6 +128,12 @@ test("buildModelSettingsRoutes：读状态 / 写过滤的 HTTP 语义与错误�
     assert.equal(res.status, 200);
     assert.equal(payload.ok, true);
     assert.equal(payload.value.models.length, 3);
+    assert.equal(refreshes[0], false, "普通读取走缓存");
+
+    res = await byPath[MODELS_ROUTE_PATH].fetch(req(MODELS_ROUTE_PATH + "?refresh=1", "GET"));
+    payload = await res.json();
+    assert.equal(payload.ok, true);
+    assert.equal(refreshes[1], true, "?refresh=1 必须把强制刷新传到目录加载器");
 
     res = await byPath[FILTER_ROUTE_PATH].fetch(req(FILTER_ROUTE_PATH, "PUT", JSON.stringify({ selected: ["opencode-go/paid"] })));
     payload = await res.json();

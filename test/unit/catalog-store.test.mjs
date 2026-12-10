@@ -5,11 +5,15 @@ import { dirname, join, resolve } from "node:path";
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
-  readCache, writeCache, runModelsCli, loadCatalog, CACHE_TTL_MS,
+  readCache, writeCache, runModelsCli, loadCatalog, CACHE_TTL_MS, MODELS_ARGS,
 } from "../../lib/catalog-store.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_MODELS = resolve(here, "..", "fixtures", "fake-models.mjs");
+
+test("MODELS_ARGS 必须带 --standalone（避免后台常驻 serve 进程）", () => {
+  assert.deepEqual([...MODELS_ARGS], ["--standalone", "models"]);
+});
 
 function tmp() { return mkdtempSync(join(tmpdir(), "ocbridge-cat-")); }
 
@@ -81,6 +85,23 @@ test("loadCatalog: static 缓存不算新鲜，立即重试并升级为 cli 缓�
     assert.equal(fetched, true, "static 快照后必须重新抓取，不能按 24h TTL 命中");
     assert.ok(models.some((m) => m.id === "opencode/fresh-one"));
     assert.equal(readCache(path).source, "cli");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("loadCatalog: refresh=true 跳过新鲜缓存并重新抓取（面板刷新）", async () => {
+  const dir = tmp();
+  try {
+    const path = join(dir, "models.json");
+    writeCache(path, { source: "cli", fetchedAt: new Date().toISOString(), models: [{ id: "cached/one", name: "cached/one" }] });
+    let calls = 0;
+    const models = await loadCatalog({
+      cachePath: path,
+      refresh: true,
+      fetchModels: () => { calls += 1; return [{ id: "new/one", name: "new/one" }]; },
+    });
+    assert.equal(calls, 1, "refresh=true 必须真正重跑 fetch，即使缓存未过期");
+    assert.ok(models.some((m) => m.id === "new/one"));
+    assert.equal(readCache(path).models.some((m) => m.id === "new/one"), true, "抓取结果要写回缓存");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

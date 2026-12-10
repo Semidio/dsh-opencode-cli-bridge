@@ -205,10 +205,10 @@ window.__ModuleLoader__.load({
     }
 
     // ---- 数据访问 ----
-    async function loadState() {
+    async function loadState(refresh) {
       let res;
       try {
-        res = await fetch(MODELS_URL, { method: "GET" });
+        res = await fetch(refresh ? MODELS_URL + "?refresh=1" : MODELS_URL, { method: "GET" });
       } catch (e) {
         throw new Error(t("serviceDown"));
       }
@@ -363,11 +363,11 @@ window.__ModuleLoader__.load({
       }, []);
       React.useEffect(() => () => { if (statusTimer.current) clearTimeout(statusTimer.current); }, []);
 
-      const load = React.useCallback(async () => {
+      const load = React.useCallback(async (refresh = false) => {
         setBusy(true);
         clearStatus();
         try {
-          const value = await loadState();
+          const value = await loadState(refresh);
           const visible = new Set(value.models.filter((m) => m.visible).map((m) => m.id));
           setState(value);
           setChecked(new Set(visible));
@@ -378,7 +378,8 @@ window.__ModuleLoader__.load({
           setBusy(false);
         }
       }, [clearStatus, flash]);
-      React.useEffect(() => { void load(); }, [load]);
+      // 首次打开强制刷新目录：`opencode models` 的结果变了，面板要立刻能看到。
+      React.useEffect(() => { void load(true); }, [load]);
 
       const models = state ? state.models : [];
       const q = query.trim().toLowerCase();
@@ -447,7 +448,7 @@ window.__ModuleLoader__.load({
             className: "obm-btn", disabled: busy,
             onClick: () => {
               if (dirty && !window.confirm(t("reloadConfirm", { n: dirtyCount }))) return;
-              void load();
+              void load(true);
             },
           }, t("reload")),
           h("span", { className: "obm-count" }, q === ""

@@ -95,6 +95,41 @@ test("OpenCode v2 argv：思考强度折进 --model provider/model#variant，无
   }
 });
 
+test("OpenCode v2 argv：默认带 --thinking；新会话归档，续接会话不归档", async () => {
+  // 新会话：--thinking + --archived
+  const fresh = baseOpts("normal");
+  const freshArgsFile = join(fresh.dir, "args.jsonl");
+  process.env.FAKE_LOG_ARGS = freshArgsFile;
+  try {
+    const r = await runCliBridge(fresh.opts);
+    assert.equal(r.finishReason, "stop");
+    const args = JSON.parse(readFileSync(freshArgsFile, "utf8").trim().split("\n")[0]);
+    assert.ok(args.includes("--thinking"), `应默认开启 thinking：${JSON.stringify(args)}`);
+    assert.ok(args.includes("--standalone"), `应使用私有 server 避免后台常驻：${JSON.stringify(args)}`);
+    assert.ok(args.includes("--archived"), `新会话应归档：${JSON.stringify(args)}`);
+    assert.ok(!args.includes("--session"), "新会话不应带 --session");
+  } finally {
+    delete process.env.FAKE_LOG_ARGS;
+    rmSync(fresh.dir, { recursive: true, force: true });
+  }
+
+  // 续接会话：--thinking 仍在，--archived 不再传
+  const resumed = baseOpts("normal", { sessionId: "ses_RESUME" });
+  const resumedArgsFile = join(resumed.dir, "args.jsonl");
+  process.env.FAKE_LOG_ARGS = resumedArgsFile;
+  try {
+    const r = await runCliBridge(resumed.opts);
+    assert.equal(r.finishReason, "stop");
+    const args = JSON.parse(readFileSync(resumedArgsFile, "utf8").trim().split("\n")[0]);
+    assert.ok(args.includes("--thinking"), `续接也应开启 thinking：${JSON.stringify(args)}`);
+    assert.ok(!args.includes("--archived"), `续接会话不应归档：${JSON.stringify(args)}`);
+    assert.ok(args.includes("--session") && args.includes("ses_RESUME"));
+  } finally {
+    delete process.env.FAKE_LOG_ARGS;
+    rmSync(resumed.dir, { recursive: true, force: true });
+  }
+});
+
 test("prompt 经 stdin 送达：40K 超长 prompt 不触发 CLI_START_FAILED（Windows 32767 命令行上限回归）", async () => {
   const { dir, opts } = baseOpts("stdin-echo", { prompt: "x".repeat(40_000) });
   try {

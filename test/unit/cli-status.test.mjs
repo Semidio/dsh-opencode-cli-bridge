@@ -8,9 +8,14 @@ import {
   probeVersion,
   buildCliStatusRoute,
   CLI_STATUS_ROUTE_PATH,
+  VERSION_ARGS,
 } from "../../lib/cli-status.js";
 
 const NODE = process.execPath; // 绝对路径，天然走 discover-cli 的 explicit 通道
+
+test("VERSION_ARGS 必须带 --standalone（避免后台常驻 serve 进程）", () => {
+  assert.deepEqual([...VERSION_ARGS], ["--standalone", "--version"]);
+});
 
 test("probeVersion: 真实可执行文件取版本（node --version）", async () => {
   const r = await probeVersion(NODE, { args: ["--version"] });
@@ -46,7 +51,9 @@ test("probeVersion: 不可执行的假 exe -> ok:false（spawn 失败降级，�
 });
 
 test("checkCliStatus: 命中 CLI 并取到版本", async () => {
-  const report = await checkCliStatus({ command: NODE });
+  // 用 node.exe 充当 CLI：默认探测参数是 opencode 的 `--standalone --version`，
+  // node 不认 --standalone，故这里显式指定 `--version`。
+  const report = await checkCliStatus({ command: NODE, versionArgs: ["--version"] });
   assert.equal(report.found, true);
   assert.equal(report.command, NODE);
   assert.equal(report.source, "explicit");

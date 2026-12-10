@@ -29,12 +29,16 @@ export interface ModelSettingsState {
 export async function readModelSettingsState(
   options: {
     configPath?: string;
-    loadCatalog?: () => Promise<readonly CatalogModel[]>;
+    loadCatalog?: (loadOptions?: { refresh?: boolean }) => Promise<readonly CatalogModel[]>;
+    /** true = 强制重新执行 `opencode models`（面板打开/重新加载时用）。 */
+    refresh?: boolean;
   } = {},
 ): Promise<ModelSettingsState> {
   const configPath = options.configPath ?? DEFAULT_CONFIG_PATH;
   const loaded = loadModelFilterConfig(configPath);
-  const catalog = [...(await (options.loadCatalog ?? loadCatalog)())].sort((a, b) => a.id.localeCompare(b.id));
+  const load = options.loadCatalog ?? loadCatalog;
+  const catalog = [...(await load({ refresh: options.refresh === true }))]
+    .sort((a, b) => a.id.localeCompare(b.id));
   const visible = new Set(filterModels(catalog, loaded.config).map((m) => m.id));
   return {
     models: catalog.map((m) => ({ ...m, visible: visible.has(m.id) })),
@@ -129,14 +133,27 @@ export function parseFilterPayload(body: unknown): { filter: ModelFilterConfig }
 
 /** 构造两条设置路由（读状态 / 写过滤），供 plugin 注册进 `ctx.connection.fetch`。 */
 export function buildModelSettingsRoutes(
-  options: { configPath?: string; loadCatalog?: () => Promise<readonly CatalogModel[]> } = {},
+  options: {
+    configPath?: string;
+    loadCatalog?: (loadOptions?: { refresh?: boolean }) => Promise<readonly CatalogModel[]>;
+  } = {},
 ): HostFetchRoute[] {
   return [
     {
       path: MODELS_ROUTE_PATH,
       methods: ["GET", "POST"],
       requestBody: "buffered",
-      fetch: async () => Response.json({ ok: true, value: await readModelSettingsState(options) }),
+      fetch: async (request: Request) => {
+        // `?refresh=1`：面板打开/点「重新加载」时强制重跑 `opencode models`，
+        // 否则目录缓存 + 进程内 memo 会让新模型迟迟不出现。
+        let refresh = false;
+        try {
+          refresh = new URL(request.url, "http://localhost").searchParams.get("refresh") === "1";
+        } catch {
+          /* 非标准 Request：按不刷新处理 */
+        }
+        return Response.json({ ok: true, value: await readModelSettingsState({ ...options, refresh }) });
+      },
     },
     {
       path: FILTER_ROUTE_PATH,

@@ -73,6 +73,7 @@ Desktop 的插件装在独立的 `desktop` profile（`~/.dsh/profiles/desktop`�
 
 - **模型选择器**：直接选 `opencode-bridge` 下的模型对话；
 - **OpenCode 面板**：Desktop 在**设置 → OpenCode**，Web 在左侧栏「插件」卡旁；顶部是 CLI 环境状态卡，下方勾选要暴露到选择器的模型，保存后下次打开选择器生效（深色/浅色外观跟随 DSH 主题）；
+- **模型目录刷新**：面板首次打开与点「重新加载」都会重跑一次 `opencode models`；其余场景目录缓存 10 分钟，OpenCode 新增/移除模型后很快可见；
 - **取消**：DSH 侧停止生成即杀掉 CLI 进程树，不留孤儿进程。
 
 ## 配置
@@ -102,11 +103,12 @@ Desktop 的插件装在独立的 `desktop` profile（`~/.dsh/profiles/desktop`�
 
 ```text
 DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
-  → opencode run --format json（本机 CLI，cwd 工作区 / --session 会话绑定）
+  → opencode run --standalone --format json --thinking --auto（本机 CLI，cwd 工作区 / --session 会话绑定）
   → JSON Lines 事件 → DSH text-delta / reasoning / usage / finish
 ```
 
 - **绑定**：`~/.dsh-opencode-bridge/sessions.json` 记录 DSH 会话 → OC 会话与消息水位，续轮增量发送；账本漂移或 OC 会话失效时自动重建并全量重放一次；
+- **辅助调用隔离**：DSH 的标题生成（`purpose: session-title`）、timeline 报告、压缩等辅助请求不读写会话账本、不续接交互会话，避免污染对话绑定；
 - **回传**：正文 → `text` 块；思考 → 原生 `reasoning` 块；工具调用/结果 → 结构化镜像（借 `reasoning` 块承载，避免 `tool-call` 块触发 DSH 工具循环造成双重执行）；
 - **发现**：CLI 四级发现（显式路径 → PATH → npm 全局布局 → 报错引导），Windows 下 `.cmd` shim 解析出真身 exe 直接执行，不用 shell。
 
