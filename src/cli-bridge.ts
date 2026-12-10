@@ -71,16 +71,29 @@ function buildArgs(opts: CliBridgeOptions): string[] {
   const args = [
     ...(opts.extraArgs ?? []),
     "run",
+    // v2 默认会连/拉起共享的后台服务（`opencode serve --service`），该进程不会随命令退出。
+    // `--standalone` 让每次调用使用私有 server，命令结束即回收，避免残留后台进程。
+    "--standalone",
     // OpenCode v2 已移除 `--dir`；工作区由 run-cli 的 spawn `cwd` 承载
     // （v2.3.0 传 `--dir` 会直接报 `Unrecognized flag: --dir in command opencode run`）。
     "--model", modelWithVariant(opts.model, opts.variant),
     "--format", "json",
+    // `--thinking` 是「是否输出 thinking 块」的开关：不加时 `--format json` 流里
+    // 完全没有 `reasoning` 事件（即便上游产生了 reasoning token）。插件已把
+    // `reasoning` 映射成 DSH 原生思考块，故默认开启；模型不思考时无副作用。
+    "--thinking",
     // 解禁批（2026-10-18）：OC 回合自动使用 OC 自己的工具，headless 场景必须 `--auto`
     // 放行权限（opencode-docs/cli.md「桥接开发要点」原话），否则非交互模式下工具调用被拒。
     // 护栏钩子：--auto 只自动批准「未显式拒绝」的权限，OC 配置仍可显式 deny 具体权限。
     "--auto",
   ];
-  if (opts.sessionId) args.push("--session", opts.sessionId);
+  if (opts.sessionId) {
+    args.push("--session", opts.sessionId);
+  } else {
+    // 桥创建的会话默认归档（v2 `--archived`）：不进 OpenCode 会话列表，避免刷屏；
+    // 归档不影响 `--session` 续接，故仅在新建会话时传。
+    args.push("--archived");
+  }
   // prompt 不进 argv：Windows 命令行上限 32,767 字符，超长 prompt 会让 spawn 直接失败
   // （CLI_START_FAILED，实机空气泡根因之一）。正文经 stdin 送达，opencode run 无位置参数时从 stdin 读。
   return args;

@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.1.11（2026-11-30）
+
+### 调整
+
+- 所有 OpenCode CLI 调用加 **`--standalone`**（私有 server），避免复用/拉起不会自动退出的
+  后台 `opencode serve --service` 进程：
+  - `opencode run --standalone ...`；
+  - `opencode --standalone models`（目录刷新）；
+  - `opencode --standalone --version`（CLI 状态探测）。
+- 实测 v2.4.3：`run --standalone` 正常返回事件流，命令退出后无新增常驻进程。
+
+## 0.1.10（2026-11-23）
+
+### 修复
+
+- **模型列表不更新**：目录缓存有 24h TTL + 进程内 memo，面板此前只重读缓存，「重新加载」也不会重跑
+  `opencode models`。现在面板**首次打开**与点「重新加载」都会带 `?refresh=1` 强制重抓目录：
+  - `catalog-store.loadCatalog({ refresh: true })` 跳过 memo 与磁盘缓存；
+  - host 路由 `/api/opencode-bridge.models` 解析 `?refresh=1` 并透传；
+  - 抓取失败仍回退旧缓存，不会把列表清空。
+- 目录缓存 TTL 由 24h 收紧到 **10 分钟**：模型选择器等不经过面板的场景也能较快看到变化。
+
+## 0.1.8（2026-11-23）
+
+### 修复
+
+- **同一会话再次提问只返回标题**。根因：DSH 的「Conversation-following titles」
+  （`@deepseek-ai/dsh-experimental-session-titles-bundle`，每次用户消息都会刷新标题）
+  通过 `ctx.llm.prepareCall()` 发起标题请求，带 `purpose: "session-title"` 且复用对话的
+  同一个 `sessionId`。桥此前把它当普通回合处理，于是标题请求会抢占 OC 会话绑定、
+  把标题生成指令写进交互会话；下一轮续接就拿着标题指令去回答，只回一个标题。
+- 修复方式：`adapter` 识别 `GenerateOptions.purpose`，所有辅助调用（session-title、
+  timeline-report、压缩等）走**无绑定路径**：不查/不写会话账本、不传 `--session`、
+  不推进 `sentCount`、不写取证摘要；请求按完整 `system + messages` 发送，新建归档会话。
+  对话回合（无 `purpose`）行为不变。
+
+> 若不需要每轮刷新标题，可在 DSH「插件 → 官方」关闭 **Conversation-following titles**；
+> 但插件侧已不依赖该开关，开着也不会再破坏续接。
+
+## 0.1.7（2026-11-23）
+
+### 调整
+
+- `opencode run` 默认加 **`--thinking`**：v2 的 `--format json` 只有带该开关才会输出
+  `reasoning` 事件；插件已把 `reasoning` 映射为 DSH 原生思考块，模型不思考时无副作用。
+- 新建会话时加 **`--archived`**：桥创建的 OC 会话默认归档，不再刷 OpenCode 会话列表；
+  归档不影响 `--session` 续接，因此仅在无 `--session`（新建）时传。
+- 已按本机 OpenCode **v2.4.0** 的 `run --help` 复核：所有在用参数均存在，未使用已移除的
+  `--dir` / `--variant`。
+
 ## 0.1.6（2026-11-18）
 
 ### 调整

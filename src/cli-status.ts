@@ -57,11 +57,17 @@ export function parseVersionOutput(output: string): string | null {
  * spawn `<command> <args>` 取版本。任何失败（spawn 抛错、非零退出、超时、空输出）
  * 都收敛成 `{ok:false,error}`，调用方只做展示降级。
  */
+/**
+ * `--version` 探测的默认参数。`--standalone` 使用私有 server，避免拉起/复用
+ * 不会自动退出的后台服务进程。
+ */
+export const VERSION_ARGS: readonly string[] = ["--standalone", "--version"];
+
 export function probeVersion(
   command: string,
   options: { args?: readonly string[]; timeoutMs?: number } = {},
 ): Promise<VersionProbeResult> {
-  const args = [...(options.args ?? ["--version"])];
+  const args = [...(options.args ?? VERSION_ARGS)];
   const timeoutMs = options.timeoutMs ?? 5000;
   return new Promise((resolvePromise) => {
     let settled = false;

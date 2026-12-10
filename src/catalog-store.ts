@@ -6,7 +6,11 @@ import { discoverOpencodeCli } from "./discover-cli.js";
 import { mergeVerified, parseModelsOutput, STATIC_MODELS } from "./catalog.js";
 import type { CatalogModel } from "./catalog.js";
 
-export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/**
+ * CLI 目录缓存 TTL。24h 太长：OpenCode 的可用模型会随 provider/额度变化，
+ * 模型选择器应能在较短时间内自愈；面板另有 `refresh` 强制刷新，不受此值限制。
+ */
+export const CACHE_TTL_MS = 10 * 60 * 1000;
 export const FETCH_FAILURE_TTL_MS = 5 * 60 * 1000;
 
 interface CatalogMemo {
@@ -86,10 +90,16 @@ function spawnModels(command: string, args: string[]): Promise<CatalogModel[] | 
   });
 }
 
+/**
+ * `opencode models` 的默认参数。`--standalone` 使用私有 server，避免复用/拉起
+ * 不会自动退出的后台服务进程（`opencode serve --service`）。
+ */
+export const MODELS_ARGS: readonly string[] = ["--standalone", "models"];
+
 export async function runModelsCli(options: { command?: string; args?: string[] } = {}): Promise<CatalogModel[] | null> {
   try {
     const found = await discoverOpencodeCli({ command: options.command });
-    return await spawnModels(found.command, options.args ?? ["models"]);
+    return await spawnModels(found.command, options.args ?? [...MODELS_ARGS]);
   } catch {
     return null;
   }
@@ -111,25 +121,28 @@ export function loadCatalog(
     ttlMs?: number;
     now?: () => number;
     fetchModels?: () => Promise<CatalogModel[] | null> | CatalogModel[] | null;
+    /** true = 跳过进程内 memo 与磁盘缓存，强制重跑一次 `opencode models`（面板刷新用）。 */
+    refresh?: boolean;
   } = {},
 ): Promise<CatalogModel[]> {
   const cachePath = options.cachePath ?? join(homedir(), ".dsh-opencode-bridge", "models.json");
   const ttlMs = options.ttlMs ?? CACHE_TTL_MS;
   const now = options.now ?? Date.now;
   const fetchModels = options.fetchModels ?? (() => runModelsCli({ command: options.command }));
+  const refresh = options.refresh === true;
 
   const memo = catalogMemo.get(cachePath);
-  if (memo !== undefined && now() - memo.at < memo.ttlMs) {
+  if (!refresh && memo !== undefined && now() - memo.at < memo.ttlMs) {
     return Promise.resolve(memo.models === null
       ? cachedFallback(cachePath, ttlMs, now)
       : mergeVerified(memo.models));
   }
 
   const cached = readCache(cachePath);
-  // 只有 CLI 来源的缓存才算「新鲜」。static 是抓取失败时的保底快照，若也按 24h TTL
+  // 只有 CLI 来源的缓存才算「新鲜」。static 是抓取失败时的保底快照，若也按 TTL
   // 命中，一次瞬时失败会把模型列表锁成 STATIC_MODELS（实测症状：面板只剩
   // opencode/mimo-v2.6-flash-free），直到 TTL 过期才自愈。
-  const fresh = cached !== null && cached.source === "cli"
+  const fresh = !refresh && cached !== null && cached.source === "cli"
     && now() - Date.parse(cached.fetchedAt) < ttlMs;
   if (fresh) return Promise.resolve(mergeVerified(cached.models));
 

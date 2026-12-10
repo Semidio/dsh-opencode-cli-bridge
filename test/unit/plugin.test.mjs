@@ -100,5 +100,8 @@ test("打包合同：package.json 声明 bundle patch + client 面，cordis.patc
   assert.match(client, /--dsw-alias-bg-skeleton/, "底色必须使用宿主主题 token");
   assert.match(client, /--dsw-alias-border-l2/, "描边必须使用宿主主题 token");
   assert.ok(!/\.obm-wrap\s*\{[^}]*color:#fff/.test(client), ".obm-wrap 不得硬编码白色前景");
+  // 面板打开/重新加载必须绕过 24h 目录缓存，真正重跑 `opencode models`。
+  assert.match(client, /\?refresh=1/, "client 需要携带强制刷新参数");
+  assert.match(client, /load\(true\)/, "首次打开与重新加载都要强制刷新");
   assert.match(patch, /name:\s*'dsh-opencode-cli-bridge'/);
 });

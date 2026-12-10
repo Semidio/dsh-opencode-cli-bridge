@@ -638,12 +638,16 @@ FLAGS
 ### 13.2 现行 argv 形态
 
 ```text
-run --model <provider/model[#variant]> --format json --auto [--session <ses_...>]
+run --standalone --model <provider/model[#variant]> --format json --thinking --auto [--session <ses_...>]
 ```
 
+- `--standalone`（2026-11-30 起）：每次调用使用私有 server，命令结束即回收，
+  不再复用/拉起不会自动退出的后台 `opencode serve --service` 进程；
 - `run` 由子进程 `cwd` = 已解析的绝对工作区决定（`run-cli.ts` 已设置 `cwd`）；
 - prompt 仍走 stdin，不占 argv（Windows 32,767 字符上限）；
-- variant 为 `off`/缺省时不加 `#` 后缀。
+- variant 为 `off`/缺省时不加 `#` 后缀；
+- `--thinking`（2026-11-23 起默认）：v2 只有带它才会在 JSON 流里输出 `reasoning` 事件；
+- `--archived`：仅在新建会话（无 `--session`）时传，桥创建的会话默认归档，不刷 OC 会话列表。
 
 ### 13.3 事件流（v2.3.0 实测）
 

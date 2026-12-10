@@ -14,6 +14,11 @@ export interface AdapterGenerateOptions {
   messages: readonly PromptMessage[];
   /** 思考强度（DSH GenerateOptions.reasoningEffort）；经 `--model provider/model#variant` 透传给 OpenCode CLI。 */
   reasoningEffort?: string;
+  /**
+   * DSH 请求用途（GenerateOptions.purpose）。对话回合不带值；`session-title`、
+   * `timeline-report`、compaction 等辅助调用会带值，且复用同一个 DSH sessionId。
+   */
+  purpose?: string;
   signal?: AbortSignal;
   sessionId?: string;
 }
@@ -123,6 +128,9 @@ export class OpencodeBridgeAdapter {
   }
 
   stream(options: AdapterGenerateOptions): AsyncIterable<DshStreamChunk> {
+    // 辅助调用（带 purpose）不属于对话回合：不进取证摘要，避免 requests.log 与
+    // last-request.md 被标题请求覆盖。
+    if (options.purpose !== undefined) return this.#runTurn(options, true);
     return this.#wrapSummary(this.#runTurn(options, true), options.model);
   }
 
@@ -132,6 +140,14 @@ export class OpencodeBridgeAdapter {
    * 4) `--session` 续接；5) 首个 OC 会话 id 到达时推进账本；6) 会话失效回退一次（重建+全量重放）。
    */
   async *#runTurn(options: AdapterGenerateOptions, allowResync: boolean): AsyncIterable<DshStreamChunk> {
+    // 辅助调用（DSH 标题生成、timeline 报告、压缩等）带 `purpose`，但复用对话的
+    // DSH sessionId。若照常读写会话账本，标题请求会抢占 OC 会话绑定（把绑定指向
+    // 标题会话），下一轮对话就会拿着标题生成指令去续答，只回一个标题——
+    // 实机表现「首次正常、同会话再次提问只返回标题」。故辅助调用必须走无绑定路径。
+    if (options.purpose !== undefined) {
+      yield* this.#runAuxiliaryTurn(options);
+      return;
+    }
     const deps = this.#deps;
     const dshId = options.sessionId ?? "";
     const store = deps.sessionStore;
@@ -220,6 +236,33 @@ export class OpencodeBridgeAdapter {
       return;
     }
     for (const chunk of tail) yield chunk;
+  }
+
+  /**
+   * 辅助调用：不查/不写会话账本、不带 `--session`、不推进绑定。
+   * 请求正文按完整 prompt（system + messages）发送，因为标题生成的 system 指令
+   * 是模型产出标题的唯一依据。每次都会新建一个归档 OC 会话（`--archived`），
+   * 不会污染交互会话，也不会出现在 OpenCode 会话列表里。
+   */
+  async *#runAuxiliaryTurn(options: AdapterGenerateOptions): AsyncIterable<DshStreamChunk> {
+    const prompt = buildPrompt({ system: options.system, messages: options.messages });
+    if (prompt === "") {
+      yield* errorFinishStream("PROMPT_FAILED", "Empty request");
+      return;
+    }
+    const workspace = this.#deps.resolveWorkspace(options.sessionId);
+    const inner = streamDshChunks(
+      {
+        workspace,
+        model: options.model,
+        prompt,
+        variant: variantForEffort(options.reasoningEffort),
+        signal: options.signal,
+        ...this.#deps.cli,
+      },
+      {},
+    );
+    for await (const chunk of inner) yield chunk;
   }
 
   /** 取证：统计正文字符数与终态，请求收尾时经 onRequestEnd 回调（钩子异常不影响流）。 */

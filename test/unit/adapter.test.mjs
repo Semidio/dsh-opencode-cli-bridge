@@ -210,6 +210,61 @@ test("stream: DSH 的 sessionId 只做 workspace 映射，不得透传给 CLI --
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("purpose=session-title 辅助调用不读写会话账本，不污染后续续接（实机 bug：续接只回标题）", async () => {
+  const { dir, adapter, deps } = makeAdapter({
+    cli: {
+      command: process.execPath,
+      extraArgs: [FAKE, "mode:session-echo"],
+      timeouts: { startupMs: 5000, firstEventMs: 5000, idleMs: 5000, totalMs: 15000, shutdownMs: 1000 },
+    },
+  });
+  const DSH = "ses_dsh_aux";
+  const run = async (over) => {
+    const chunks = [];
+    for await (const c of adapter.stream({
+      provider: "opencode-bridge",
+      model: "opencode/mimo-v2.6-flash-free",
+      messages: MESSAGES,
+      sessionId: DSH,
+      ...over,
+    })) chunks.push(c);
+    return chunks;
+  };
+  const textOf = (chunks) => chunks.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
+  try {
+    // 1) 首轮主对话：创建绑定，指向首轮 OC 会话
+    await run({});
+    const binding = deps.sessionStore.get(DSH);
+    assert.ok(binding, "首轮后应有绑定");
+    assert.equal(binding.ocSessionId, "ses_fake_0001");
+    const snapshot = JSON.stringify(binding);
+
+    // 2) DSH 标题生成：同 sessionId + purpose，必须完全不动账本
+    await run({
+      purpose: "session-title",
+      system: "You generate a session title. Output only the title.",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    });
+    assert.equal(
+      JSON.stringify(deps.sessionStore.get(DSH)),
+      snapshot,
+      "辅助调用不得改写 OC 会话绑定或水位",
+    );
+
+    // 3) 第二轮主对话：仍续接首轮 OC 会话，而不是标题会话
+    const followUp = [
+      ...MESSAGES,
+      { role: "assistant", content: [{ type: "text", text: "hi" }] },
+      { role: "user", content: [{ type: "text", text: "second" }] },
+    ];
+    const chunks = await run({ messages: followUp });
+    assert.equal(textOf(chunks), "SESSION=ses_fake_0001", "续接必须仍指向首轮 OC 会话");
+    assert.equal(deps.sessionStore.get(DSH).ocSessionId, "ses_fake_0001");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("stream: 取证钩子收到完整 prompt 与终态摘要；钩子抛异常不影响主流程", async () => {
   const seen = { start: null, end: null };
   const { dir, adapter } = makeAdapter({
