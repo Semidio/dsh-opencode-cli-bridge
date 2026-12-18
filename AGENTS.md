@@ -1,7 +1,7 @@
 # AGENTS.md —— 本仓库的自动化开发约定
 
 面向在本仓库工作的 AI 编码代理（DeepSeek Harness 等）与人类维护者。
-目标：**每次修改都有 git 记录；版本号只在验证彻底完成后才提升。**
+目标：**每次修改都有 git 记录；版本号按「预发布（beta/rc）→ 用户确认 → 正式版」推进，不因实现细节来回修正而连升多个版本。**
 
 ## 1. 每次修改都要提交 git
 
@@ -10,14 +10,15 @@
 - 提交信息沿用现有风格（Conventional Commits + 简短说明）：
   - `feat: …` 新功能
   - `fix: …` 修复
-  - `update: 0.1.x` 版本更新
+  - `update: 0.1.x` / `update: 0.1.x-rc.N` 版本更新
   - `docs: …` / `chore: …` / `test: …`
 - 一组改动可拆成多个原子提交（代码 / 测试 / 文档），但同一版本的相关改动不要遗留未提交。
 - 验证未通过时不要提交到 `main`；继续修到全绿，或放到分支。
+- 迭代修正期间改动版本号以外的一切都可以提交；**版本号保持不变**（见 §3）。
 
-## 2. 升版本前必须「多次测试 + 实机验证」，确认彻底完成后才改版本号
+## 2. 版本变更前的验证：多次测试 + 实机冒烟
 
-固定顺序（不要先改版本再测试）：
+以下只决定「能否发布一个预发布版本」，不直接决定升正式版。
 
 1. 改代码与测试。
 2. 跑 `npm test`（tsc 全量 + client 构建 + 全部单测），必须全绿。
@@ -26,19 +27,43 @@
    - CLI 参数类改动：用真实 `opencode` 执行并检查事件 / 退出码 / 残留进程；
    - 面板 / 路由类改动：从安装后的 profile 路径实际调用模块或接口验证；
    - 本机免费额度可能受限，若无法完成模型调用，至少验证参数被 CLI 接受（无 `Unrecognized flag`）并在回复中说明边界。
-5. 确认需求清单每一项都实现、文档（README / CHANGELOG / docs）同步后，再改版本：
-   - `package.json` 的 `version`
-   - `src/plugin.ts` 的 `BRIDGE_BUILD`
-   - `CHANGELOG.md` 新增对应版本条目
-6. 升版本后构建并发布到本机：
-   - `npm run build`（或 `tsc` + `scripts/build-client.mjs`）
-   - `pnpm pack` 生成 `dsh-opencode-cli-bridge-<ver>.tgz`
-   - 用 Desktop 自带 CLI 安装到 desktop profile：
-     `& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add .\dsh-opencode-cli-bridge-<ver>.tgz`
-   - 核对 `~/.dsh/profiles/desktop/node_modules/dsh-opencode-cli-bridge/package.json` 的版本与 `lib/*.js` 哈希和项目构建产物一致。
-7. `git add` 并提交本次版本改动（例如 `update: <ver>`）。最终回复中报告：测试轮次与结果、冒烟结论、安装版本、提交哈希。
+5. 确认需求清单每一项都实现、文档（README / CHANGELOG / docs）同步。
 
-## 3. 环境提示
+## 3. 版本约定：先发 beta/rc，用户确认后再转正式版
+
+**禁止**：测试一通过就直接升成正式版；**禁止**因实现细节来回修正而连续升出多个正式版本号。
+
+### 3.1 发布预发布版本（新功能 / 修复验证通过后）
+
+- 把版本升到下一个 patch（大改动用下一个 minor）的预发布形式，例如
+  `0.1.11 → 0.1.12-rc.1`（也可用 `-beta.1`，同一特性保持一致）。
+- 同步修改：
+  - `package.json` 的 `version`
+  - `src/plugin.ts` 的 `BRIDGE_BUILD`（如 `0.1.12-rc.1-2026-12-18.1`）
+  - `CHANGELOG.md` 新增条目并标注「预发布 / rc」
+- 构建 → `pnpm pack` 生成 `dsh-opencode-cli-bridge-<ver>.tgz` → 用 Desktop 自带 CLI 安装到 `desktop` profile → 核对安装版本与 `lib/*.js` 哈希一致。
+- `git commit`（如 `update: 0.1.12-rc.1`）。
+- 最终回复中报告：测试轮次与结果、冒烟结论、安装的预发布版本、提交哈希，并提示「等待用户确认后再转正式版」。
+
+### 3.2 迭代修正（用户反馈或自查发现的问题）
+
+- 只改代码 / 测试 / 文档，各自提交 git；**保持同一个预发布版本号不变**，不递增 rc 序号，不转正式版。
+- 重新构建 + `pnpm pack`，若同版本内容已变，`dsh plugin … add <tgz>` 可能报 `Already up to date`：
+  先 `dsh plugin --profile desktop remove dsh-opencode-cli-bridge`，再 `add <tgz>` 覆盖安装。
+- 回复中说明「仍是 <同一个 rc 版本>」。
+
+### 3.3 转为正式版（仅当用户明确确认该版本没问题后）
+
+- 去掉预发布后缀：`0.1.12-rc.1 → 0.1.12`。
+- 更新 `BRIDGE_BUILD`、`CHANGELOG.md`（去掉预发布标注，定稿）。
+- 构建 / pack / 安装（可选），提交 `update: 0.1.12` 或 `chore(release): 0.1.12`。
+- **未经用户明确确认，不得把 rc 转正式版**；测试额度 / 网络等边界也不能当作转正依据。
+
+### 3.4 提交历史
+
+- rc 迭代期间的每次修改都保留为独立 git 提交，不要 squash 掉用户反馈的修正记录。
+
+## 4. 环境提示
 
 - 若 PATH 中没有 node：用 `C:\Users\Semidio\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`；
   pnpm 用 `…\dependencies\pnpm\bin\pnpm.mjs` 由该 node 执行。
