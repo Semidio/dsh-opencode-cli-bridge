@@ -54,3 +54,4 @@ DSH 的判定用 `semver.satisfies(runtimeVersion, range, { includePrerelease: t
 3. 安装 0.1.12-rc.1 到 desktop profile 后，运行中的 0.4 Desktop 热重载成功：
    `diagnostics.log` 出现 `BRIDGE_LOADED build=0.1.12-rc.1-2026-12-28.1` 与三条
    `/api/opencode-bridge.*` 路由注册记录。
+4. 2026-12-28 用户确认 rc.1 无误，转为正式版 `0.1.12`（代码相同，仅版本号去 `-rc.1`）。

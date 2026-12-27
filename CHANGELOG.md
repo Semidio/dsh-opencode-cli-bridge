@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.12-rc.1（2026-12-28，预发布）
+## 0.1.12（2026-12-28）
 
 ### DSH 0.4 兼容（实测宿主 0.4.0-rc.1）
 
@@ -19,7 +19,7 @@
   调用隔离继续有效）、`StreamChunk` / `TokenUsage` / `FinishReason`、`settings.section` /
   `sidebar.panellist` / `main` 槽位、`dshDesktop` 载体、主题 token、`dsh.client.platform = "web"`。
 
-> 预发布：等待用户确认后再转为正式版 0.1.12。
+> 2026-12-28：`0.1.12-rc.1` 经用户确认无误后转为正式版 `0.1.12`（代码与 rc.1 一致，仅版本号去预发布后缀）。
 
 ## 0.1.11（2026-11-30）
 

@@ -125,7 +125,7 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 |---|---|---|
 | 0.2.1 及之后的 0.2.x（含 -rc 线） | Web（`--profile web`） | 0.1.0 起 |
 | 0.2.2-rc 及之后的 0.2.x | Desktop（`--profile desktop`） | 0.1.0 起 |
-| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12-rc.1 起 |
+| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12 起 |
 
 插件以顶层 `engines.dsh: ">=0.2.1-0 <0.5.0"` 声明兼容范围，安装与启动都会校验；不满足时插件会被整包跳过并列入 `skippedBundles`（可用 `dsh plugin --profile <p> allow-version <pkg@ver> --dsh-version <ver> --accept-risk` 强行豁免，风险自担）。
 
