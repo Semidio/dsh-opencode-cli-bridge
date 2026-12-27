@@ -135,13 +135,13 @@ test("buildModelSettingsRoutes：读状态 / 写过滤的 HTTP 语义与错误�
     assert.equal(payload.ok, true);
     assert.equal(refreshes[1], true, "?refresh=1 必须把强制刷新传到目录加载器");
 
-    res = await byPath[FILTER_ROUTE_PATH].fetch(req(FILTER_ROUTE_PATH, "PUT", JSON.stringify({ selected: ["opencode-go/paid"] })));
+    res = await byPath[FILTER_ROUTE_PATH].fetch(req(FILTER_ROUTE_PATH, "POST", JSON.stringify({ selected: ["opencode-go/paid"] })));
     payload = await res.json();
     assert.equal(payload.ok, true);
     assert.deepEqual(payload.value.models.filter((m) => m.visible).map((m) => m.id), ["opencode-go/paid"]);
 
     for (const bad of ["not json", JSON.stringify({ selected: [1] }), JSON.stringify({ nope: 1 })]) {
-      res = await byPath[FILTER_ROUTE_PATH].fetch(req(FILTER_ROUTE_PATH, "PUT", bad));
+      res = await byPath[FILTER_ROUTE_PATH].fetch(req(FILTER_ROUTE_PATH, "POST", bad));
       assert.equal(res.status, 400, `应拒绝：${bad}`);
       payload = await res.json();
       assert.equal(payload.ok, false);

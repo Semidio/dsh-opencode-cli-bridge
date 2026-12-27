@@ -31,13 +31,19 @@ export interface DshImageAttachmentRef {
 }
 
 /**
- * 与 DSH `ImageRequestTarget` 一致（0.2.1 起 `LlmAdapter` 第八方法 `imageRequestTarget` 的返回值）。
- * 来源：docs/research/dsh-0.2.1-upgrade-impact.md §3.1。
+ * 与 DSH 0.4 `ImageRequestTarget` 一致（`@deepseek-ai/dsh-attachment`，`LlmAdapter.imageRequestTarget` 的返回值）：
+ * 0.4 起 `maxBytes` 拆为 `maxImageBytes`（硬上限）与 `imageTargetBytes`（软目标）。
+ * 为兼容 0.2.x–0.3.x 宿主，同时保留旧字段 `maxBytes`（0.4 忽略未知字段）。
  */
 export interface DshImageRequestTarget {
   width: number;
   height: number;
-  maxBytes: number;
+  /** 0.4+：编码后字节硬上限。 */
+  maxImageBytes: number;
+  /** 0.4+：首选编码字节目标（≤ maxImageBytes）。 */
+  imageTargetBytes: number;
+  /** 0.2.x–0.3.x 的旧字段名；0.4 已移除，但旧宿主仍读取。 */
+  maxBytes?: number;
 }
 
 /**

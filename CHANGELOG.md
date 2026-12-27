@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.12-rc.1（2026-12-28，预发布）
+
+### DSH 0.4 兼容（实测宿主 0.4.0-rc.1）
+
+- **`engines.dsh` 放宽到 `>=0.2.1-0 <0.5.0`**：旧范围 `<0.3.0` 让 0.4 宿主以
+  `incompatible-version` 整包跳过插件（`skippedBundles` / 面板无 provider）。
+- **`imageRequestTarget` 适配 0.4 的新 `ImageRequestTarget`**：`maxBytes` 已拆为
+  `maxImageBytes`（硬上限）与 `imageTargetBytes`（软目标）；现在同时返回新字段与旧
+  `maxBytes`，新旧宿主都可用（本桥不缩放图片，两者都等于原图字节数）。
+- **保存勾选的路由方法改为 `POST`**：DSH 0.4 的 `ConnectionFetchRoute.methods` 只允许
+  `GET/HEAD/POST`（`PUT` 已移除类型）；`/api/opencode-bridge.filter` 与客户端同步改 POST，
+  旧宿主同样支持。
+- **`resolveWorkspace` 适配 0.4 工作区模型**：`Workspace.path` 已移除，改为
+  `defaultEnvironmentId` + `workspaceRegistry.environments.mainDirectory()` 解析目录；
+  旧 `workspace.path` 回退保留。首选仍是 `sessions.get(id).header.cwd`。
+- 已核对未变：`LlmAdapter` 方法集合与签名、`GenerateOptions.purpose`（`session-title` 等辅助
+  调用隔离继续有效）、`StreamChunk` / `TokenUsage` / `FinishReason`、`settings.section` /
+  `sidebar.panellist` / `main` 槽位、`dshDesktop` 载体、主题 token、`dsh.client.platform = "web"`。
+
+> 预发布：等待用户确认后再转为正式版 0.1.12。
+
 ## 0.1.11（2026-11-30）
 
 ### 调整

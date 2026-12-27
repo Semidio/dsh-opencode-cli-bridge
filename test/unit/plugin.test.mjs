@@ -77,10 +77,29 @@ test("resolveWorkspace：sessions cwd -> registry path -> process.cwd()", () => 
   assert.equal(resolveWorkspace({ get: () => undefined }, undefined), process.cwd());
 });
 
+test("resolveWorkspace：DSH 0.4 工作区改用 defaultEnvironmentId + environments.mainDirectory", () => {
+  const ctxSessions = { get: () => ({ header: {} }) }; // 0.4 的 header 可能没有 cwd
+  const registry = {
+    list: () => [{ defaultEnvironmentId: "env_1", sessionIds: ["ses_4"] }],
+    environments: { mainDirectory: (id) => (id === "env_1" ? "F:/project/Env" : "") },
+  };
+  const ctx = { get: (k) => (k === "sessions" ? ctxSessions : k === "workspaceRegistry" ? registry : undefined) };
+  assert.equal(resolveWorkspace(ctx, "ses_4"), "F:/project/Env");
+
+  // environment 查不到时抛出 -> 回退 process.cwd()，不得影响请求
+  const broken = {
+    list: () => [{ defaultEnvironmentId: "env_missing", sessionIds: ["ses_5"] }],
+    environments: { mainDirectory: () => { throw new Error("unknown environment"); } },
+  };
+  const ctxBroken = { get: (k) => (k === "sessions" ? ctxSessions : k === "workspaceRegistry" ? broken : undefined) };
+  assert.equal(resolveWorkspace(ctxBroken, "ses_5"), process.cwd());
+});
+
 test("打包合同：package.json 声明 bundle patch + client 面，cordis.patch.yml 含插件行", () => {
   const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
   assert.equal(pkg.dsh.client.platform, "web", "client 半区声明 platform:web 才会被装载");
+  assert.equal(pkg.engines.dsh, ">=0.2.1-0 <0.5.0", "engines.dsh 必须覆盖 0.4.x（含 0.4.0-rc.1），同时保留旧 0.2.x 支持");
   assert.equal(pkg.exports["./client"], "./lib/client.js");
   const patch = readFileSync(resolve(root, "cordis.patch.yml"), "utf8");
   assert.match(patch, /id:\s*llm-opencode-bridge/);

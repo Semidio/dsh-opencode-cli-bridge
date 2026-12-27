@@ -19,7 +19,7 @@
 
 | 依赖 | 要求 |
 |---|---|
-| DeepSeek Harness | 0.2.x（实测 0.2.1 / 0.2.2-rc；**Web 与 Desktop 均可**） |
+| DeepSeek Harness | 0.2.1 ～ 0.4.x（实测 0.2.1 / 0.2.2-rc / 0.4.0-rc.1；**Web 与 Desktop 均可**） |
 | Node.js | ≥ 20（DSH 能跑就满足） |
 | pnpm | ≥ 10（`dsh plugin add` 用它装依赖，需在 PATH；`npm i -g pnpm`） |
 | **OpenCode CLI** | **必须**：**v2.x**（实测 v2.3.0），本插件通过本机 `opencode` CLI 出模型流量 |
@@ -123,10 +123,15 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 
 | 你的 DSH 版本 | 形态 | 本插件版本 |
 |---|---|---|
-| 0.2.1 及之后的 0.2.x（含 -rc 线） | Web（`--profile web`） | 0.1.0 |
-| 0.2.2-rc 及之后的 0.2.x | Desktop（`--profile desktop`） | 0.1.0 |
+| 0.2.1 及之后的 0.2.x（含 -rc 线） | Web（`--profile web`） | 0.1.0 起 |
+| 0.2.2-rc 及之后的 0.2.x | Desktop（`--profile desktop`） | 0.1.0 起 |
+| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12-rc.1 起 |
 
-插件以顶层 `engines.dsh: ">=0.2.1-0 <0.3.0"` 声明兼容范围，安装与启动都会校验；不满足时插件会被整包跳过并列入 `skippedBundles`（可用 `dsh plugin --profile <p> allow-version <pkg@ver> --dsh-version <ver> --accept-risk` 强行豁免，风险自担）。
+插件以顶层 `engines.dsh: ">=0.2.1-0 <0.5.0"` 声明兼容范围，安装与启动都会校验；不满足时插件会被整包跳过并列入 `skippedBundles`（可用 `dsh plugin --profile <p> allow-version <pkg@ver> --dsh-version <ver> --accept-risk` 强行豁免，风险自担）。
+
+0.4 的适配点：`ImageRequestTarget` 新字段（`maxImageBytes` / `imageTargetBytes`，同时保留旧 `maxBytes`）；
+设置保存路由改用 `POST`（0.4 的 Host Fetch 路由不再接受 `PUT`）；`resolveWorkspace` 支持 0.4 的
+`workspaceRegistry.environments.mainDirectory()`（旧 `workspace.path` 回退保留）。
 
 ## 开发
 

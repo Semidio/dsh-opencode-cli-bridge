@@ -157,7 +157,9 @@ export function buildModelSettingsRoutes(
     },
     {
       path: FILTER_ROUTE_PATH,
-      methods: ["PUT", "POST"],
+      // DSH 0.4 的 ConnectionFetchRoute 只允许 GET/HEAD/POST（PUT 已不在类型里）；
+      // 客户端与服务端同步改用 POST，旧版 DSH 同样支持 POST。
+      methods: ["POST"],
       requestBody: "buffered",
       fetch: async (request: Request) => {
         let body: unknown;

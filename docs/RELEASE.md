@@ -13,7 +13,7 @@
       （awesome-dsh-plugin 的 npm 映射靠它自动采集，手写 `npm:` 会被拒）；
 - [x] 仓库根 `screenshots.json` 已声明（`["docs/screenshots/oc-bridge-panel.png"]`，
       相对路径、1–8 张；市场详情页展示，未声明时市场会从 README 自动抽取）；
-- [ ] 兼容声明：顶层 `engines.dsh`（已写 `">=0.2.1-0 <0.3.0"`）；**不要**把范围写成 caret 单段（`^0.1.7` 归一化为 `>=0.1.7 <0.2.0-0`，跨 minor 必拒），**不要**再叠 `@deepseek-ai/dsh` peer（声明了 `engines.dsh` 时 peer 被忽略，只添 ERESOLVE 麻烦）；
+- [ ] 兼容声明：顶层 `engines.dsh`（已写 `">=0.2.1-0 <0.5.0"`，覆盖 0.2.x–0.4.x 含 0.4 预发布；DSH 以 `includePrerelease: true` 判定）；**不要**把范围写成 caret 单段（`^0.1.7` 归一化为 `>=0.1.7 <0.2.0-0`，跨 minor 必拒），**不要**再叠 `@deepseek-ai/dsh` peer（声明了 `engines.dsh` 时 peer 被忽略，只添 ERESOLVE 麻烦）；
 - [ ] 仓库根具备：`dsh.bundle.patch` 声明 + `cordis.patch.yml`（`- insert: [{id, name}]`）——收录硬性前提，已具备；
 - [ ] README 截图（放自己仓库 `screenshots.json`，1–8 张）。
 

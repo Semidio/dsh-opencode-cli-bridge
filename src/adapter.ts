@@ -92,14 +92,22 @@ export class OpencodeBridgeAdapter {
   /**
    * DSH 0.2.1 起 LlmAdapter 第八方法（ISSUE-003）：返回图片的请求侧目标。
    * 与基类默认实现同语义：本桥不缩放图片，保留归一化原图（宽/高/字节数直通）。
-   * 运行时 `LlmRuntime.imageRequestTarget` 是硬调用（无 `?.`），缺失即 TypeError。
+   * DSH 0.4 起字段改为 `maxImageBytes` + `imageTargetBytes`；旧宿主读 `maxBytes`，
+   * 所以三个字节字段都给出同一数值。运行时 `LlmRuntime.imageRequestTarget`
+   * 是硬调用（无 `?.`），缺失即 TypeError。
    */
   imageRequestTarget(
     _provider: string,
     _model: string,
     image: DshImageAttachmentRef,
   ): DshImageRequestTarget {
-    return { width: image.width, height: image.height, maxBytes: image.bytes };
+    return {
+      width: image.width,
+      height: image.height,
+      maxImageBytes: image.bytes,
+      imageTargetBytes: image.bytes,
+      maxBytes: image.bytes,
+    };
   }
 
   async listModels(provider: string): Promise<readonly ReturnType<typeof toModelInfo>[]> {

@@ -54,8 +54,11 @@ test("imageRequestTarget 与基类默认实现同语义：不缩放，保留归�
     originalDimensions: { width: 1600, height: 1200 },
   };
   const target = adapter.imageRequestTarget("opencode-bridge", "opencode/mimo-v2.6-flash-free", ref);
-  // 基类默认实现读 image.width/height/bytes，不读 originalDimensions
-  assert.deepEqual(target, { width: 800, height: 600, maxBytes: 1234 });
+  // 基类默认实现读 image.width/height/bytes，不读 originalDimensions。
+  // DSH 0.4：maxImageBytes + imageTargetBytes；旧宿主字段 maxBytes 同时保留。
+  assert.deepEqual(target, {
+    width: 800, height: 600, maxImageBytes: 1234, imageTargetBytes: 1234, maxBytes: 1234,
+  });
   // 运行时是同步硬调用（无 await）：返回值不得是 Promise
   assert.equal(target.then, undefined);
   // provider/model 参数被忽略（与基类默认实现一致）

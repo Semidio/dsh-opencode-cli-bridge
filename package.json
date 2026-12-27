@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-cli-bridge",
-  "version": "0.1.11",
+  "version": "0.1.12-rc.1",
   "description": "DeepSeek Harness plugin: bridge DSH to OpenCode-compatible models via the local OpenCode CLI (native LlmAdapter).",
   "type": "module",
   "author": "home-river",
@@ -46,7 +46,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.1-0 <0.3.0"
+    "dsh": ">=0.2.1-0 <0.5.0"
   },
   "keywords": [
     "dsh",

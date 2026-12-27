@@ -226,7 +226,8 @@ window.__ModuleLoader__.load({
       let res;
       try {
         res = await fetch(FILTER_URL, {
-          method: "PUT",
+          // DSH 0.4 的 Host Fetch 路由只接受 GET/HEAD/POST（PUT 已移除）
+          method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ selected }),
         });

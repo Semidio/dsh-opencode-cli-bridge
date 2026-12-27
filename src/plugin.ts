@@ -18,7 +18,7 @@ export const inject = ["llm"];
  * 实机排查「修复没生效」时用它确认加载的是哪版模块（HMR live 重载可能只换
  * fiber 不换 ESM 模块实例，见 ISSUE-001 复验记录）。
  */
-export const BRIDGE_BUILD = "0.1.11-2026-11-30.1";
+export const BRIDGE_BUILD = "0.1.12-rc.1-2026-12-28.1";
 
 const LOG_DIR = join(homedir(), ".dsh-opencode-bridge");
 
@@ -47,7 +47,17 @@ export interface PluginContext {
 }
 
 interface SessionLike { header?: { cwd?: string } }
-interface WorkspaceLike { path: string; sessionIds?: readonly string[] }
+interface WorkspaceLike {
+  /** 0.2.x–0.3.x 的工作区目录；0.4 已移除该字段。 */
+  path?: string;
+  sessionIds?: readonly string[];
+  /** 0.4：工作区默认 environment id（目录由 registry.environments.mainDirectory 解析）。 */
+  defaultEnvironmentId?: string;
+}
+interface WorkspaceRegistryLike {
+  list?: () => readonly WorkspaceLike[];
+  environments?: { mainDirectory?: (id: string) => string };
+}
 
 /** G10：sessions.header.cwd -> workspaceRegistry 命中 -> process.cwd()。 */
 export function resolveWorkspace(ctx: PluginContext, sessionId?: string): string {
@@ -55,10 +65,20 @@ export function resolveWorkspace(ctx: PluginContext, sessionId?: string): string
     const sessions = ctx.get?.("sessions") as { get?: (id: string) => SessionLike | undefined } | undefined;
     const cwd = sessions?.get?.(sessionId)?.header?.cwd;
     if (typeof cwd === "string" && cwd !== "") return cwd;
-    const registry = ctx.get?.("workspaceRegistry") as { list?: () => readonly WorkspaceLike[] } | undefined;
+    const registry = ctx.get?.("workspaceRegistry") as WorkspaceRegistryLike | undefined;
     for (const workspace of registry?.list?.() ?? []) {
-      if (workspace.sessionIds?.includes(sessionId) && typeof workspace.path === "string" && workspace.path !== "") {
-        return workspace.path;
+      if (workspace.sessionIds?.includes(sessionId) !== true) continue;
+      // 0.2.x–0.3.x：workspace.path
+      if (typeof workspace.path === "string" && workspace.path !== "") return workspace.path;
+      // 0.4+：workspace 不再存目录，改为默认 environment -> mainDirectory
+      if (typeof workspace.defaultEnvironmentId === "string" && workspace.defaultEnvironmentId !== "") {
+        let dir: unknown;
+        try {
+          dir = registry?.environments?.mainDirectory?.(workspace.defaultEnvironmentId);
+        } catch {
+          dir = undefined;
+        }
+        if (typeof dir === "string" && dir !== "") return dir;
       }
     }
   }
