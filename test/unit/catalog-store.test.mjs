@@ -88,8 +88,7 @@ test("loadCatalog: static 缓存不算新鲜，立即重试并升级为 cli 缓�
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("loadCatalog: refresh=true 跳过新鲜缓存并重新抓取（面板刷新）", async () => {
-  const dir = tmp();
+test("loadCatalog: refresh=true 跳过新鲜缓存并重新抓取（面板刷新）", async () => {  const dir = tmp();
   try {
     const path = join(dir, "models.json");
     writeCache(path, { source: "cli", fetchedAt: new Date().toISOString(), models: [{ id: "cached/one", name: "cached/one" }] });
@@ -176,4 +175,36 @@ test("loadCatalog: fetch 失败回退陈旧缓存；全无 -> STATIC", async () 
     assert.ok(b.some((m) => m.id === "opencode/mimo-v2.6-flash-free"));
     assert.equal(readCache(join(dir, "none.json")).source, "static");
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("loadCatalog: 按 OpenCode 缓存补 inputModalities（已知纯文本 text；未知默认图文）", async () => {
+  const dir = tmp();
+  const prev = process.env.OPENCODE_MODELS_CACHE;
+  try {
+    const cacheFile = join(dir, "opencode-models.json");
+    writeFileSync(cacheFile, JSON.stringify({
+      opencode: { models: {
+        "vision-one": { modalities: { input: ["text", "image"] } },
+        "text-one": { modalities: { input: ["text"] } },
+      } },
+    }));
+    process.env.OPENCODE_MODELS_CACHE = cacheFile;
+    const models = await loadCatalog({
+      cachePath: join(dir, "models.json"),
+      refresh: true,
+      fetchModels: () => [
+        { id: "opencode/vision-one", name: "V" },
+        { id: "opencode/text-one", name: "T" },
+        { id: "opencode/unknown-free", name: "U" },
+      ],
+    });
+    const byId = Object.fromEntries(models.map((m) => [m.id, m.inputModalities]));
+    assert.deepEqual(byId["opencode/vision-one"], ["text", "image"]);
+    assert.deepEqual(byId["opencode/text-one"], ["text"]);
+    assert.deepEqual(byId["opencode/unknown-free"], ["text", "image"]);
+  } finally {
+    if (prev === undefined) delete process.env.OPENCODE_MODELS_CACHE;
+    else process.env.OPENCODE_MODELS_CACHE = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

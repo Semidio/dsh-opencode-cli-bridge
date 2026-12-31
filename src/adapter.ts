@@ -1,7 +1,10 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { DshImageAttachmentRef, DshImageRequestTarget, DshResolvedRetryPolicy, DshStreamChunk, DshTokenUsage } from "./dsh-types.js";
 import type { CliDiagnostic, CliTimeouts } from "./types.js";
-import { buildPrompt, buildDeltaPrompt } from "./prompt.js";
-import type { PromptMessage } from "./prompt.js";
+import { buildPrompt, buildDeltaPrompt, collectImages } from "./prompt.js";
+import type { PromptMessage, PromptImageRef } from "./prompt.js";
 import { toModelInfo, modelReasoningInfo, variantForEffort } from "./catalog.js";
 import type { CatalogModel, ResolvedModelInfo } from "./catalog.js";
 import { streamDshChunks } from "./cli-bridge.js";
@@ -28,6 +31,11 @@ export interface OpencodeBridgeDeps {
   listModelEntries: () => Promise<readonly CatalogModel[]>;
   /** 会话绑定账本（1:1 透传桥）：DSH 会话 ↔ OC 会话 + 已送达消息水位。 */
   sessionStore: SessionStore;
+  /**
+   * 读取 DSH 图片附件字节（0.4 宿主：`ctx.attachments.readImage(ref, signal)` 的 `.data`）。
+   * 未提供时带图片的请求返回 ATTACHMENT_FAILED；纯文本请求不受影响。
+   */
+  readAttachment?: (ref: DshImageAttachmentRef, signal?: AbortSignal) => Promise<Uint8Array>;
   cli?: { command?: string; extraArgs?: string[]; timeouts?: Partial<CliTimeouts> };
   onDiagnostic?: (d: CliDiagnostic) => void;
   /** 取证钩子：请求开始时拿到完整 prompt（调试用，宿主可落盘）；不得抛异常影响主流程。 */
@@ -54,6 +62,22 @@ const ZERO_TOKEN_USAGE: DshTokenUsage = {
 async function* errorFinishStream(code: string, message: string): AsyncIterable<DshStreamChunk> {
   yield { type: "usage", usage: ZERO_TOKEN_USAGE };
   yield { type: "finish", reason: { kind: "error", failure: { message, code } } };
+}
+
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+/** 根据媒体类型（或文件名）给临时图片文件挑扩展名，便于 OpenCode/模型识别格式。 */
+function imageExtension(ref: PromptImageRef): string {
+  const mt = typeof ref.mediaType === "string" ? ref.mediaType.toLowerCase() : "";
+  if (mt.includes("png")) return "png";
+  if (mt.includes("jpeg") || mt.includes("jpg")) return "jpg";
+  if (mt.includes("webp")) return "webp";
+  if (mt.includes("gif")) return "gif";
+  const name = typeof ref.name === "string" ? ref.name : "";
+  const m = /\.([a-z0-9]{2,5})$/i.exec(name);
+  return m !== null ? m[1]!.toLowerCase() : "img";
 }
 
 /**
@@ -121,7 +145,8 @@ export class OpencodeBridgeAdapter {
       provider,
       id: model,
       name: model,
-      inputModalities: ["text"] as const,
+      // 未在目录缓存中的未知模型：OpenCode CLI 实测可用 --file 收图，按支持图片处理。
+      inputModalities: ["text", "image"] as const,
     };
     // 声明 reasoning 档位（ISSUE-003 问题 2）：不声明时 DSH 0.2.1 对携带
     // reasoningEffort 的请求在 I/O 前抛 UNSUPPORTED_REASONING_EFFORT。
@@ -170,9 +195,14 @@ export class OpencodeBridgeAdapter {
       sentCount: binding?.sentCount ?? 0,
       systemHash: binding?.systemHash ?? "",
     });
-    const prompt = delta.text !== ""
+    const usingDelta = delta.text !== "";
+    const prompt = usingDelta
       ? delta.text
       : (binding !== undefined ? buildPrompt({ messages: options.messages.slice(-1) }) : "");
+    // 图片附件：增量回合只带 [sentCount, end) 的新图；回退重放末条时带末条消息里的图。
+    const imageRefs = usingDelta
+      ? delta.images
+      : (binding !== undefined ? collectImages(options.messages, options.messages.length - 1) : []);
     const workspace = prompt === "" ? "" : deps.resolveWorkspace(options.sessionId);
     try {
       deps.onRequestStart?.({
@@ -186,6 +216,14 @@ export class OpencodeBridgeAdapter {
     } catch { /* 取证钩子不得影响主流程 */ }
     if (prompt === "") {
       yield* errorFinishStream("PROMPT_FAILED", "Empty request");
+      return;
+    }
+
+    let materialized: { files: string[]; cleanup: () => void };
+    try {
+      materialized = await this.#materializeImages(imageRefs, options.signal);
+    } catch (e) {
+      yield* errorFinishStream("ATTACHMENT_FAILED", `Failed to read image attachment: ${errorText(e)}`);
       return;
     }
 
@@ -213,6 +251,7 @@ export class OpencodeBridgeAdapter {
         workspace,
         model: options.model,
         prompt,
+        files: materialized.files,
         variant: variantForEffort(options.reasoningEffort),
         sessionId: binding?.ocSessionId,
         signal: options.signal,
@@ -224,12 +263,16 @@ export class OpencodeBridgeAdapter {
     );
     // usage/finish 尾巴缓存到最后再决定：会话失效时吞掉本次终态、换新会话全量重放一次
     const tail: DshStreamChunk[] = [];
-    for await (const chunk of inner) {
-      if (chunk.type === "usage" || chunk.type === "finish") {
-        tail.push(chunk);
-        continue;
+    try {
+      for await (const chunk of inner) {
+        if (chunk.type === "usage" || chunk.type === "finish") {
+          tail.push(chunk);
+          continue;
+        }
+        yield chunk;
       }
-      yield chunk;
+    } finally {
+      materialized.cleanup();
     }
     const lastFinish = tail.find((c) => c.type === "finish");
     const invalid = sessionLost || (
@@ -259,18 +302,67 @@ export class OpencodeBridgeAdapter {
       return;
     }
     const workspace = this.#deps.resolveWorkspace(options.sessionId);
-    const inner = streamDshChunks(
-      {
-        workspace,
-        model: options.model,
-        prompt,
-        variant: variantForEffort(options.reasoningEffort),
-        signal: options.signal,
-        ...this.#deps.cli,
-      },
-      {},
-    );
-    for await (const chunk of inner) yield chunk;
+    let materialized: { files: string[]; cleanup: () => void };
+    try {
+      materialized = await this.#materializeImages(collectImages(options.messages, 0), options.signal);
+    } catch (e) {
+      yield* errorFinishStream("ATTACHMENT_FAILED", `Failed to read image attachment: ${errorText(e)}`);
+      return;
+    }
+    try {
+      const inner = streamDshChunks(
+        {
+          workspace,
+          model: options.model,
+          prompt,
+          files: materialized.files,
+          variant: variantForEffort(options.reasoningEffort),
+          signal: options.signal,
+          ...this.#deps.cli,
+        },
+        {},
+      );
+      for await (const chunk of inner) yield chunk;
+    } finally {
+      materialized.cleanup();
+    }
+  }
+
+  /**
+   * 把 DSH 图片附件字节落到临时文件，供 `opencode run --file <path>` 附加。
+   * 调用方负责在流结束（含异常/取消）后执行 `cleanup()` 删除整个临时目录。
+   */
+  async #materializeImages(
+    refs: readonly PromptImageRef[],
+    signal?: AbortSignal,
+  ): Promise<{ files: string[]; cleanup: () => void }> {
+    if (refs.length === 0) return { files: [], cleanup: () => {} };
+    const reader = this.#deps.readAttachment;
+    if (typeof reader !== "function") throw new Error("attachment reader is not available");
+    const dir = mkdtempSync(join(tmpdir(), "ocbridge-img-"));
+    const cleanup = (): void => {
+      try {
+        rmSync(dir, { recursive: true, force: true });
+      } catch { /* 清理失败不影响主流程 */ }
+    };
+    const files: string[] = [];
+    try {
+      for (let i = 0; i < refs.length; i++) {
+        signal?.throwIfAborted();
+        const ref = refs[i] as PromptImageRef;
+        const data = await reader(ref as unknown as DshImageAttachmentRef, signal);
+        if (!(data instanceof Uint8Array) || data.byteLength === 0) {
+          throw new Error(`attachment ${String(ref.attachmentId ?? i + 1)} has no image bytes`);
+        }
+        const file = join(dir, `image-${i + 1}.${imageExtension(ref)}`);
+        writeFileSync(file, data);
+        files.push(file);
+      }
+      return { files, cleanup };
+    } catch (e) {
+      cleanup();
+      throw e;
+    }
   }
 
   /** 取证：统计正文字符数与终态，请求收尾时经 onRequestEnd 回调（钩子异常不影响流）。 */

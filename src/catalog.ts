@@ -4,6 +4,8 @@ export interface CatalogModel {
   id: string;
   name: string;
   description?: string;
+  /** 可接收的输入模态；缺省按 `["text"]` 处理（图片支持由 catalog-store 依据 OpenCode 元数据补齐）。 */
+  inputModalities?: readonly ("text" | "image")[];
 }
 
 /** 解析 `opencode models` 输出：一行一个 provider/model id（2026-10-17 实测）。 */
@@ -45,7 +47,7 @@ export function toModelInfo(
     id: model.id,
     name: model.name,
     description: model.description,
-    inputModalities: ["text"],
+    inputModalities: model.inputModalities ?? ["text"],
   };
 }
 

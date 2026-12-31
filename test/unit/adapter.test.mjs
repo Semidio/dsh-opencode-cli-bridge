@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { OpencodeBridgeAdapter } from "../../lib/adapter.js";
 import { createModelLister } from "../../lib/plugin.js";
@@ -107,7 +107,8 @@ test("listModels/resolveModel 映射目录", async () => {
       provider: "opencode-bridge",
       id: "opencode/unknown",
       name: "opencode/unknown",
-      inputModalities: ["text"],
+      // 目录外未知模型：按图片可用处理（OpenCode CLI 实测可收 --file 图片）
+      inputModalities: ["text", "image"],
       reasoning: resolved.reasoning,
     });
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -361,7 +362,7 @@ test("listModels 出口接模型筛选：默认隐藏 opencode-go/*，被过滤�
       provider: "opencode-bridge",
       id: "opencode-go/big",
       name: "opencode-go/big",
-      inputModalities: ["text"],
+      inputModalities: ["text", "image"],
     });
     assert.ok(hidden.reasoning.efforts.length > 0, "被过滤模型的宽松 resolve 也声明 reasoning 档位");
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -448,5 +449,119 @@ test("会话失效：SESSION_INVALID -> 清除绑定并全量重放一次（仍�
     const finish = out.at(-1);
     assert.equal(finish.type, "finish");
     assert.equal(finish.reason.kind, "error", "重放仍失败时如实收尾为 error");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+const IMG_BLOCK = (id = "att_1", extra = {}) => ({
+  type: "image",
+  attachment: { attachmentId: id, mediaType: "image/png", bytes: 8, width: 2, height: 2, ...extra },
+});
+
+test("图片附件：readAttachment 字节落盘 → --file；流结束后清理临时文件", async () => {
+  const { dir, adapter } = makeAdapter({
+    cli: {
+      command: process.execPath,
+      extraArgs: [FAKE, "mode:file-echo"],
+      timeouts: { startupMs: 5000, firstEventMs: 5000, idleMs: 5000, totalMs: 15000, shutdownMs: 1000 },
+    },
+    readAttachment: async (ref) => Buffer.from(`PNGDATA:${ref.attachmentId}`),
+  });
+  try {
+    const chunks = [];
+    for await (const c of adapter.stream({
+      provider: "opencode-bridge",
+      model: "opencode/mimo-v2.6-flash-free",
+      sessionId: "dsh-img",
+      messages: [{ role: "user", content: [{ type: "text", text: "看图" }, IMG_BLOCK()] }],
+    })) chunks.push(c);
+    const text = chunks.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
+    assert.match(text, /^FILES=1;EXIST=true;PATH0=/, `CLI 收到的 --file 文件必须存在：${text}`);
+    const filePath = text.slice(text.indexOf("PATH0=") + "PATH0=".length);
+    assert.ok(filePath.endsWith("image-1.png"), `临时文件扩展名应按 mediaType：${filePath}`);
+    assert.equal(existsSync(filePath), false, "流结束后临时图片必须被清理");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("图片只随增量携带：首轮带图 FILES=1，第二轮纯文本 FILES=0（旧图不重发）", async () => {
+  const reads = [];
+  const { dir, adapter } = makeAdapter({
+    cli: {
+      command: process.execPath,
+      extraArgs: [FAKE, "mode:file-echo"],
+      timeouts: { startupMs: 5000, firstEventMs: 5000, idleMs: 5000, totalMs: 15000, shutdownMs: 1000 },
+    },
+    readAttachment: async (ref) => { reads.push(ref.attachmentId); return new Uint8Array([1, 2, 3]); },
+  });
+  const run = async (messages) => {
+    const chunks = [];
+    for await (const c of adapter.stream({
+      provider: "opencode-bridge",
+      model: "opencode/mimo-v2.6-flash-free",
+      sessionId: "dsh-img2",
+      messages,
+    })) chunks.push(c);
+    return chunks.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
+  };
+  try {
+    const first = await run([{ role: "user", content: [{ type: "text", text: "看图" }, IMG_BLOCK("att_1")] }]);
+    assert.match(first, /FILES=1;EXIST=true/);
+    assert.deepEqual(reads, ["att_1"]);
+
+    const second = await run([
+      { role: "user", content: [{ type: "text", text: "看图" }, IMG_BLOCK("att_1")] },
+      { role: "assistant", content: [{ type: "text", text: "ok" }] },
+      { role: "user", content: [{ type: "text", text: "继续" }] },
+    ]);
+    assert.match(second, /FILES=0;EXIST=false/, "已送达过的图片不应重复附带");
+    assert.deepEqual(reads, ["att_1"], "旧图不再读取/重发");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("图片附件读取失败/无读取器 -> finish error ATTACHMENT_FAILED（不 spawn CLI）", async () => {
+  const run = async (depsOver) => {
+    const { dir, adapter } = makeAdapter({
+      cli: { command: resolve(here, "no-such-exe") }, // 若真的 spawn 会得到 CLI_START_FAILED
+      ...depsOver,
+    });
+    try {
+      const chunks = [];
+      for await (const c of adapter.stream({
+        provider: "opencode-bridge",
+        model: "opencode/mimo-v2.6-flash-free",
+        sessionId: "dsh-img3",
+        messages: [{ role: "user", content: [IMG_BLOCK("att_1")] }],
+      })) chunks.push(c);
+      return chunks;
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+  const thrown = await run({ readAttachment: async () => { throw new Error("boom"); } });
+  const f1 = thrown.at(-1);
+  assert.equal(f1.type, "finish");
+  assert.equal(f1.reason.kind, "error");
+  assert.equal(f1.reason.failure.code, "ATTACHMENT_FAILED");
+  assert.match(f1.reason.failure.message, /boom/);
+
+  const missing = await run({});
+  const f2 = missing.at(-1);
+  assert.equal(f2.type, "finish");
+  assert.equal(f2.reason.kind, "error");
+  assert.equal(f2.reason.failure.code, "ATTACHMENT_FAILED");
+});
+
+test("inputModalities：目录条目的图片能力透传到 DSH 模型元数据", async () => {
+  const { dir, adapter } = makeAdapter({
+    listModelEntries: async () => [
+      { id: "opencode/vision-one", name: "V", inputModalities: ["text", "image"] },
+      { id: "opencode/text-one", name: "T", inputModalities: ["text"] },
+    ],
+  });
+  try {
+    const models = await adapter.listModels("opencode-bridge");
+    assert.deepEqual(models.map((m) => [m.id, m.inputModalities]), [
+      ["opencode/vision-one", ["text", "image"]],
+      ["opencode/text-one", ["text"]],
+    ]);
+    const resolved = await adapter.resolveModel("opencode-bridge", "opencode/vision-one");
+    assert.deepEqual(resolved.inputModalities, ["text", "image"]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

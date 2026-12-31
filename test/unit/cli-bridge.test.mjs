@@ -130,6 +130,24 @@ test("OpenCode v2 argv：默认带 --thinking；新会话归档，续接会话�
   }
 });
 
+test("附件：files -> 逐个 --file <path>，含空格的 Windows 路径原样保真", async () => {
+  const { dir, opts } = baseOpts("normal");
+  const argsFile = join(dir, "args.jsonl");
+  process.env.FAKE_LOG_ARGS = argsFile;
+  const files = ["C:\\Users\\t\\a b.png", "D:\\图\\二.jpg"];
+  try {
+    const r = await runCliBridge({ ...opts, files });
+    assert.equal(r.finishReason, "stop");
+    const args = JSON.parse(readFileSync(argsFile, "utf8").trim().split("\n")[0]);
+    const i = args.indexOf("--file");
+    assert.ok(i >= 0, `argv 应包含 --file：${JSON.stringify(args)}`);
+    assert.deepEqual(args.slice(i, i + 4), ["--file", files[0], "--file", files[1]]);
+  } finally {
+    delete process.env.FAKE_LOG_ARGS;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("prompt 经 stdin 送达：40K 超长 prompt 不触发 CLI_START_FAILED（Windows 32767 命令行上限回归）", async () => {
   const { dir, opts } = baseOpts("stdin-echo", { prompt: "x".repeat(40_000) });
   try {

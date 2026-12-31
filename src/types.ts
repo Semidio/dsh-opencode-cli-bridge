@@ -85,6 +85,8 @@ export interface CliBridgeOptions {
    * （OpenCode v2 语法；v2 已移除独立的 `--variant` 参数）。
    */
   variant?: string;
+  /** 附加到消息的文件绝对路径（图片等）；每个路径透传为一个 `opencode run --file <path>`。 */
+  files?: readonly string[];
   signal?: AbortSignal;
   timeouts?: Partial<CliTimeouts>;
   command?: string;

@@ -87,6 +87,8 @@ function buildArgs(opts: CliBridgeOptions): string[] {
     // 护栏钩子：--auto 只自动批准「未显式拒绝」的权限，OC 配置仍可显式 deny 具体权限。
     "--auto",
   ];
+  // 附件（图片等）走 OpenCode CLI 的 `--file/-f <path>`（可重复）；正文仍经 stdin。
+  for (const file of opts.files ?? []) args.push("--file", file);
   if (opts.sessionId) {
     args.push("--session", opts.sessionId);
   } else {

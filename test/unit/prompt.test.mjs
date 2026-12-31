@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPrompt } from "../../lib/prompt.js";
-import { buildDeltaPrompt } from "../../lib/prompt.js";
+import { buildPrompt, buildDeltaPrompt, collectImages } from "../../lib/prompt.js";
 import { hashText } from "../../lib/session-store.js";
 
 test("单条 user 消息 -> User 段", () => {
@@ -88,4 +87,39 @@ test("buildDeltaPrompt：system 变化时随增量重发 system 段", () => {
   const msgs = [{ role: "user", content: [{ type: "text", text: "q" }] }];
   const d = buildDeltaPrompt({ system: "S2", messages: msgs, sentCount: 0, systemHash: hashText("S1") });
   assert.ok(d.text.includes("System:\nS2"));
+});
+
+const IMG = { attachmentId: "att_1", mediaType: "image/png", bytes: 1234, width: 800, height: 600, name: "shot.png" };
+
+test("图片块：正文输出占位符，纯图片消息不被丢弃", () => {
+  const prompt = buildPrompt({
+    messages: [{
+      role: "user",
+      content: [{ type: "text", text: "看图" }, { type: "image", attachment: IMG }],
+    }],
+  });
+  assert.equal(prompt, "User:\n看图\n[Image: shot.png]");
+  assert.equal(
+    buildPrompt({ messages: [{ role: "user", content: [{ type: "image", attachment: { mediaType: "image/jpeg" } }] }] }),
+    "User:\n[Image]",
+  );
+});
+
+test("buildDeltaPrompt：只收新增区间内的图片，按出现顺序", () => {
+  const msgs = [
+    { role: "user", content: [{ type: "text", text: "q1" }, { type: "image", attachment: { attachmentId: "a1" } }] },
+    { role: "assistant", content: [{ type: "text", text: "a1" }] },
+    { role: "user", content: [{ type: "image", attachment: { attachmentId: "a2" } }, { type: "image", attachment: { attachmentId: "a3" } }] },
+  ];
+  const all = buildDeltaPrompt({ messages: msgs, sentCount: 0, systemHash: "" });
+  assert.deepEqual(all.images.map((i) => i.attachmentId), ["a1", "a2", "a3"]);
+  assert.ok(all.text.includes("[Image]"));
+
+  const second = buildDeltaPrompt({ messages: msgs, sentCount: 2, systemHash: "" });
+  assert.deepEqual(second.images.map((i) => i.attachmentId), ["a2", "a3"]);
+  assert.equal(second.text, "User:\n[Image]\n[Image]");
+
+  const none = buildDeltaPrompt({ messages: msgs, sentCount: 3, systemHash: "" });
+  assert.deepEqual(none.images, []);
+  assert.deepEqual(collectImages(msgs, 3), []);
 });

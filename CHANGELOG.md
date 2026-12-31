@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.13-rc.1（2026-12-31，预发布）
+
+### 新功能：发送图片
+
+- **模型能力不再写死纯文本**：`catalog-store` 读取 OpenCode 的 models.dev 缓存
+  （`~/.cache/opencode/models.json`），按 `modalities.input` 声明 `inputModalities`：
+  含 `image` 的模型为 `["text","image"]`，明确纯文本的保持 `["text"]`；缓存中不存在的
+  动态免费模型（如 `opencode/mimo-v2.6-flash-free`）按图文处理——OpenCode CLI 实测可经
+  `--file` 正确读图。DSH 因此不会再提前把图片投影成 `[image omitted …]` 文本。
+- **附件通路**：`prompt.ts` 识别 `image` 块（正文输出 `[Image: name]` 占位，纯图片消息不再被
+  当作空消息丢弃）；`adapter` 通过 DSH `ctx.attachments.readImage(ref)` 读取字节，按 mediaType
+  写入临时图片文件，逐个以 `opencode run --file <path>` 附加；流结束/失败/取消后清理临时目录。
+  图片只随增量新消息携带（OpenCode 会话自身保留历史图片，不重复发送）；读取失败返回
+  `ATTACHMENT_FAILED`，不 spawn CLI。
+- 新增 `src/model-modalities.ts`：只读 OpenCode 模型缓存（mtime memo，不额外 spawn CLI）；
+  缓存缺失/损坏时未知模型仍默认图文。
+- `imageRequestTarget` 继续原样透传宽高与字节上限（不缩放图片）。
+
+> 预发布：等待用户确认后再转为正式版 0.1.13。
+
 ## 0.1.12（2026-12-28）
 
 ### DSH 0.4 兼容（实测宿主 0.4.0-rc.1）

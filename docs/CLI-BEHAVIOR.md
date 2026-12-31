@@ -638,7 +638,7 @@ FLAGS
 ### 13.2 现行 argv 形态
 
 ```text
-run --standalone --model <provider/model[#variant]> --format json --thinking --auto [--session <ses_...>]
+run --standalone --model <provider/model[#variant]> --format json --thinking --auto [--file <path> ...] [--session <ses_...>]
 ```
 
 - `--standalone`（2026-11-30 起）：每次调用使用私有 server，命令结束即回收，
@@ -647,7 +647,10 @@ run --standalone --model <provider/model[#variant]> --format json --thinking --a
 - prompt 仍走 stdin，不占 argv（Windows 32,767 字符上限）；
 - variant 为 `off`/缺省时不加 `#` 后缀；
 - `--thinking`（2026-11-23 起默认）：v2 只有带它才会在 JSON 流里输出 `reasoning` 事件；
-- `--archived`：仅在新建会话（无 `--session`）时传，桥创建的会话默认归档，不刷 OC 会话列表。
+- `--archived`：仅在新建会话（无 `--session`）时传，桥创建的会话默认归档，不刷 OC 会话列表；
+- `--file <path>`（2026-12-31 起）：可重复，逐个附加图片/文件。实测 OpenCode v2.7.0：三个可用免费模型都能通过
+  `--file` 正确读到截图；同一文件传两次也正常；图片只随新消息增量附带，OC 会话自身保留历史图片（第二轮不带
+  `--file` 仍能回忆上一轮图片内容）。
 
 ### 13.3 事件流（v2.3.0 实测）
 

@@ -3,7 +3,7 @@
 // fake-opencode —— 可执行测试替身，模拟 opencode.exe 的 --format json 行为
 // 由 FAKE_MODE 环境变量控制。仅供测试，不是产品代码。
 // =====================================================================
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, statSync, writeFileSync } from "node:fs";
 
 const SID = process.env.FAKE_SESSION_ID ?? "ses_fake_0001";
 const args = process.argv.slice(2);
@@ -179,6 +179,24 @@ switch (MODE) {
     // 工作区经 spawn cwd 承载（v2 无 --dir）；回显进程实际 cwd 供断言。
     line(stepStart("msg_1"));
     line(text("msg_1", `CWD=${process.cwd()}`));
+    line(finish("msg_1", "stop", T1));
+    break;
+  }
+
+  case "file-echo": {
+    // 回显 `--file` 附件数量、首个路径与当时文件是否都存在（验证图片通路 + 运行期文件可读）
+    const files = [];
+    for (let i = 0; i < args.length; i++) if (args[i] === "--file") files.push(args[i + 1]);
+    let allExist = files.length > 0;
+    for (const f of files) {
+      try {
+        if (!f || !statSync(f).isFile()) allExist = false;
+      } catch {
+        allExist = false;
+      }
+    }
+    line(stepStart("msg_1"));
+    line(text("msg_1", `FILES=${files.length};EXIST=${allExist};PATH0=${files[0] ?? ""}`));
     line(finish("msg_1", "stop", T1));
     break;
   }

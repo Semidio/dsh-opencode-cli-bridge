@@ -11,6 +11,7 @@
 - **原生 adapter**——模型选择器出现 `opencode-bridge` provider，装好即用
 - **会话一对一续接**——DSH 会话 ↔ OpenCode session 绑定，工具结果跨轮可见
 - **打字机流式**——OC 整段输出切块 + 节奏层模拟流式，思考/工具回传结构化镜像
+- **发送图片**——声明模型图文能力，读取 DSH 附件字节并以 `opencode run --file <path>` 附加；纯文本模型仍走 DSH 占位文本
 - **CLI 环境检测**——面板常驻状态卡（版本/路径/来源），未安装时给推荐安装命令，一键复制
 - **模型暴露筛选**——侧边卡片勾选面板，想暴露哪些模型自己定
 - **健壮性**——五层超时、取消即杀进程树（Windows `taskkill /T`）、12 类错误分类、协议解析防护
@@ -103,12 +104,13 @@ Desktop 的插件装在独立的 `desktop` profile（`~/.dsh/profiles/desktop`�
 
 ```text
 DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
-  → opencode run --standalone --format json --thinking --auto（本机 CLI，cwd 工作区 / --session 会话绑定）
+  → opencode run --standalone --format json --thinking --auto [--file <图片> ...]（本机 CLI，cwd 工作区 / --session 会话绑定）
   → JSON Lines 事件 → DSH text-delta / reasoning / usage / finish
 ```
 
 - **绑定**：`~/.dsh-opencode-bridge/sessions.json` 记录 DSH 会话 → OC 会话与消息水位，续轮增量发送；账本漂移或 OC 会话失效时自动重建并全量重放一次；
 - **辅助调用隔离**：DSH 的标题生成（`purpose: session-title`）、timeline 报告、压缩等辅助请求不读写会话账本、不续接交互会话，避免污染对话绑定；
+- **图片**：模型能力取自 OpenCode 的 models.dev 缓存（`~/.cache/opencode/models.json` 的 `modalities.input`）；缓存中没有的动态免费模型按图文处理，明确标注纯文本的保持 `text`。图片字节从 `ctx.attachments.readImage(ref)` 读取，落到临时文件后以 `--file` 传递（仅随新增消息的增量携带；运行结束即清理临时文件）；读取失败返回 `ATTACHMENT_FAILED`；
 - **回传**：正文 → `text` 块；思考 → 原生 `reasoning` 块；工具调用/结果 → 结构化镜像（借 `reasoning` 块承载，避免 `tool-call` 块触发 DSH 工具循环造成双重执行）；
 - **发现**：CLI 四级发现（显式路径 → PATH → npm 全局布局 → 报错引导），Windows 下 `.cmd` shim 解析出真身 exe 直接执行，不用 shell。
 

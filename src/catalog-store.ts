@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { discoverOpencodeCli } from "./discover-cli.js";
 import { mergeVerified, parseModelsOutput, STATIC_MODELS } from "./catalog.js";
 import type { CatalogModel } from "./catalog.js";
+import { withInputModalities } from "./model-modalities.js";
 
 /**
  * CLI 目录缓存 TTL。24h 太长：OpenCode 的可用模型会随 provider/额度变化，
@@ -105,13 +106,18 @@ export async function runModelsCli(options: { command?: string; args?: string[] 
   }
 }
 
+/** 合并已验证保底模型，并按 OpenCode 模型缓存补齐输入模态（图片能力）。 */
+function enriched(models: readonly CatalogModel[]): CatalogModel[] {
+  return withInputModalities(mergeVerified(models));
+}
+
 function cachedFallback(cachePath: string, ttlMs: number, now: () => number): CatalogModel[] {
   const cached = readCache(cachePath);
   if (cached !== null && now() - Date.parse(cached.fetchedAt) < ttlMs) {
-    return mergeVerified(cached.models);
+    return enriched(cached.models);
   }
-  if (cached !== null) return mergeVerified(cached.models);
-  return mergeVerified(STATIC_MODELS);
+  if (cached !== null) return enriched(cached.models);
+  return enriched(STATIC_MODELS);
 }
 
 export function loadCatalog(
@@ -135,7 +141,7 @@ export function loadCatalog(
   if (!refresh && memo !== undefined && now() - memo.at < memo.ttlMs) {
     return Promise.resolve(memo.models === null
       ? cachedFallback(cachePath, ttlMs, now)
-      : mergeVerified(memo.models));
+      : enriched(memo.models));
   }
 
   const cached = readCache(cachePath);
@@ -144,21 +150,21 @@ export function loadCatalog(
   // opencode/mimo-v2.6-flash-free），直到 TTL 过期才自愈。
   const fresh = !refresh && cached !== null && cached.source === "cli"
     && now() - Date.parse(cached.fetchedAt) < ttlMs;
-  if (fresh) return Promise.resolve(mergeVerified(cached.models));
+  if (fresh) return Promise.resolve(enriched(cached.models));
 
   return (async () => {
     const fetched = await fetchModels();
     if (fetched !== null && fetched.length > 0) {
-      const models = mergeVerified(fetched);
+      const models = enriched(fetched);
       writeCache(cachePath, { source: "cli", fetchedAt: new Date(now()).toISOString(), models });
       catalogMemo.set(cachePath, { at: now(), models, ttlMs });
       return models;
     }
 
     catalogMemo.set(cachePath, { at: now(), models: null, ttlMs: FETCH_FAILURE_TTL_MS });
-    if (cached !== null) return mergeVerified(cached.models);
+    if (cached !== null) return enriched(cached.models);
 
-    const models = mergeVerified(STATIC_MODELS);
+    const models = enriched(STATIC_MODELS);
     writeCache(cachePath, { source: "static", fetchedAt: new Date(now()).toISOString(), models });
     return models;
   })();

@@ -9,6 +9,7 @@ import { buildModelSettingsRoutes } from "./model-settings.js";
 import { buildCliStatusRoute } from "./cli-status.js";
 import type { HostFetchRoute } from "./model-settings.js";
 import type { CatalogModel } from "./catalog.js";
+import type { DshImageAttachmentRef } from "./dsh-types.js";
 
 export const name = "llm-opencode-bridge";
 export const inject = ["llm"];
@@ -18,7 +19,7 @@ export const inject = ["llm"];
  * 实机排查「修复没生效」时用它确认加载的是哪版模块（HMR live 重载可能只换
  * fiber 不换 ESM 模块实例，见 ISSUE-001 复验记录）。
  */
-export const BRIDGE_BUILD = "0.1.12-2026-12-28.1";
+export const BRIDGE_BUILD = "0.1.13-rc.1-2026-12-31.1";
 
 const LOG_DIR = join(homedir(), ".dsh-opencode-bridge");
 
@@ -113,6 +114,19 @@ export function apply(ctx: PluginContext): (() => void) & { replace?: (providers
   const adapter = new OpencodeBridgeAdapter({
     resolveWorkspace: (sessionId) => resolveWorkspace(ctx, sessionId),
     sessionStore: new SessionStore(join(LOG_DIR, "sessions.json")),
+    // DSH 0.4：图片块只带 attachment 引用，字节要从 ctx.attachments.readImage 读；
+    // 懒获取服务（可能在插件 apply 之后才就绪），旧宿主没有该服务时图片请求明确失败。
+    readAttachment: async (ref: DshImageAttachmentRef, signal?: AbortSignal) => {
+      const attachments = ctx.get?.("attachments") as
+        | { readImage?: (r: DshImageAttachmentRef, s?: AbortSignal) => Promise<{ data?: Uint8Array }> }
+        | undefined;
+      if (typeof attachments?.readImage !== "function") {
+        throw new Error("attachments service unavailable (DSH host has no attachments.readImage)");
+      }
+      const stored = await attachments.readImage(ref, signal);
+      if (!(stored?.data instanceof Uint8Array)) throw new Error("attachment store returned no bytes");
+      return stored.data;
+    },
     listModelEntries: createModelLister({
       onDiagnostic: (message) => {
         safeAppend("diagnostics.log", `${new Date().toISOString()} ${JSON.stringify({ code: "MODEL_FILTER_CONFIG", message }).slice(0, 2000)}\n`);
