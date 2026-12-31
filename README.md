@@ -73,7 +73,7 @@ Desktop 的插件装在独立的 `desktop` profile（`~/.dsh/profiles/desktop`�
 ![OpenCode Bridge 面板：顶部 CLI 环境状态卡 + 模型暴露勾选](docs/screenshots/oc-bridge-panel.png)
 
 - **模型选择器**：直接选 `opencode-bridge` 下的模型对话；
-- **OpenCode 面板**：Desktop 在**设置 → OpenCode**，Web 在左侧栏「插件」卡旁；顶部是 CLI 环境状态卡，下方勾选要暴露到选择器的模型，保存后下次打开选择器生效（深色/浅色外观跟随 DSH 主题）；
+- **OpenCode 面板**：Desktop 在**设置 → OpenCode**，Web 在左侧栏「插件」卡旁；顶部是 CLI 环境状态卡，下方勾选要暴露到选择器的模型，保存后下次打开选择器生效（深色/浅色外观跟随 DSH 主题）；模型名称后带 **图片** 徽标表示支持图片输入；
 - **模型目录刷新**：面板首次打开与点「重新加载」都会重跑一次 `opencode models`；其余场景目录缓存 10 分钟，OpenCode 新增/移除模型后很快可见；
 - **取消**：DSH 侧停止生成即杀掉 CLI 进程树，不留孤儿进程。
 

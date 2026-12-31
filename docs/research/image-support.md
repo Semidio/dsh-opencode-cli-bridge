@@ -28,6 +28,23 @@
 
 未改动：`imageRequestTarget` 仍原样透传宽高与字节上限；`imageRequestPricing` 仍返回 `undefined`。
 
+## 能力来源的边界（是否严格按 OpenCode 模型定义）
+
+- **OpenCode 的模型目录（models.dev 缓存 `~/.cache/opencode/models.json`）里有定义的模型**：
+  按定义的 `modalities.input` 判定（含 `image` 才声明 image）——这是 OpenCode 自己的模型能力定义。
+- **缓存里没有的动态免费模型**（如 `opencode/mimo-v2.6-flash-free`、`deepseek-v4.1-flash-free`、
+  `muse-ember-1.1-free`）：它们不在 models.dev 目录里，没有官方模态定义；OpenCode CLI 实测能用
+  `--file` 读图，因此**未知即按图文放行**（`withInputModalities()` 默认 `["text","image"]`）。
+  这是"目录定义优先 + 未知乐观放行"的折中，不是严格的目录定义。
+- 如需严格按目录定义：把 `withInputModalities()` 的缺省改为 `["text"]`（或仅在配置中显式
+  声明的模型给 image）；代价是当前免费动态模型将无法发图。目前未加配置覆盖项。
+
+## 设置面板模型标记
+
+- `readModelSettingsState()` 返回的 `models[]` 已带 `inputModalities`（`loadCatalog()` 的所有路径都经
+  `withInputModalities()` 补齐）；`client.js` 在模型行名称后，若 `inputModalities.includes("image")`
+  则渲染 `.obm-vision` 徽标（zh「图片」/ en「Image」，title「支持图片输入」）。样式走主题 token。
+
 ## 实测记录（OpenCode v2.7.0 / DSH 0.4.0-rc.1）
 
 - `opencode run --standalone --model opencode/<free> --format json --auto --file docs/screenshots/oc-bridge-panel.png`：

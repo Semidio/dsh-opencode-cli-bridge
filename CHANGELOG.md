@@ -17,6 +17,12 @@
 - 新增 `src/model-modalities.ts`：只读 OpenCode 模型缓存（mtime memo，不额外 spawn CLI）；
   缓存缺失/损坏时未知模型仍默认图文。
 - `imageRequestTarget` 继续原样透传宽高与字节上限（不缩放图片）。
+- **设置面板图片标记**：模型行名称后显示「图片」徽标（悬停提示「支持图片输入」），依据该模型的
+  `inputModalities` 是否包含 `image`；Web 与 Desktop 面板一致。
+- 能力来源说明：**在 OpenCode 的 models.dev 缓存中有定义的模型**按 `modalities.input` 判定；
+  缓存中没有的动态免费模型（如 `opencode/mimo-v2.6-flash-free`）不在该目录里，按图文处理
+  （实测 OpenCode CLI 可用 `--file` 正确读图）。若希望严格按目录定义把未知模型视为纯文本，
+  改 `src/model-modalities.ts` 的 `withInputModalities()` 默认值即可。
 
 > 预发布：等待用户确认后再转为正式版 0.1.13。
 

@@ -42,6 +42,8 @@ window.__ModuleLoader__.load({
         panel: "OpenCode Bridge",
         title: "OpenCode Bridge",
         subtitle: "勾选要暴露到 DSH 模型选择器的模型；保存后下次打开选择器生效。",
+        vision: "图片",
+        visionTitle: "支持图片输入",
         search: "筛选模型…",
         selectAll: "全选当前",
         clearAll: "清空当前",
@@ -82,6 +84,8 @@ window.__ModuleLoader__.load({
         panel: "OpenCode Bridge",
         title: "OpenCode Bridge",
         subtitle: "Tick the models to expose in the DSH model picker; saved changes apply on next open.",
+        vision: "Image",
+        visionTitle: "Supports image input",
         search: "Filter models…",
         selectAll: "Select shown",
         clearAll: "Clear shown",
@@ -172,6 +176,8 @@ window.__ModuleLoader__.load({
 .obm-row-name { font-size:13px; color:var(--dsw-alias-label-primary,#fff); font-weight:450; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .obm-row.off .obm-row-name { color:var(--dsw-alias-label-secondary,rgba(255,255,255,.52)); font-weight:400; }
 .obm-row-sub { font-family:var(--dsw-font-mono,ui-monospace,monospace); font-size:10px; color:var(--dsw-alias-label-tertiary,rgba(255,255,255,.32)); margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%; }
+/* 支持图片输入的模型：名称后的「图片」徽标（跟随主题 token，深浅外观一致）。 */
+.obm-vision { flex:none; font-size:10px; line-height:1.5; padding:1px 7px; border-radius:999px; white-space:nowrap; color:var(--dsw-alias-label-secondary,rgba(255,255,255,.7)); background:var(--dsw-alias-bg-skeleton,rgba(255,255,255,.06)); border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.12)); }
 .obm-foot { display:flex; align-items:center; gap:12px; padding-top:2px; flex-wrap:wrap; }
 .obm-status { font-size:12px; padding:4px 11px; border-radius:999px; max-width:100%; overflow-wrap:anywhere; }
 /* 状态胶囊：前景用语义色，底色由 currentColor 派生，深浅外观自动适配。 */
@@ -492,6 +498,9 @@ window.__ModuleLoader__.load({
                           onChange: () => toggle(m.id),
                         }),
                         h("span", { className: "obm-row-name" }, label.primary),
+                        Array.isArray(m.inputModalities) && m.inputModalities.includes("image")
+                          ? h("span", { className: "obm-vision", title: t("visionTitle") }, t("vision"))
+                          : null,
                         label.secondary ? h("span", { className: "obm-row-sub" }, label.secondary) : null,
                       );
                     }),

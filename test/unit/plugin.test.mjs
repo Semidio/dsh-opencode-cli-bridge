@@ -122,5 +122,9 @@ test("打包合同：package.json 声明 bundle patch + client 面，cordis.patc
   // 面板打开/重新加载必须绕过 24h 目录缓存，真正重跑 `opencode models`。
   assert.match(client, /\?refresh=1/, "client 需要携带强制刷新参数");
   assert.match(client, /load\(true\)/, "首次打开与重新加载都要强制刷新");
+  // 设置面板：支持图片的模型名称后要有「图片」徽标（数据来自 inputModalities）。
+  assert.match(client, /obm-vision/, "设置面板需要图片徽标样式/元素");
+  assert.match(client, /inputModalities/, "图片徽标必须依据模型的 inputModalities 判断");
+  assert.match(client, /vision: "图片"/, "zh 词典需要图片标记文案");
   assert.match(patch, /name:\s*'dsh-opencode-cli-bridge'/);
 });

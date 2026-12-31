@@ -51,6 +51,21 @@ test("readModelSettingsState：配置显式 include 覆盖默认排除；坏配�
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("readModelSettingsState：模型条目原样带上 inputModalities（面板图片徽标的数据源）", async () => {
+  const { dir, configPath } = tmpConfig();
+  try {
+    const catalog = [
+      { id: "opencode/vision", name: "V", inputModalities: ["text", "image"] },
+      { id: "opencode/text", name: "T", inputModalities: ["text"] },
+    ];
+    const state = await readModelSettingsState({ configPath, loadCatalog: async () => catalog });
+    assert.deepEqual(state.models.map((m) => [m.id, m.inputModalities]), [
+      ["opencode/text", ["text"]],
+      ["opencode/vision", ["text", "image"]],
+    ]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("filterFromSelection：白名单语义；空选择用 exclude:* 显式全隐藏", () => {
   assert.deepEqual(filterFromSelection(["opencode/a-free"]), { include: ["opencode/a-free"] });
   assert.deepEqual(filterFromSelection([]), { include: [], exclude: ["*"] });
