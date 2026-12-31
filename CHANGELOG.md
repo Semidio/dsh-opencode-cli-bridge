@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.14-rc.1（2027-01-01，预发布）
+
+### 修复：切换模型 / 上下文压缩报 `no context capacity`
+
+- **`resolveModel` / `prepareCall` 返回 `context: { contextWindow }`**（DSH `LlmResolvedModelInfo.context` 合同字段），
+  修复 DSH `compaction-basic` 因拿不到上下文容量，在切换旧会话模型或 `/compact` 时抛
+  `no context capacity for <provider>/<model>; configure contextWindow on that adapter model`。
+- **上下文窗口来源**：`catalog-store` 读取 OpenCode models.dev 缓存（`~/.cache/opencode/models.json`）的
+  `limit.context`，补齐目录条目的 `contextWindow`；缓存未收录的动态免费模型（如
+  `opencode/deepseek-v4.1-flash-free`）以及非法值回退 `DEFAULT_CONTEXT_WINDOW = 200000`。
+- `listModels` 仍只返回 `LlmModelInfo`（不含 `context`）；不设置 `defaultMaxTokens`（不把目录
+  `limit.output` 当作每次请求的默认输出上限）。
+
 ## 0.1.13（2026-12-31）
 
 ### 新功能：发送图片

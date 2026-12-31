@@ -6,8 +6,11 @@ import { join } from "node:path";
 import {
   opencodeModelsCachePath,
   readModalityMap,
+  readModelMetadata,
   withInputModalities,
+  withModelMetadata,
 } from "../../lib/model-modalities.js";
+import { DEFAULT_CONTEXT_WINDOW } from "../../lib/catalog.js";
 
 function tmp() { return mkdtempSync(join(tmpdir(), "ocbridge-mod-")); }
 
@@ -62,5 +65,28 @@ test("withInputModalities: 已知纯文本保持 text；带 image 的加 image�
       ["opencode/text-one", ["text"]],
       ["opencode/free-unknown", ["text", "image"]],
     ]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("withModelMetadata: 已知取 limit.context；未知回退默认；已有 contextWindow 保留", () => {
+  const dir = tmp();
+  try {
+    const path = join(dir, "models.json");
+    writeFileSync(path, JSON.stringify({
+      opencode: { models: {
+        "known": { modalities: { input: ["text"] }, limit: { context: 131072 } },
+      } },
+    }));
+    const out = withModelMetadata([
+      { id: "opencode/known", name: "K" },
+      { id: "opencode/cached", name: "C", contextWindow: 300000 },
+      { id: "opencode/dynamic-free", name: "F" },
+    ], readModelMetadata(path));
+    assert.deepEqual(out.map((m) => [m.id, m.contextWindow]), [
+      ["opencode/known", 131072],
+      ["opencode/cached", 300000],
+      ["opencode/dynamic-free", DEFAULT_CONTEXT_WINDOW],
+    ]);
+    assert.deepEqual(out.map((m) => m.inputModalities), [["text"], ["text", "image"], ["text", "image"]]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { OpencodeBridgeAdapter } from "../../lib/adapter.js";
+import { DEFAULT_CONTEXT_WINDOW } from "../../lib/catalog.js";
 import { createModelLister } from "../../lib/plugin.js";
 import { SessionStore } from "../../lib/session-store.js";
 
@@ -102,6 +103,8 @@ test("listModels/resolveModel 映射目录", async () => {
     }]);
     const resolved = await adapter.resolveModel("opencode-bridge", "opencode/mimo-v2.6-flash-free");
     assert.equal(resolved.id, "opencode/mimo-v2.6-flash-free");
+    // 目标模型无 contextWindow 元数据时回退默认值（DSH compaction 必需）
+    assert.deepEqual(resolved.context, { contextWindow: DEFAULT_CONTEXT_WINDOW });
     const unknown = await adapter.resolveModel("opencode-bridge", "opencode/unknown");
     assert.deepEqual(unknown, {
       provider: "opencode-bridge",
@@ -109,8 +112,25 @@ test("listModels/resolveModel 映射目录", async () => {
       name: "opencode/unknown",
       // 目录外未知模型：按图片可用处理（OpenCode CLI 实测可收 --file 图片）
       inputModalities: ["text", "image"],
+      context: { contextWindow: DEFAULT_CONTEXT_WINDOW },
       reasoning: resolved.reasoning,
     });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("resolveModel/prepareCall：目录 contextWindow 透传到 DSH context；非法值回退默认", async () => {
+  const { dir, adapter } = makeAdapter({
+    listModelEntries: async () => [
+      { id: "opencode/known-window", name: "K", contextWindow: 262144 },
+      { id: "opencode/bad-window", name: "B", contextWindow: 0 },
+    ],
+  });
+  try {
+    const known = await adapter.resolveModel("opencode-bridge", "opencode/known-window");
+    assert.deepEqual(known.context, { contextWindow: 262144 });
+    assert.deepEqual((await adapter.prepareCall("opencode-bridge", "opencode/known-window")).model.context, { contextWindow: 262144 });
+    const bad = await adapter.resolveModel("opencode-bridge", "opencode/bad-window");
+    assert.deepEqual(bad.context, { contextWindow: DEFAULT_CONTEXT_WINDOW });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -358,11 +378,13 @@ test("listModels 出口接模型筛选：默认隐藏 opencode-go/*，被过滤�
       id: hidden.id,
       name: hidden.name,
       inputModalities: hidden.inputModalities,
+      contextWindow: hidden.context.contextWindow,
     }, {
       provider: "opencode-bridge",
       id: "opencode-go/big",
       name: "opencode-go/big",
       inputModalities: ["text", "image"],
+      contextWindow: DEFAULT_CONTEXT_WINDOW,
     });
     assert.ok(hidden.reasoning.efforts.length > 0, "被过滤模型的宽松 resolve 也声明 reasoning 档位");
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -563,5 +585,6 @@ test("inputModalities：目录条目的图片能力透传到 DSH 模型元数据
     ]);
     const resolved = await adapter.resolveModel("opencode-bridge", "opencode/vision-one");
     assert.deepEqual(resolved.inputModalities, ["text", "image"]);
+    assert.deepEqual(resolved.context, { contextWindow: DEFAULT_CONTEXT_WINDOW });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

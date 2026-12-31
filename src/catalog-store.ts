@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { discoverOpencodeCli } from "./discover-cli.js";
 import { mergeVerified, parseModelsOutput, STATIC_MODELS } from "./catalog.js";
 import type { CatalogModel } from "./catalog.js";
-import { withInputModalities } from "./model-modalities.js";
+import { withModelMetadata } from "./model-modalities.js";
 
 /**
  * CLI 目录缓存 TTL。24h 太长：OpenCode 的可用模型会随 provider/额度变化，
@@ -106,9 +106,9 @@ export async function runModelsCli(options: { command?: string; args?: string[] 
   }
 }
 
-/** 合并已验证保底模型，并按 OpenCode 模型缓存补齐输入模态（图片能力）。 */
+/** 合并已验证保底模型，并按 OpenCode 模型缓存补齐输入模态（图片能力）与上下文窗口。 */
 function enriched(models: readonly CatalogModel[]): CatalogModel[] {
-  return withInputModalities(mergeVerified(models));
+  return withModelMetadata(mergeVerified(models));
 }
 
 function cachedFallback(cachePath: string, ttlMs: number, now: () => number): CatalogModel[] {

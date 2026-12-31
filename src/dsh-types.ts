@@ -47,6 +47,15 @@ export interface DshImageRequestTarget {
 }
 
 /**
+ * 与 DSH `LlmModelContext` 一致：`LlmResolvedModelInfo.context`。
+ * 运行时校验：若给出，`contextWindow` 必须是正整数（否则 `INVALID_MODEL_CONTEXT`）；
+ * 缺失时 `compaction-basic` 会以 `no context capacity` 拒绝切换/压缩该模型。
+ */
+export interface DshLlmModelContext {
+  contextWindow: number;
+}
+
+/**
  * 与 DSH `LlmModelReasoningEffortInfo` 一致（运行时校验逐字：id/name 非空字符串、id 不重复、description 可选）。
  * 来源：LlmRuntime.normalizeModelInfo 的 INVALID_MODEL_REASONING 校验（0.2.x asar）。
  */

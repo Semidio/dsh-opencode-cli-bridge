@@ -111,6 +111,7 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 - **绑定**：`~/.dsh-opencode-bridge/sessions.json` 记录 DSH 会话 → OC 会话与消息水位，续轮增量发送；账本漂移或 OC 会话失效时自动重建并全量重放一次；
 - **辅助调用隔离**：DSH 的标题生成（`purpose: session-title`）、timeline 报告、压缩等辅助请求不读写会话账本、不续接交互会话，避免污染对话绑定；
 - **图片**：模型能力取自 OpenCode 的 models.dev 缓存（`~/.cache/opencode/models.json` 的 `modalities.input`）；缓存中没有的动态免费模型按图文处理，明确标注纯文本的保持 `text`。图片字节从 `ctx.attachments.readImage(ref)` 读取，落到临时文件后以 `--file` 传递（仅随新增消息的增量携带；运行结束即清理临时文件）；读取失败返回 `ATTACHMENT_FAILED`；
+- **上下文窗口**：`resolveModel()` 从同一份 models.dev 缓存读取 `limit.context`，返回 DSH 所需的 `context: { contextWindow }`；缓存未收录的动态免费模型默认 `200000`，缓存值缺失/非法时同样回退。DSH 的 `compaction-basic` 依赖该值，缺失会导致切模型或 `/compact` 报 `no context capacity`；`listModels()` 仍只返回模型基础信息；
 - **回传**：正文 → `text` 块；思考 → 原生 `reasoning` 块；工具调用/结果 → 结构化镜像（借 `reasoning` 块承载，避免 `tool-call` 块触发 DSH 工具循环造成双重执行）；
 - **发现**：CLI 四级发现（显式路径 → PATH → npm 全局布局 → 报错引导），Windows 下 `.cmd` shim 解析出真身 exe 直接执行，不用 shell。
 
@@ -127,7 +128,7 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 |---|---|---|
 | 0.2.1 及之后的 0.2.x（含 -rc 线） | Web（`--profile web`） | 0.1.0 起 |
 | 0.2.2-rc 及之后的 0.2.x | Desktop（`--profile desktop`） | 0.1.0 起 |
-| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12 起（图片发送 0.1.13 起） |
+| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12 起（图片发送 0.1.13 起，上下文窗口 0.1.14-rc.1 起） |
 
 插件以顶层 `engines.dsh: ">=0.2.1-0 <0.5.0"` 声明兼容范围，安装与启动都会校验；不满足时插件会被整包跳过并列入 `skippedBundles`（可用 `dsh plugin --profile <p> allow-version <pkg@ver> --dsh-version <ver> --accept-risk` 强行豁免，风险自担）。
 

@@ -1,4 +1,4 @@
-import type { DshLlmModelReasoningInfo, DshLlmReasoningEffortInfo } from "./dsh-types.js";
+import type { DshLlmModelContext, DshLlmModelReasoningInfo, DshLlmReasoningEffortInfo } from "./dsh-types.js";
 
 export interface CatalogModel {
   id: string;
@@ -6,6 +6,25 @@ export interface CatalogModel {
   description?: string;
   /** 可接收的输入模态；缺省按 `["text"]` 处理（图片支持由 catalog-store 依据 OpenCode 元数据补齐）。 */
   inputModalities?: readonly ("text" | "image")[];
+  /** 上下文窗口（tokens）；由 catalog-store 依据 OpenCode 元数据补齐，缺失时回退 DEFAULT_CONTEXT_WINDOW。 */
+  contextWindow?: number;
+}
+
+/**
+ * 未出现在 OpenCode 模型元数据缓存里的模型（典型：`opencode/*-free` 动态免费模型）的上下文窗口兜底。
+ * 2027-01-01 live models.dev 显示 `opencode` provider 当前免费模型多为 200k（deepseek-v4.1 / mimo-v2.6 / glm-5.3），
+ * 这是保守可用的值；DSH compaction 的 headroomTokens 默认 32768，200k 足以留出压力预算。
+ */
+export const DEFAULT_CONTEXT_WINDOW = 200_000;
+
+/** 校验模型上下文窗口元数据；非法值返回 undefined（由调用方回退默认值，避免 DSH INVALID_MODEL_CONTEXT）。 */
+export function validContextWindow(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+/** 解析给 DSH 的 contextWindow：优先模型元数据，非法/缺失回退 DEFAULT_CONTEXT_WINDOW。 */
+export function resolveContextWindow(contextWindow: unknown): number {
+  return validContextWindow(contextWindow) ?? DEFAULT_CONTEXT_WINDOW;
 }
 
 /** 解析 `opencode models` 输出：一行一个 provider/model id（2026-10-17 实测）。 */
@@ -73,8 +92,11 @@ export const REASONING_EFFORTS: readonly DshLlmReasoningEffortInfo[] = [
   { id: "max", name: "最高", description: "以 provider/model#max 调用；模型是否响应待实测" },
 ];
 
-/** resolveModel / prepareCall 返回面：`LlmModelInfo` + reasoning 元数据（LlmResolvedModelInfo）。 */
-export type ResolvedModelInfo = ReturnType<typeof toModelInfo> & { reasoning: DshLlmModelReasoningInfo };
+/** resolveModel / prepareCall 返回面：`LlmModelInfo` + context + reasoning 元数据（LlmResolvedModelInfo）。 */
+export type ResolvedModelInfo = ReturnType<typeof toModelInfo> & {
+  context: DshLlmModelContext;
+  reasoning: DshLlmModelReasoningInfo;
+};
 
 /** 每次返回新副本，避免共享可变状态被运行时或调用方改动。 */
 export function modelReasoningInfo(): DshLlmModelReasoningInfo {

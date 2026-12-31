@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import {
   readCache, writeCache, runModelsCli, loadCatalog, CACHE_TTL_MS, MODELS_ARGS,
 } from "../../lib/catalog-store.js";
+import { DEFAULT_CONTEXT_WINDOW } from "../../lib/catalog.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_MODELS = resolve(here, "..", "fixtures", "fake-models.mjs");
@@ -177,15 +178,16 @@ test("loadCatalog: fetch 失败回退陈旧缓存；全无 -> STATIC", async () 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("loadCatalog: 按 OpenCode 缓存补 inputModalities（已知纯文本 text；未知默认图文）", async () => {
+test("loadCatalog: 按 OpenCode 缓存补 inputModalities 与 contextWindow（未知回退默认）", async () => {
   const dir = tmp();
   const prev = process.env.OPENCODE_MODELS_CACHE;
   try {
     const cacheFile = join(dir, "opencode-models.json");
     writeFileSync(cacheFile, JSON.stringify({
       opencode: { models: {
-        "vision-one": { modalities: { input: ["text", "image"] } },
-        "text-one": { modalities: { input: ["text"] } },
+        "vision-one": { modalities: { input: ["text", "image"] }, limit: { context: 262144, output: 8192 } },
+        "text-one": { modalities: { input: ["text"] }, limit: { context: 131072 } },
+        "bad-context": { limit: { context: 0 } },
       } },
     }));
     process.env.OPENCODE_MODELS_CACHE = cacheFile;
@@ -195,13 +197,20 @@ test("loadCatalog: 按 OpenCode 缓存补 inputModalities（已知纯文本 text
       fetchModels: () => [
         { id: "opencode/vision-one", name: "V" },
         { id: "opencode/text-one", name: "T" },
+        { id: "opencode/bad-context", name: "B" },
         { id: "opencode/unknown-free", name: "U" },
       ],
     });
-    const byId = Object.fromEntries(models.map((m) => [m.id, m.inputModalities]));
-    assert.deepEqual(byId["opencode/vision-one"], ["text", "image"]);
-    assert.deepEqual(byId["opencode/text-one"], ["text"]);
-    assert.deepEqual(byId["opencode/unknown-free"], ["text", "image"]);
+    const byId = Object.fromEntries(models.map((m) => [m.id, m]));
+    assert.deepEqual(byId["opencode/vision-one"].inputModalities, ["text", "image"]);
+    assert.deepEqual(byId["opencode/text-one"].inputModalities, ["text"]);
+    assert.deepEqual(byId["opencode/unknown-free"].inputModalities, ["text", "image"]);
+    assert.equal(byId["opencode/vision-one"].contextWindow, 262144);
+    assert.equal(byId["opencode/text-one"].contextWindow, 131072);
+    assert.equal(byId["opencode/bad-context"].contextWindow, DEFAULT_CONTEXT_WINDOW);
+    assert.equal(byId["opencode/unknown-free"].contextWindow, DEFAULT_CONTEXT_WINDOW);
+    // 写回磁盘的缓存也带 contextWindow（下次进程无 OpenCode 缓存时仍可用）
+    assert.equal(readCache(join(dir, "models.json")).models.find((m) => m.id === "opencode/vision-one").contextWindow, 262144);
   } finally {
     if (prev === undefined) delete process.env.OPENCODE_MODELS_CACHE;
     else process.env.OPENCODE_MODELS_CACHE = prev;

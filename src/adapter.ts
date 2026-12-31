@@ -5,7 +5,7 @@ import type { DshImageAttachmentRef, DshImageRequestTarget, DshResolvedRetryPoli
 import type { CliDiagnostic, CliTimeouts } from "./types.js";
 import { buildPrompt, buildDeltaPrompt, collectImages } from "./prompt.js";
 import type { PromptMessage, PromptImageRef } from "./prompt.js";
-import { toModelInfo, modelReasoningInfo, variantForEffort } from "./catalog.js";
+import { toModelInfo, modelReasoningInfo, variantForEffort, resolveContextWindow } from "./catalog.js";
 import type { CatalogModel, ResolvedModelInfo } from "./catalog.js";
 import { streamDshChunks } from "./cli-bridge.js";
 import type { SessionStore } from "./session-store.js";
@@ -140,17 +140,27 @@ export class OpencodeBridgeAdapter {
   }
 
   async resolveModel(provider: string, model: string, _signal?: AbortSignal): Promise<ResolvedModelInfo> {
-    const models = await this.listModels(provider);
-    const found = models.find((m) => m.id === model) ?? {
-      provider,
-      id: model,
-      name: model,
-      // 未在目录缓存中的未知模型：OpenCode CLI 实测可用 --file 收图，按支持图片处理。
-      inputModalities: ["text", "image"] as const,
+    const entries = await this.#deps.listModelEntries();
+    const found = entries.find((m) => m.id === model);
+    const info: ReturnType<typeof toModelInfo> = found !== undefined
+      ? toModelInfo(provider, found)
+      : {
+          provider,
+          id: model,
+          name: model,
+          // 未在目录缓存中的未知模型：OpenCode CLI 实测可用 --file 收图，按支持图片处理。
+          inputModalities: ["text", "image"] as const,
+        };
+    // DSH compaction-basic 要求 resolved model 带 `context.contextWindow`：
+    // 缺失时切换模型/压缩直接报 `no context capacity for <provider>/<model>`。
+    // 目录元数据给出优先，否则用保守默认值。
+    return {
+      ...info,
+      context: { contextWindow: resolveContextWindow(found?.contextWindow) },
+      // 声明 reasoning 档位（ISSUE-003 问题 2）：不声明时 DSH 0.2.1 对携带
+      // reasoningEffort 的请求在 I/O 前抛 UNSUPPORTED_REASONING_EFFORT。
+      reasoning: modelReasoningInfo(),
     };
-    // 声明 reasoning 档位（ISSUE-003 问题 2）：不声明时 DSH 0.2.1 对携带
-    // reasoningEffort 的请求在 I/O 前抛 UNSUPPORTED_REASONING_EFFORT。
-    return { ...found, reasoning: modelReasoningInfo() };
   }
 
   async prepareCall(provider: string, model: string, signal?: AbortSignal) {
