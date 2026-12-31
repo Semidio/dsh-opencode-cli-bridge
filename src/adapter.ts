@@ -28,7 +28,13 @@ export interface AdapterGenerateOptions {
 
 export interface OpencodeBridgeDeps {
   resolveWorkspace: (sessionId?: string) => string;
+  /** `listModels` 出口：按设置过滤后的可见模型目录。 */
   listModelEntries: () => Promise<readonly CatalogModel[]>;
+  /**
+   * `resolveModel` 用完整目录（含被过滤隐藏的模型），保证会话里残留的模型仍能取到
+   * 准确的 inputModalities / contextWindow；缺省沿用 listModelEntries。
+   */
+  resolveModelEntries?: () => Promise<readonly CatalogModel[]>;
   /** 会话绑定账本（1:1 透传桥）：DSH 会话 ↔ OC 会话 + 已送达消息水位。 */
   sessionStore: SessionStore;
   /**
@@ -140,7 +146,7 @@ export class OpencodeBridgeAdapter {
   }
 
   async resolveModel(provider: string, model: string, _signal?: AbortSignal): Promise<ResolvedModelInfo> {
-    const entries = await this.#deps.listModelEntries();
+    const entries = await (this.#deps.resolveModelEntries ?? this.#deps.listModelEntries)();
     const found = entries.find((m) => m.id === model);
     const info: ReturnType<typeof toModelInfo> = found !== undefined
       ? toModelInfo(provider, found)

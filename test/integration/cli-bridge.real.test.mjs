@@ -61,9 +61,12 @@ RUN("R02 续接：第二轮记得第一轮内容", async () => {
 RUN("R03 v2：不存在的 --session 直接创建，不报 SESSION_INVALID", async () => {
   const dir = mkws();
   try {
-    const r = await runCliBridge({ workspace: dir, model: MODEL, prompt: "hi", sessionId: "ses_probe_does_not_exist_00000", timeouts: SLOW });
+    // 每次用全新 id：OpenCode 会把 session 绑定到创建时的工作区；固定 id 在临时目录被
+    // cleanup 删除后再次使用，上游会报 `Location not found: <旧临时目录>`（非产品问题）。
+    const probeSessionId = `ses_probe_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const r = await runCliBridge({ workspace: dir, model: MODEL, prompt: "hi", sessionId: probeSessionId, timeouts: SLOW });
     assert.notEqual(r.errorCode, "SESSION_INVALID");
-    assert.equal(r.sessionId, "ses_probe_does_not_exist_00000");
+    assert.equal(r.sessionId, probeSessionId);
   } finally { await cleanup(dir); }
 });
 

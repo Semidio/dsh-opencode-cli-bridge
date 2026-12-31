@@ -4,6 +4,17 @@ import { toFinishMapping, type FinishMapping } from "./errors.js";
 import { isRecord } from "./parse-lines.js";
 
 export interface MapperOptions {
+  /**
+   * step_finish 的 usage 聚合方式：
+   * - "sum"：一轮内所有内部步骤累加（整轮 API 消耗总量；旧默认）；
+   * - "last"：只保留最后一个内部步骤（DSH 口径：usage 被 tokenMeter 当作**当前上下文压力**，
+   *   input + cacheRead + cacheWrite + output；累计值会让 DSH 误以为上下文有几百万 tokens）。
+   *
+   * 2027-01-01 实机：OpenCode 一轮 agent 跑 217 个内部步骤，累计 cacheRead 11,286,016，
+   * DSH 记录 totalTokens=11,696,247，下一步压缩报
+   * `summarization input of about 11676705 tokens leaves fewer than 16384 output tokens ...`。
+   * 改为 "last" 后同一个最后步骤仅约 11.3 万 tokens。
+   */
   usageMode?: "sum" | "last";
 }
 
@@ -65,7 +76,8 @@ export class OpenCodeEventMapper {
   #lastMessageId: string | undefined;
 
   constructor(opts: MapperOptions = {}) {
-    this.usageMode = opts.usageMode ?? "sum";
+    // 默认 "last"：DSH 的 tokenMeter 把 usage 当作当前上下文压力，不能用整轮内部步骤累计值。
+    this.usageMode = opts.usageMode ?? "last";
   }
 
   get sessionId(): string { return this.#sessionId; }

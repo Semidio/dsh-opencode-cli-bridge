@@ -33,12 +33,15 @@
 
 - **OpenCode 的模型目录（models.dev 缓存 `~/.cache/opencode/models.json`）里有定义的模型**：
   按定义的 `modalities.input` 判定（含 `image` 才声明 image）——这是 OpenCode 自己的模型能力定义。
-- **缓存里没有的动态免费模型**（如 `opencode/mimo-v2.6-flash-free`、`deepseek-v4.1-flash-free`、
-  `muse-ember-1.1-free`）：它们不在 models.dev 目录里，没有官方模态定义；OpenCode CLI 实测能用
-  `--file` 读图，因此**未知即按图文放行**（`withInputModalities()` 默认 `["text","image"]`）。
-  这是"目录定义优先 + 未知乐观放行"的折中，不是严格的目录定义。
-- 如需严格按目录定义：把 `withInputModalities()` 的缺省改为 `["text"]`（或仅在配置中显式
-  声明的模型给 image）；代价是当前免费动态模型将无法发图。目前未加配置覆盖项。
+- **缓存里没有的模型**（如 `opencode/mimo-v2.6-flash-free`、`deepseek-v4.1-flash-free`、
+  `muse-ember-1.1-free`）：从 OpenCode 网关清单
+  `https://opencode.ai/inference/v1/models` 的 `modalities.input` 判定（`image/*` 归一为 `image`）；
+  2027-01-01 实测三者都含 image。该清单同时补全 `limit.context`：`muse-ember-1.1-free` 为 1048576，
+  `mimo-v2.6-flash-free` / `deepseek-v4.1-flash-free` 为 200000。模型目录仍以 `opencode models` 为准，
+  用户在 OpenCode 后台关闭的模型不会被加回；目录里的付费/免费模型通用补全。
+- 两处都没有的模型才按**未知即图文放行**（`withInputModalities()` 默认 `["text","image"]`）并回退 20 万窗口；
+  `withInputModalities()` 旧接口保留，新路径用 `withModelMetadata()`。
+- 如需严格按目录定义：把未知缺省改为 `["text"]`；目前未加配置覆盖项。
 
 ## 设置面板模型标记
 

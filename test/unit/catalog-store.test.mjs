@@ -217,3 +217,91 @@ test("loadCatalog: 按 OpenCode 缓存补 inputModalities 与 contextWindow（�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("loadCatalog: models.dev 缺失/缺 contextWindow 的模型用 inference 清单补全；付费模型同样生效、models.dev 定义仍优先", async () => {
+  const dir = tmp();
+  const prev = process.env.OPENCODE_MODELS_CACHE;
+  try {
+    const cacheFile = join(dir, "opencode-models.json");
+    writeFileSync(cacheFile, JSON.stringify({
+      opencode: { models: {
+        "known-text": { modalities: { input: ["text"] }, limit: { context: 131072 } },
+        "partial": { modalities: { input: ["text"] } },
+      } },
+    }));
+    process.env.OPENCODE_MODELS_CACHE = cacheFile;
+    let inferenceCalls = 0;
+    const models = await loadCatalog({
+      cachePath: join(dir, "models.json"),
+      refresh: true,
+      fetchModels: () => [
+        { id: "opencode/known-text", name: "K" },
+        { id: "opencode/partial", name: "P" },
+        { id: "opencode/mimo-v2.6-flash-free", name: "MiMo" },
+        { id: "opencode/muse-ember-1.1-free", name: "Muse" },
+        { id: "opencode/gpt-5", name: "GPT-5" },
+      ],
+      fetchInferenceMetadata: () => {
+        inferenceCalls += 1;
+        return new Map([
+          ["mimo-v2.6-flash-free", { inputModalities: ["text", "image"], contextWindow: 200000 }],
+          ["muse-ember-1.1-free", { inputModalities: ["text", "image"], contextWindow: 1048576 }],
+          ["gpt-5", { inputModalities: ["text", "image"], contextWindow: 400000 }],
+          ["partial", { inputModalities: ["text", "image"], contextWindow: 262144 }],
+          ["known-text", { inputModalities: ["text", "image"], contextWindow: 999999 }],
+        ]);
+      },
+    });
+    assert.equal(inferenceCalls, 1, "目录有 models.dev 缺失模型时拉取一次 inference 清单");
+    const byId = Object.fromEntries(models.map((m) => [m.id, m]));
+    assert.equal(byId["opencode/muse-ember-1.1-free"].contextWindow, 1048576);
+    assert.deepEqual(byId["opencode/muse-ember-1.1-free"].inputModalities, ["text", "image"]);
+    assert.equal(byId["opencode/mimo-v2.6-flash-free"].contextWindow, 200000);
+    assert.equal(byId["opencode/known-text"].contextWindow, 131072, "models.dev 定义优先");
+    assert.deepEqual(byId["opencode/known-text"].inputModalities, ["text"]);
+    // 本地缺 contextWindow 时由 inference 补；模态仍按 models.dev
+    assert.equal(byId["opencode/partial"].contextWindow, 262144);
+    assert.deepEqual(byId["opencode/partial"].inputModalities, ["text"]);
+    // 任意 opencode 模型（含付费）都通用补全，不限于 3 个免费模型
+    assert.equal(byId["opencode/gpt-5"].contextWindow, 400000);
+    assert.deepEqual(byId["opencode/gpt-5"].inputModalities, ["text", "image"]);
+    // 磁盘缓存也带上 inference 补全后的元数据
+    assert.equal(readCache(join(dir, "models.json")).models.find((m) => m.id === "opencode/muse-ember-1.1-free").contextWindow, 1048576);
+  } finally {
+    if (prev === undefined) delete process.env.OPENCODE_MODELS_CACHE;
+    else process.env.OPENCODE_MODELS_CACHE = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("loadCatalog: 目录模型全部已有 models.dev 定义与 contextWindow 时不请求 inference 端点", async () => {
+  const dir = tmp();
+  const prev = process.env.OPENCODE_MODELS_CACHE;
+  try {
+    const cacheFile = join(dir, "opencode-models.json");
+    writeFileSync(cacheFile, JSON.stringify({
+      opencode: { models: {
+        "mimo-v2.6-flash-free": { modalities: { input: ["text", "image"] }, limit: { context: 200000 } },
+      } },
+    }));
+    process.env.OPENCODE_MODELS_CACHE = cacheFile;
+    let inferenceCalls = 0;
+    const models = await loadCatalog({
+      cachePath: join(dir, "models.json"),
+      refresh: true,
+      fetchModels: () => [{ id: "opencode/mimo-v2.6-flash-free", name: "MiMo" }],
+      fetchInferenceMetadata: () => {
+        inferenceCalls += 1;
+        return new Map();
+      },
+    });
+    assert.equal(inferenceCalls, 0, "本地元数据完整时不应访问外部 inference 接口");
+    const mimo = models.find((m) => m.id === "opencode/mimo-v2.6-flash-free");
+    assert.equal(mimo.contextWindow, 200000);
+    assert.deepEqual(mimo.inputModalities, ["text", "image"]);
+  } finally {
+    if (prev === undefined) delete process.env.OPENCODE_MODELS_CACHE;
+    else process.env.OPENCODE_MODELS_CACHE = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.14-rc.2（2027-01-01，预发布）
+
+### 修复：模型切换/续聊第二轮报 `summarization input of about ... leaves fewer than 16384 output tokens`
+
+- **根因（usage 口径）**：OpenCode `step_finish` 的 usage 是每个内部步骤的增量，桥原先跨步骤累加
+  （`usageMode: "sum"`）。DSH `tokenMeter` 把 provider usage 的
+  `input + cacheRead + cacheWrite + output` 当作**当前上下文压力**。实机一次长 agent 回合跑了 217 个
+  内部步骤，桥回传 `input 355,621 + cacheRead 11,286,016 + output 35,068 = total 11,696,247`，
+  DSH 下一步裁剪时把 1167 万 tokens 当上下文，压缩请求自然放不进 20 万窗口，报
+  `summarization input of about 11676705 tokens leaves fewer than 16384 output tokens in the 200000-token context window of opencode-bridge/opencode/deepseek-v4.1-flash-free`
+  （用户侧看到的 244 万是同一问题在另一会话/时刻的值）。
+- **修复**：`OpenCodeEventMapper` 默认 `usageMode: "last"`，只把最后一个内部步骤的 usage 交给 DSH；
+  该会话最后一步实际为 `input 1,243 + cacheRead 111,104 + output 470`（约 11.3 万 tokens），
+  与真实上下文压力一致。`usageMode: "sum"` 仍显式可选（统计整轮内部步骤总消耗）。
+- **效果**：经桥的多轮续聊不再因为 usage 累计虚高触发 DSH 压缩失败；模型切换/压缩按真实上下文判断。
+
+### 改进：models.dev 缺失模型的元数据从 OpenCode inference 清单补全
+
+- models.dev 快照（`~/.cache/opencode/models.json`）缺失或缺少 `limit.context` 的模型，查询
+  `https://opencode.ai/inference/v1/models`（10 分钟成功 memo / 60 秒失败缓存；网络或解析失败不阻塞目录）。
+- 按 `limit.context` 补 `contextWindow`（2027-01-01 实测：`muse-ember-1.1-free` 1048576，
+  `mimo-v2.6-flash-free` / `deepseek-v4.1-flash-free` 200000），按 `modalities.input` 补 `inputModalities`
+  （`image/*` 归一为 `image`）。
+- **通用覆盖 `opencode models` 目录里的全部模型（付费/免费），不是只针对 3 个免费模型**；模型目录仍以
+  `opencode models`（即用户在 OpenCode 后台未关闭的模型）为准，被关闭的模型不会被重新暴露。
+- `resolveModel` 改用未经过滤的完整目录（`resolveModelEntries`）：被设置面板隐藏但仍在会话里的模型，也能拿到
+  准确的 `inputModalities` / `contextWindow`，不会回退 20 万默认值而误触发压缩。
+
 ## 0.1.14-rc.1（2027-01-01，预发布）
 
 ### 修复：切换模型 / 上下文压缩报 `no context capacity`

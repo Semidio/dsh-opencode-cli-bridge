@@ -90,6 +90,21 @@ test("LlmAdapter 八方法合同护栏：DSH 0.2.1 起含 imageRequestTarget（I
   }), undefined);
 });
 
+test("resolveModel：从完整目录取回被过滤模型的真实能力（resolveModelEntries 优先于 listModelEntries）", async () => {
+  const { dir, adapter } = makeAdapter({
+    listModelEntries: async () => [],
+    resolveModelEntries: async () => [
+      { id: "opencode/muse-ember-1.1-free", name: "Muse", inputModalities: ["text", "image"], contextWindow: 1048576 },
+    ],
+  });
+  try {
+    assert.deepEqual(await adapter.listModels("opencode-bridge"), [], "listModels 仍按过滤结果输出");
+    const resolved = await adapter.resolveModel("opencode-bridge", "opencode/muse-ember-1.1-free");
+    assert.deepEqual(resolved.inputModalities, ["text", "image"]);
+    assert.deepEqual(resolved.context, { contextWindow: 1048576 });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("listModels/resolveModel 映射目录", async () => {
   const { dir, adapter } = makeAdapter();
   try {

@@ -180,19 +180,20 @@ test("multiline -> 多段 text 拼接正确", async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("multi-step -> usage 跨 step 累加；每个 step_finish 一个 finish（Ruling F16）", async () => {
+test("multi-step -> 每个 step_finish 一个 finish；默认 usage 取最后一个 step（DSH 上下文压力口径）", async () => {
   const { dir, opts } = baseOpts("multi-step");
   try {
     const events = await collect(opts);
     const finishes = events.filter((e) => e.kind === "finish");
-    // Ruling F16：I2 已修订为「每个 step_finish 一个 finish，usage 为累计值」。
+    // Ruling F16：每个 step_finish 一个 finish。
     // 实测一次问答就有 2 个 step_finish（tool-calls + stop），压成 1 个会丢 step 边界。
     assert.equal(finishes.length, 2, "每个 step_finish 产出一个 finish");
     assert.equal(finishes[0].reason, "tool-calls");
     assert.equal(finishes[1].reason, "stop");
-    // usage 必须是累计值，不是单步值
+    // 2027-01-01：DSH tokenMeter 把 usage 当当前上下文压力；默认只取最后一步，
+    // 不再累加整轮内部步骤（否则动态免费模型长回合后上下文被误判为数百万 tokens）。
     assert.equal(finishes[0].usage.total, 100);
-    assert.equal(finishes[1].usage.total, 300);
+    assert.equal(finishes[1].usage.total, 200);
     // I2（修订版）：最后一个 finish 之后不再产出任何事件
     const lastFinish = events.map((e) => e.kind).lastIndexOf("finish");
     assert.equal(events.slice(lastFinish + 1).length, 0, "最后一个 finish 之后不得有事件");

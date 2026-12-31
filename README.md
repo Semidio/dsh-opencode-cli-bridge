@@ -110,8 +110,9 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 
 - **绑定**：`~/.dsh-opencode-bridge/sessions.json` 记录 DSH 会话 → OC 会话与消息水位，续轮增量发送；账本漂移或 OC 会话失效时自动重建并全量重放一次；
 - **辅助调用隔离**：DSH 的标题生成（`purpose: session-title`）、timeline 报告、压缩等辅助请求不读写会话账本、不续接交互会话，避免污染对话绑定；
-- **图片**：模型能力取自 OpenCode 的 models.dev 缓存（`~/.cache/opencode/models.json` 的 `modalities.input`）；缓存中没有的动态免费模型按图文处理，明确标注纯文本的保持 `text`。图片字节从 `ctx.attachments.readImage(ref)` 读取，落到临时文件后以 `--file` 传递（仅随新增消息的增量携带；运行结束即清理临时文件）；读取失败返回 `ATTACHMENT_FAILED`；
-- **上下文窗口**：`resolveModel()` 从同一份 models.dev 缓存读取 `limit.context`，返回 DSH 所需的 `context: { contextWindow }`；缓存未收录的动态免费模型默认 `200000`，缓存值缺失/非法时同样回退。DSH 的 `compaction-basic` 依赖该值，缺失会导致切模型或 `/compact` 报 `no context capacity`；`listModels()` 仍只返回模型基础信息；
+- **图片**：模型能力优先取自 models.dev 缓存（`~/.cache/opencode/models.json` 的 `modalities.input`）；缓存里没有的模型（如动态免费模型）改从 OpenCode 网关清单 `https://opencode.ai/inference/v1/models` 的 `modalities.input` 判定（`image/*` 归一为 `image`）；两处都没有才按图文兜底。明确标注纯文本的保持 `text`。图片字节从 `ctx.attachments.readImage(ref)` 读取，落到临时文件后以 `--file` 传递（仅随新增消息的增量携带；运行结束即清理临时文件）；读取失败返回 `ATTACHMENT_FAILED`；
+- **上下文窗口**：`resolveModel()` 优先读取 models.dev 的 `limit.context`，缺失时读取 `https://opencode.ai/inference/v1/models` 的 `limit.context`（实测：`muse-ember-1.1-free` 1048576，`deepseek-v4.1-flash-free` / `mimo-v2.6-flash-free` 200000），两处都没有/非法才回退 `200000`，返回 DSH 所需的 `context: { contextWindow }`。inference 清单带 10 分钟缓存、失败降级；模型列表仍以 `opencode models`（OpenCode 后台未关闭的模型）为准，被关闭的模型不会被加回；目录里的付费/免费模型通用补全，不限于免费模型。`resolveModel` 使用完整目录，被设置面板隐藏的模型也能取到真实元数据。DSH 的 `compaction-basic` 依赖该值，缺失会导致切模型或 `/compact` 报 `no context capacity`；`listModels()` 仍只返回模型基础信息；
+- **usage 口径**：OpenCode 一轮可能跑多个内部步骤，`step_finish` 的 usage 是各步骤增量；本桥只把**最后一个内部步骤**的 usage 交给 DSH（`usageMode: "last"`）。原因是 DSH `tokenMeter` 把 usage 的 `input + cacheRead + cacheWrite + output` 当作当前上下文压力，跨步骤累加会让长回合后的上下文被误判为数百万 tokens，进而触发压缩失败；`usageMode: "sum"` 仅在显式需要统计整轮总消耗时使用；
 - **回传**：正文 → `text` 块；思考 → 原生 `reasoning` 块；工具调用/结果 → 结构化镜像（借 `reasoning` 块承载，避免 `tool-call` 块触发 DSH 工具循环造成双重执行）；
 - **发现**：CLI 四级发现（显式路径 → PATH → npm 全局布局 → 报错引导），Windows 下 `.cmd` shim 解析出真身 exe 直接执行，不用 shell。
 
@@ -128,7 +129,7 @@ DSH 会话 → DSH LLM 服务 → opencode-bridge LlmAdapter
 |---|---|---|
 | 0.2.1 及之后的 0.2.x（含 -rc 线） | Web（`--profile web`） | 0.1.0 起 |
 | 0.2.2-rc 及之后的 0.2.x | Desktop（`--profile desktop`） | 0.1.0 起 |
-| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12 起（图片发送 0.1.13 起，上下文窗口 0.1.14-rc.1 起） |
+| 0.4.x（含 0.4.0-rc.1） | Web / Desktop | 0.1.12 起（图片发送 0.1.13 起，上下文窗口 0.1.14-rc.1 起，usage 口径与 inference 元数据补全 0.1.14-rc.2 起） |
 
 插件以顶层 `engines.dsh: ">=0.2.1-0 <0.5.0"` 声明兼容范围，安装与启动都会校验；不满足时插件会被整包跳过并列入 `skippedBundles`（可用 `dsh plugin --profile <p> allow-version <pkg@ver> --dsh-version <ver> --accept-risk` 强行豁免，风险自担）。
 

@@ -5,7 +5,12 @@ import { dirname, join } from "node:path";
 import { discoverOpencodeCli } from "./discover-cli.js";
 import { mergeVerified, parseModelsOutput, STATIC_MODELS } from "./catalog.js";
 import type { CatalogModel } from "./catalog.js";
-import { withModelMetadata } from "./model-modalities.js";
+import {
+  fetchInferenceMetadata,
+  readModelMetadata,
+  withModelMetadata,
+} from "./model-modalities.js";
+import type { ModelMetadataMap } from "./model-modalities.js";
 
 /**
  * CLI 目录缓存 TTL。24h 太长：OpenCode 的可用模型会随 provider/额度变化，
@@ -106,42 +111,73 @@ export async function runModelsCli(options: { command?: string; args?: string[] 
   }
 }
 
-/** 合并已验证保底模型，并按 OpenCode 模型缓存补齐输入模态（图片能力）与上下文窗口。 */
-function enriched(models: readonly CatalogModel[]): CatalogModel[] {
-  return withModelMetadata(mergeVerified(models));
-}
+/** 读取 inference 清单的函数签名（返回 null/空表表示不可用）。 */
+export type InferenceMetadataFetcher = (options?: { force?: boolean }) => Promise<ModelMetadataMap | null> | ModelMetadataMap | null;
 
-function cachedFallback(cachePath: string, ttlMs: number, now: () => number): CatalogModel[] {
-  const cached = readCache(cachePath);
-  if (cached !== null && now() - Date.parse(cached.fetchedAt) < ttlMs) {
-    return enriched(cached.models);
-  }
-  if (cached !== null) return enriched(cached.models);
-  return enriched(STATIC_MODELS);
-}
-
-export function loadCatalog(
-  options: {
-    cachePath?: string;
-    command?: string;
-    ttlMs?: number;
-    now?: () => number;
-    fetchModels?: () => Promise<CatalogModel[] | null> | CatalogModel[] | null;
-    /** true = 跳过进程内 memo 与磁盘缓存，强制重跑一次 `opencode models`（面板刷新用）。 */
-    refresh?: boolean;
-  } = {},
+/**
+ * 合并已验证保底模型，并按元数据补齐输入模态（图片能力）与上下文窗口：
+ * models.dev 快照优先；快照里没有的模型（典型：动态免费模型）再查 OpenCode 网关的
+ * `/inference/v1/models` 清单补齐。
+ */
+async function enriched(
+  models: readonly CatalogModel[],
+  fetchInference: InferenceMetadataFetcher,
+  forceInference: boolean,
 ): Promise<CatalogModel[]> {
+  const merged = mergeVerified(models);
+  const localMap = readModelMetadata();
+  // 只要目录里有模型没被 models.dev 覆盖，或本地条目缺 contextWindow，就拉 inference 清单；
+  // 清单覆盖 OpenCode 网关的全部模型（付费/免费），按 catalog 的 opencode/<id> 通用匹配。
+  const needsInference = merged.some((model) => {
+    const local = localMap.get(model.id);
+    return local === undefined || local.contextWindow === undefined;
+  });
+  let inferenceMap: ModelMetadataMap = new Map();
+  if (needsInference) {
+    try {
+      const provided = await fetchInference({ force: forceInference });
+      if (provided instanceof Map) inferenceMap = provided;
+    } catch {
+      /* 元数据接口失败不影响目录供给 */
+    }
+  }
+  return withModelMetadata(merged, localMap, inferenceMap);
+}
+
+export interface LoadCatalogOptions {
+  cachePath?: string;
+  command?: string;
+  ttlMs?: number;
+  now?: () => number;
+  fetchModels?: () => Promise<CatalogModel[] | null> | CatalogModel[] | null;
+  /**
+   * 覆盖 inference 端点元数据抓取（测试/嵌入用）。
+   * 未提供时：默认模型抓取器（生产路径）会真实请求 `https://opencode.ai/inference/v1/models`；
+   * 调用方自行注入了 `fetchModels` 时默认不触网，避免测试/嵌入场景意外访问外网。
+   */
+  fetchInferenceMetadata?: InferenceMetadataFetcher;
+  /** true = 跳过进程内 memo 与磁盘缓存，强制重跑一次 `opencode models`（面板刷新用）。 */
+  refresh?: boolean;
+}
+
+export async function loadCatalog(options: LoadCatalogOptions = {}): Promise<CatalogModel[]> {
   const cachePath = options.cachePath ?? join(homedir(), ".dsh-opencode-bridge", "models.json");
   const ttlMs = options.ttlMs ?? CACHE_TTL_MS;
   const now = options.now ?? Date.now;
   const fetchModels = options.fetchModels ?? (() => runModelsCli({ command: options.command }));
   const refresh = options.refresh === true;
+  const fetchInference: InferenceMetadataFetcher = options.fetchInferenceMetadata
+    ?? (options.fetchModels === undefined
+      ? (fetchOptions) => fetchInferenceMetadata({ force: fetchOptions?.force === true })
+      : () => new Map());
+  const enrich = (models: readonly CatalogModel[], forceInference = false): Promise<CatalogModel[]> =>
+    enriched(models, fetchInference, forceInference);
 
   const memo = catalogMemo.get(cachePath);
   if (!refresh && memo !== undefined && now() - memo.at < memo.ttlMs) {
-    return Promise.resolve(memo.models === null
-      ? cachedFallback(cachePath, ttlMs, now)
-      : enriched(memo.models));
+    if (memo.models !== null) return enrich(memo.models);
+    const cached = readCache(cachePath);
+    return enrich(cached !== null ? cached.models : STATIC_MODELS);
   }
 
   const cached = readCache(cachePath);
@@ -150,22 +186,20 @@ export function loadCatalog(
   // opencode/mimo-v2.6-flash-free），直到 TTL 过期才自愈。
   const fresh = !refresh && cached !== null && cached.source === "cli"
     && now() - Date.parse(cached.fetchedAt) < ttlMs;
-  if (fresh) return Promise.resolve(enriched(cached.models));
+  if (fresh) return enrich(cached.models);
 
-  return (async () => {
-    const fetched = await fetchModels();
-    if (fetched !== null && fetched.length > 0) {
-      const models = enriched(fetched);
-      writeCache(cachePath, { source: "cli", fetchedAt: new Date(now()).toISOString(), models });
-      catalogMemo.set(cachePath, { at: now(), models, ttlMs });
-      return models;
-    }
-
-    catalogMemo.set(cachePath, { at: now(), models: null, ttlMs: FETCH_FAILURE_TTL_MS });
-    if (cached !== null) return enriched(cached.models);
-
-    const models = enriched(STATIC_MODELS);
-    writeCache(cachePath, { source: "static", fetchedAt: new Date(now()).toISOString(), models });
+  const fetched = await fetchModels();
+  if (fetched !== null && fetched.length > 0) {
+    const models = await enrich(fetched, refresh);
+    writeCache(cachePath, { source: "cli", fetchedAt: new Date(now()).toISOString(), models });
+    catalogMemo.set(cachePath, { at: now(), models, ttlMs });
     return models;
-  })();
+  }
+
+  catalogMemo.set(cachePath, { at: now(), models: null, ttlMs: FETCH_FAILURE_TTL_MS });
+  if (cached !== null) return enrich(cached.models, refresh);
+
+  const models = await enrich(STATIC_MODELS, refresh);
+  writeCache(cachePath, { source: "static", fetchedAt: new Date(now()).toISOString(), models });
+  return models;
 }

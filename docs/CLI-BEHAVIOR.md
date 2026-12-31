@@ -472,8 +472,15 @@ step2: total=9755 input=214  output=24 reasoning=45 cache{read:9472, write:0}
       214  + 24 + 45 + 9472 = 9755 ✓   （total = input + output + reasoning + cache.read）
 ```
 
-**结论：每个 `step_finish` 报的是该 step 的增量，整轮总用量必须累加。**
-→ `usageMode: "sum"` 是正确默认；`total` 字段也可累加。
+**结论（2027-01-01 修订）：每个 `step_finish` 报的是该 step 的增量。**
+整轮 API 消耗总量可以累加（`usageMode: "sum"`），但 **DSH `tokenMeter` 把 provider usage 的
+`input + cacheRead + cacheWrite + output` 当作当前上下文压力**，不是整轮消耗。
+实机一次长回合跑 217 个内部步骤，累加得到 `total=11,696,247`（cacheRead 11,286,016），
+DSH 误以为上下文有 1167 万 tokens，下一步压缩报
+`summarization input of about 11676705 tokens leaves fewer than 16384 output tokens in the 200000-token context window`。
+同一会话最后一步只有 `input 1,243 + cacheRead 111,104 + output 470`（约 11.3 万）。
+因此桥默认 `usageMode: "last"`，只把**最后一个 step** 的 usage 交给 DSH；
+`usageMode: "sum"` 仅用于显式统计整轮内部步骤总消耗。
 
 #### `tool_use` 完整结构
 

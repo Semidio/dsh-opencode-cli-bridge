@@ -93,21 +93,21 @@ test("非对象输入 -> 诊断，不抛错", () => {
   }
 });
 
-test("usage 默认跨 step 累加", () => {
+test("usage 默认只保留最后一个 step（DSH 上下文压力口径）", () => {
   const m = new OpenCodeEventMapper();
   m.push(stepFinish("ses_1", "msg_1", "tool-calls", TOK_A));
   m.push(stepFinish("ses_1", "msg_2", "stop", TOK_B));
   assert.deepEqual(m.usage, {
-    total: 19308, input: 9724, output: 43, reasoning: 69, cacheRead: 9472, cacheWrite: 0,
+    total: 9755, input: 214, output: 24, reasoning: 45, cacheRead: 9472, cacheWrite: 0,
   });
 });
 
-test("usageMode=last 时只保留最后一个 step", () => {
-  const m = new OpenCodeEventMapper({ usageMode: "last" });
+test("usageMode=sum（显式）时跨 step 累加整轮 API 消耗", () => {
+  const m = new OpenCodeEventMapper({ usageMode: "sum" });
   m.push(stepFinish("ses_1", "msg_1", "tool-calls", TOK_A));
   m.push(stepFinish("ses_1", "msg_2", "stop", TOK_B));
   assert.deepEqual(m.usage, {
-    total: 9755, input: 214, output: 24, reasoning: 45, cacheRead: 9472, cacheWrite: 0,
+    total: 19308, input: 9724, output: 43, reasoning: 69, cacheRead: 9472, cacheWrite: 0,
   });
 });
 
@@ -195,8 +195,15 @@ test("step_finish 缺 reason -> finish(error, PROTOCOL_ERROR)", () => {
   assert.equal(r.events[0].code, "PROTOCOL_ERROR");
 });
 
-test("finish 事件携带的 usage 是当前累计值（不是单步值）", () => {
+test("finish 事件默认携带最后一个 step 的 usage（不是累计值）", () => {
   const m = new OpenCodeEventMapper();
+  m.push(stepFinish("ses_1", "msg_1", "tool-calls", TOK_A));
+  const r = m.push(stepFinish("ses_1", "msg_2", "stop", TOK_B));
+  assert.equal(r.events[0].usage.total, 9755);
+});
+
+test("finish 事件在 usageMode=sum 时携带累计值", () => {
+  const m = new OpenCodeEventMapper({ usageMode: "sum" });
   m.push(stepFinish("ses_1", "msg_1", "tool-calls", TOK_A));
   const r = m.push(stepFinish("ses_1", "msg_2", "stop", TOK_B));
   assert.equal(r.events[0].usage.total, 19308);
