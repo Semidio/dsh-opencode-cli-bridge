@@ -65,6 +65,11 @@
 - 真实 CLI 多 step 回合（读取文件后回答）：`streamCliBridge` 的最终 usage 为最后一步的值，不再累加。
 - 安装 rc.2 后设置面板数据：三个模型 `contextWindow` 分别为 200000 / 200000 / 1048576，
   `inputModalities` 均含 image；诊断日志出现 `BRIDGE_LOADED build=0.1.14-rc.2-2027-01-01.1`。
+- 用户实机验收（0.1.14-rc.2）：旧会话切回 bridge 模型后续聊两轮，首轮 `promptChars=152269` 新建 OpenCode
+  会话，次轮 `promptChars=1861` 复用同一会话；DSH 记录首轮 usage `totalTokens=65082`
+  （最后一步，4 个内部 step 累加会是 251,472）；OpenCode 导出确认历史消息与首轮助手回复完整保存并被第二轮取回。
+- 安装正式版 0.1.14 后核对：版本号 `0.1.14`，`lib/*.js` 哈希与项目构建一致，诊断日志出现
+  `BRIDGE_LOADED build=0.1.14-2027-01-01.1`。
 
 ## 备注
 

@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.14-rc.2（2027-01-01，预发布）
+## 0.1.14（2027-01-01）
+
+> 由预发布 `0.1.14-rc.2` 经用户实机两轮续聊验收通过后转正。
 
 ### 修复：模型切换/续聊第二轮报 `summarization input of about ... leaves fewer than 16384 output tokens`
 
@@ -15,6 +17,8 @@
   该会话最后一步实际为 `input 1,243 + cacheRead 111,104 + output 470`（约 11.3 万 tokens），
   与真实上下文压力一致。`usageMode: "sum"` 仍显式可选（统计整轮内部步骤总消耗）。
 - **效果**：经桥的多轮续聊不再因为 usage 累计虚高触发 DSH 压缩失败；模型切换/压缩按真实上下文判断。
+  用户实机验收：旧会话切到 bridge 后首轮最后一步 `totalTokens=65082`（4 个内部 step 若累加为 251,472，
+  会超过 20 万窗口），第二轮复用同一 OpenCode 会话且只发送 1861 字符增量，正确取回首轮历史并完成回复。
 
 ### 改进：models.dev 缺失模型的元数据从 OpenCode inference 清单补全
 
