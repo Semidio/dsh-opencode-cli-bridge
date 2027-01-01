@@ -1,0 +1,171 @@
+{
+  "pid": 32004,
+  "version": "v1",
+  "startedAt": "2027-01-01T12:31:39.827Z",
+  "adapterCalls": [
+    {
+      "at": "2027-01-01T12:31:48.550Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": null,
+      "sessionId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "roles": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "user"
+      ],
+      "toolNames": [
+        "run_code"
+      ],
+      "yielded": {
+        "name": "run_code",
+        "id": "call_poc_gzjnpy7m",
+        "argsLen": 1129,
+        "programIndex": 0,
+        "codePreview": ";(() => {\n  const __all = globalThis.tools;\n  const __kept = Object.create(null);\n  for (const __k of [\"write\"]) {\n    if (__all && typeof __all[__k] === \"function\") __kept[__k] = __all[__k];\n  }\n  Object.defineProperty(globalThis, \"tools\", { configurable: true, enumerable: true, writable: true, value: Object.freeze(__kept) });\n})();\ninspect('P1_KEYS', Object.keys(tools));\ninspect('P1_GLOBAL_KEYS'"
+      },
+      "toolMessagesSoFar": []
+    },
+    {
+      "at": "2027-01-01T12:31:49.814Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": "auto-review",
+      "sessionId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "roles": [
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user"
+      ],
+      "toolNames": [],
+      "route": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "delegated": true,
+      "delegatedDone": true
+    },
+    {
+      "at": "2027-01-01T12:31:52.874Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": null,
+      "sessionId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "roles": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "toolNames": [
+        "run_code"
+      ],
+      "yielded": {
+        "name": "run_code",
+        "id": "call_poc_mf8eg4xh",
+        "argsLen": 770,
+        "programIndex": 1,
+        "codePreview": ";(() => {\n  const __all = globalThis.tools;\n  const __kept = Object.create(null);\n  for (const __k of [\"write\"]) {\n    if (__all && typeof __all[__k] === \"function\") __kept[__k] = __all[__k];\n  }\n  Object.defineProperty(globalThis, \"tools\", { configurable: true, enumerable: true, writable: true, value: Object.freeze(__kept) });\n})();\ninspect('P2_KEYS', Object.keys(tools));\ninspect('P2_GLOBAL_KEYS'"
+      },
+      "toolMessagesSoFar": [
+        {
+          "role": "tool",
+          "contentTypes": [
+            "text"
+          ],
+          "raw": "[{\"type\":\"text\",\"text\":\"P1_KEYS [ 'write' ]\\nP1_GLOBAL_KEYS [ 'write' ]\\nP1_HAS {\\n  pwsh: 'undefined',\\n  write: 'function',\\n  read: 'undefined',\\n  cua: 'undefined'\\n}\\nP1_WRITE_OK\\nP1_PWSH_ERR TypeError: tools.pwsh is not a function\\nP1_CUA_ERR TypeError: tools.cua is not a function\\n\"}]"
+        }
+      ]
+    },
+    {
+      "at": "2027-01-01T12:31:52.911Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": "auto-review",
+      "sessionId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "roles": [
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user"
+      ],
+      "toolNames": [],
+      "route": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "delegated": true,
+      "delegatedDone": true
+    },
+    {
+      "at": "2027-01-01T12:31:54.170Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": null,
+      "sessionId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "roles": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "user",
+        "assistant",
+        "tool",
+        "assistant",
+        "tool"
+      ],
+      "toolNames": [
+        "run_code"
+      ],
+      "toolMessages": [
+        {
+          "role": "tool",
+          "contentTypes": [
+            "text"
+          ],
+          "raw": "[{\"type\":\"text\",\"text\":\"P1_KEYS [ 'write' ]\\nP1_GLOBAL_KEYS [ 'write' ]\\nP1_HAS {\\n  pwsh: 'undefined',\\n  write: 'function',\\n  read: 'undefined',\\n  cua: 'undefined'\\n}\\nP1_WRITE_OK\\nP1_PWSH_ERR TypeError: tools.pwsh is not a function\\nP1_CUA_ERR TypeError: tools.cua is not a function\\n\"}]"
+        },
+        {
+          "role": "tool",
+          "contentTypes": [
+            "text"
+          ],
+          "raw": "[{\"type\":\"text\",\"text\":\"P2_KEYS [ 'write' ]\\nP2_GLOBAL_KEYS [ 'write' ]\\nP2_WRITE_OK\\n\"}]"
+        }
+      ]
+    }
+  ],
+  "childInfo": [],
+  "restrictions": [
+    {
+      "childId": "poc-1f979aa9-451f-4d05-8e63-bb7d888ca34f",
+      "at": "2027-01-01T12:31:47.939Z",
+      "ok": true,
+      "whitelist": [
+        "write",
+        "pwsh"
+      ]
+    }
+  ],
+  "errors": []
+}
