@@ -1,0 +1,13 @@
+- id: agent-default-model
+  config:
+    provider: opencode-bridge-next
+    model: opencode/deepseek-v4.1-flash-free
+- insert:
+    - id: bridge-next-041
+      name: 'C:/Users/Semidio/Documents/dsh-opencode-bridge-next/lib/index.js'
+      config:
+        providerId: 'opencode-bridge-next'
+        opencodeBin: 'C:/Users/Semidio/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node.exe'
+        acpArgs:
+          - 'C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/08-041-headless/mock-acp-041.mjs'
+        diagnosticsFile: 'C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/08-041-headless/results/diagnostics.log'
