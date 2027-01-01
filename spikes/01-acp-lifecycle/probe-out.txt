@@ -1,0 +1,104 @@
+[init] spawning C:\Users\Semidio\scoop\shims\opencode.exe
+[init 519ms] {
+  "protocolVersion": 1,
+  "agentCapabilities": {
+    "loadSession": true,
+    "mcpCapabilities": {
+      "http": true,
+      "sse": false
+    },
+    "promptCapabilities": {
+      "embeddedContext": true,
+      "image": true
+    },
+    "sessionCapabilities": {
+      "additionalDirectories": {},
+      "close": {},
+      "delete": {},
+      "fork": {},
+      "list": {},
+      "resume": {}
+    },
+    "_meta": {
+      "opencode/child-session-updates": true
+    }
+  },
+  "authMethods": [
+    {
+      "description": "Run `opencode auth login` in the terminal",
+      "name": "Login with opencode",
+      "id": "opencode-login"
+    }
+  ],
+  "_meta": {
+    "steering": {
+      "supported": true
+    }
+  },
+  "agentInfo": {
+    "name": "OpenCode",
+    "version": "2.7.0"
+  }
+}
+[session/new 2700ms] {
+  "sessionId": "ses_d2fcbfe48ffe2MdcpqDThgdt3Y",
+  "configOptions": [
+    {
+      "id": "model",
+      "name": "Model",
+      "category": "model",
+      "type": "select",
+      "currentValue": "opencode/mimo-v2.6-flash-free",
+      "options": [
+        {
+          "value": "opencode/deepseek-v4.1-flash-free",
+          "name": "OpenCode API / DeepSeek V4.1 Flash 1214 Free"
+        },
+        {
+          "value": "opencode/mimo-v2.6-flash-free",
+          "name": "OpenCode API / MiMo-V2.6-Flash Free"
+        },
+        {
+          "value": "opencode/muse-ember-1.1-free",
+          "name": "OpenCode API / Muse Ember 1.1 Free"
+        }
+      ]
+    },
+    {
+      "id": "mode",
+      "name": "Session Mode",
+      "category": "mode",
+      "type": "select",
+      "currentValue": "build",
+      "options": [
+        {
+          "value": "build",
+          "name": "Build",
+          "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+          "value": "plan",
+          "name": "Plan",
+          "description": "Read-only agent for exploring the codebase and planning work before implementation."
+        }
+      ]
+    }
+  ],
+  "modes": {
+    "currentModeId": "build",
+    "availableModes": [
+      {
+        "id": "build",
+        "name": "Build",
+        "description": "The default agent. Executes tools based on configured permissions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Read-only agent for exploring the codebase and planning work before implementation."
+      }
+    ]
+  }
+}
+[msg 2701ms] {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"ses_d2fcbfe48ffe2MdcpqDThgdt3Y","update":{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"init","description":"guided AGENTS.md setup"},{"name":"review","description":"review changes [commit|branch|pr], defaults to uncommitted"},{"name":"goal","description":"keep working until an objective is met [pause|resume|clear]"},{"name":"automation","description":"create an automation, or list, update, pause, resume and delete this project's automations"},{"name":"compact","description":"Compact the session"},{"name":"opencode","description":"Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."},{"name":"report","description":"Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."},{"name":"customize-agent-hud","description":"Rearrange, restyle or add to Agent HUD, the notch or dock HUD at the screen's edge and its hover panel, with Agent HUD's HUD tools (get_hud, draft_hud, get_hud_screenshot, discard_hud_draft, finish_hud_edit). Use it when the person asks to change, customize, tidy, reorder, hide or show anything in Agent HUD, such as quota or balance blocks, rows, accounts, widgets (bar, rings, segments, number, chart), panel sections, the sessions or token lists, the quota history or the plan value in the panel, panel width or spacing, controls of their own in the panel (a clock, a list, a picker, text), or the resting HUD's mode (notch, simple), usage style, edge, positi
+[exit 2743ms] {"c":0,"s":null}

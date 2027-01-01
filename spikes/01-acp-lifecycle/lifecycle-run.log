@@ -1,0 +1,28 @@
+TURN1 {
+  "text": "ORANGE-LANTERN-7319",
+  "updateKinds": [
+    "agent_thought_chunk",
+    "read",
+    null,
+    "agent_message_chunk",
+    "usage_update"
+  ],
+  "ms": 3883,
+  "initMs": 521,
+  "exit": {
+    "code": 0,
+    "signal": null,
+    "at": 8491
+  }
+}
+TURN2 {
+  "text": "BLUE-COMET-4821",
+  "updateKinds": [
+    "session_info_update",
+    "agent_message_chunk",
+    "usage_update"
+  ],
+  "ms": 3313
+}
+TURN2 EXIT {"exited":true,"exit":{"code":0,"signal":null,"at":6442}}
+RESULTS C:\Users\Semidio\Documents\dsh-opencode-bridge-next\spikes\01-acp-lifecycle\results\2027-01-01T07-44-36-764Z

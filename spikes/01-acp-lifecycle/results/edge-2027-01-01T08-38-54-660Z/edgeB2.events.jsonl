@@ -1,0 +1,11 @@
+{"t":8,"type":"process-start","pid":71148,"args":["acp"]}
+{"t":596,"type":"response","method":"initialize","ms":587}
+{"t":3610,"type":"response","method":"session/resume","ms":3013}
+{"t":3611,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3636,"type":"response","method":"session/set_config_option","ms":26}
+{"t":3652,"type":"response","method":"session/set_mode","ms":15}
+{"t":5007,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_message_chunk","text":"PINEAPPLE-77"}
+{"t":5045,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5760,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":5045,"type":"response","method":"session/prompt","ms":1393}
+{"t":5058,"type":"response","method":"session/close","ms":11}
+{"t":5099,"type":"process-exit","code":0,"signal":null,"at":5099}

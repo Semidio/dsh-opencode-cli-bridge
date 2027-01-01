@@ -1,0 +1,356 @@
+{
+  "runId": "2027-01-01T08-38-54-660Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "workdir": "C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\workdir",
+  "otherDir": "C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\otherdir",
+  "cases": {
+    "resumeErrors": {
+      "resumeNonexistent": {
+        "ok": false,
+        "error": {
+          "message": "session/resume failed: Invalid params: session not found: ses_00000000000000000000000000",
+          "rpc": {
+            "code": -32602,
+            "message": "Invalid params: session not found: ses_00000000000000000000000000",
+            "data": {
+              "sessionId": "ses_00000000000000000000000000"
+            }
+          }
+        }
+      },
+      "seedId": "ses_d2f990d7effeMpzPlDlVGmLdoc",
+      "resumeWrongCwd": {
+        "ok": false,
+        "error": {
+          "message": "session/resume failed: Invalid params: session ses_d2f990d7effeMpzPlDlVGmLdoc does not belong to cwd: C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\otherdir",
+          "rpc": {
+            "code": -32602,
+            "message": "Invalid params: session ses_d2f990d7effeMpzPlDlVGmLdoc does not belong to cwd: C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\otherdir",
+            "data": {
+              "sessionId": "ses_d2f990d7effeMpzPlDlVGmLdoc",
+              "cwd": "C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\otherdir",
+              "directory": "C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\workdir"
+            }
+          }
+        }
+      },
+      "newRelativeCwd": {
+        "ok": false,
+        "error": {
+          "message": "session/new failed: Invalid params: cwd must be an absolute path: relative/dir",
+          "rpc": {
+            "code": -32602,
+            "message": "Invalid params: cwd must be an absolute path: relative/dir",
+            "data": {
+              "field": "cwd"
+            }
+          }
+        }
+      },
+      "resumeNonexistentOtherCwd": {
+        "ok": false,
+        "error": {
+          "message": "session/resume failed: Invalid params: session not found: ses_ffffffffffffffffffffffffffff",
+          "rpc": {
+            "code": -32602,
+            "message": "Invalid params: session not found: ses_ffffffffffffffffffffffffffff",
+            "data": {
+              "sessionId": "ses_ffffffffffffffffffffffffffff"
+            }
+          }
+        }
+      },
+      "shutdown": {
+        "exited": true,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "at": 2889
+        }
+      },
+      "totalMs": 2890
+    },
+    "noCloseThenResume": {
+      "sessionId": "ses_d2f990225ffeEsyLQjON6wHCai",
+      "turn1": {
+        "ms": 2066,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "inputTokens": 3644,
+            "outputTokens": 7,
+            "totalTokens": 5731,
+            "thoughtTokens": 32,
+            "cachedReadTokens": 2048
+          },
+          "_meta": {}
+        },
+        "text": "PINEAPPLE-77"
+      },
+      "turn1Shutdown": {
+        "exited": true,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "at": 4928
+        }
+      },
+      "resume": {
+        "ok": true,
+        "keys": [
+          "configOptions",
+          "modes"
+        ]
+      },
+      "turn2": {
+        "ms": 1394,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "inputTokens": 5240,
+            "outputTokens": 7,
+            "totalTokens": 5760,
+            "thoughtTokens": 1,
+            "cachedReadTokens": 512
+          },
+          "_meta": {}
+        },
+        "text": "PINEAPPLE-77"
+      },
+      "turn2Close": {
+        "closeSession": {},
+        "shutdown": {
+          "exited": true,
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "at": 5099
+          }
+        }
+      },
+      "totalMs": 10028
+    },
+    "secondPromptWhileActive": {
+      "secondPromise": {
+        "ok": false,
+        "error": {
+          "message": "session/prompt failed: Internal error: Session already has an active ACP prompt: ses_d2f98d6c5ffeqOfUOb7Dg2KYg3",
+          "rpc": {
+            "code": -32603,
+            "message": "Internal error: Session already has an active ACP prompt: ses_d2f98d6c5ffeqOfUOb7Dg2KYg3",
+            "data": {
+              "service": "session"
+            }
+          }
+        }
+      },
+      "firstPromise": {
+        "result": {
+          "stopReason": "cancelled",
+          "_meta": {}
+        },
+        "ms": 1241,
+        "updates": []
+      },
+      "end": {
+        "closeSession": {},
+        "shutdown": {
+          "exited": true,
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "at": 5196
+          }
+        }
+      },
+      "totalMs": 5197
+    },
+    "cancelAndRecover": {
+      "session/cancel": {
+        "cancelled": {
+          "outcome": "resolved",
+          "cancelToResolveMs": 40,
+          "result": {
+            "stopReason": "cancelled",
+            "_meta": {}
+          },
+          "text": "",
+          "kinds": []
+        },
+        "recovery": {
+          "ok": true,
+          "ms": 2216,
+          "result": {
+            "stopReason": "end_turn",
+            "usage": {
+              "inputTokens": 3662,
+              "outputTokens": 4,
+              "totalTokens": 5770,
+              "thoughtTokens": 56,
+              "cachedReadTokens": 2048
+            },
+            "_meta": {}
+          },
+          "text": "RECOVERED"
+        },
+        "end": {
+          "closeSession": {},
+          "shutdown": {
+            "exited": true,
+            "exit": {
+              "code": 0,
+              "signal": null,
+              "at": 6845
+            }
+          }
+        }
+      },
+      "$/cancel_request": {
+        "cancelled": {
+          "outcome": "resolved",
+          "cancelToResolveMs": 34,
+          "result": {
+            "stopReason": "cancelled",
+            "_meta": {}
+          },
+          "text": "",
+          "kinds": []
+        },
+        "recovery": {
+          "ok": true,
+          "ms": 1782,
+          "result": {
+            "stopReason": "end_turn",
+            "usage": {
+              "inputTokens": 334,
+              "outputTokens": 4,
+              "totalTokens": 5751,
+              "thoughtTokens": 37,
+              "cachedReadTokens": 5376
+            },
+            "_meta": {}
+          },
+          "text": "RECOVERED"
+        },
+        "end": {
+          "closeSession": {},
+          "shutdown": {
+            "exited": true,
+            "exit": {
+              "code": 0,
+              "signal": null,
+              "at": 6288
+            }
+          }
+        }
+      },
+      "totalMs": 13136
+    },
+    "killMidPromptThenResume": {
+      "sessionId": "ses_d2f989198ffelbe1J2rC6fObd1",
+      "killed": {
+        "afterStartMs": 4760,
+        "exit": {
+          "code": 1,
+          "signal": null,
+          "at": 5080
+        },
+        "promptSettled": "rejected"
+      },
+      "resume": {
+        "ok": true,
+        "keys": [
+          "configOptions",
+          "modes"
+        ]
+      },
+      "recoveryPrompt": {
+        "ok": true,
+        "ms": 3925,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "inputTokens": 23,
+            "outputTokens": 6,
+            "totalTokens": 5746,
+            "thoughtTokens": 85,
+            "cachedReadTokens": 5632
+          },
+          "_meta": {}
+        },
+        "text": "AFTER-KILL",
+        "kinds": [
+          "session_info_update",
+          "agent_thought_chunk",
+          "agent_message_chunk",
+          "usage_update"
+        ]
+      },
+      "end": {
+        "closeSession": {},
+        "shutdown": {
+          "exited": true,
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "at": 7031
+          }
+        }
+      },
+      "totalMs": 12114
+    },
+    "cliPersistence": {
+      "list": {
+        "ok": true,
+        "stdout": "[\n  {\n    \"id\": \"ses_d2f989198ffelbe1J2rC6fObd1\",\n    \"title\": \"History of computing essay\",\n    \"updated\": 1798792777947,\n    \"created\": 1798792769134,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2f98aa50ffefxXJHeOY1jeP9M\",\n    \"title\": \"History of computing essay\",\n    \"updated\": 1798792765832,\n    \"created\": 1798792762806,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2f98c4a2ffeoIiJOFT1A3pRRi\",\n    \"title\": \"History of computing essay\",\n    \"updated\": 1798792759544,\n    \"created\": 1798792756069,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2f98d6c5ffeqOfUOb7Dg2KYg3\",\n    \"updated\": 1798792752703,\n    \"created\": 1798792751429,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2f990225ffeEsyLQjON6wHCai\",\n    \"updated\": 1798792747497,\n    \"created\": 1798792740322,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2f990d7effeMpzPlDlVGmLdoc\",\n    \"updated\": 1798792737417,\n    \"created\": 1798792737417,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2fcabce2ffepAt4wWrAP24XRm\",\n    \"title\": \"README.md marker phrase\",\n    \"updated\": 1798789491925,\n    \"created\": 1798789481251,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2fcbb9e4ffeGeeUdUJckewrX7\",\n    \"updated\": 1798789416481,\n    \"created\": 1798789416481,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2fcbfe48ffe2MdcpqDThgdt3Y\",\n    \"updated\": 1798789398973,\n    \"created\": 1798789398973,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  },\n  {\n    \"id\": \"ses_d2fcc0b49ffey6W620agSSg6D9\",\n    \"updated\": 1798789395644,\n    \"created\": 1798789395644,\n    \"projectId\": \"f0de9f3960627411bbc37dd045c33b2249e543ac\",\n    \"directory\": \"C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\01-acp-lifecycle\\\\workdir\"\n  }\n]\r\n"
+      },
+      "exports": {
+        "ses_d2f990d7effeMpzPlDlVGmLdoc": {
+          "ok": true,
+          "keys": [
+            "info",
+            "messages"
+          ],
+          "info": {
+            "id": "ses_d2f990d7effeMpzPlDlVGmLdoc",
+            "time": {
+              "created": 1798792737417,
+              "updated": 1798792737417
+            }
+          },
+          "messageCount": 0,
+          "messageRoles": []
+        },
+        "ses_d2f990225ffeEsyLQjON6wHCai": {
+          "ok": true,
+          "keys": [
+            "info",
+            "messages"
+          ],
+          "info": {
+            "id": "ses_d2f990225ffeEsyLQjON6wHCai",
+            "time": {
+              "created": 1798792740322,
+              "updated": 1798792747497,
+              "busy": 1798792746156,
+              "idle": 1798792747504
+            }
+          },
+          "messageCount": 7,
+          "messageRoles": [
+            "model-switched",
+            "user",
+            "assistant",
+            "idle",
+            "user",
+            "assistant",
+            "idle"
+          ]
+        }
+      },
+      "totalMs": 3251
+    }
+  },
+  "seedId": "ses_d2f990d7effeMpzPlDlVGmLdoc",
+  "persistSessionId": "ses_d2f990225ffeEsyLQjON6wHCai"
+}

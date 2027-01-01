@@ -1,0 +1,16 @@
+{"t":9,"type":"process-start","pid":70716,"args":["acp"]}
+{"t":748,"type":"response","method":"initialize","ms":738}
+{"t":3318,"type":"response","method":"session/new","ms":2569}
+{"t":3319,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3337,"type":"response","method":"session/set_config_option","ms":19}
+{"t":4578,"type":"response","method":"session/prompt","ms":1240}
+{"t":5158,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"session_info_update","title":"History of computing essay"}
+{"t":6160,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"agent_thought_chunk","text":"The"}
+{"t":6258,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"agent_thought_chunk","text":" user asks for a detailed essay, but then says \"Reply with just: RECOVER"}
+{"t":6782,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"agent_thought_chunk","text":"ED\". The instruction is conflicting: write"}
+{"t":6783,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"agent_thought_chunk","text":" essay vs reply with just RECOVERED. The final explicit instruction is to reply with just \"RECOVERED\". So comply with that only."}
+{"t":6783,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"agent_message_chunk","text":"RECOVERED"}
+{"t":6794,"type":"update","sessionId":"ses_d2f98c4a2ffeoIiJOFT1A3pRRi","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5770,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":6795,"type":"response","method":"session/prompt","ms":2216}
+{"t":6807,"type":"response","method":"session/close","ms":11}
+{"t":6845,"type":"process-exit","code":0,"signal":null,"at":6845}

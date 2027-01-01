@@ -1,0 +1,13 @@
+{"t":8,"type":"process-start","pid":63496,"args":["acp"]}
+{"t":593,"type":"response","method":"initialize","ms":576}
+{"t":2790,"type":"response","method":"session/new","ms":2196}
+{"t":2791,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":2813,"type":"response","method":"session/set_config_option","ms":22}
+{"t":4585,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_thought_chunk","text":"The"}
+{"t":4685,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_thought_chunk","text":" user says \"Remember the word PINE"}
+{"t":4863,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_thought_chunk","text":"APPLE-77 and reply with just that word.\" Simple"}
+{"t":4863,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_thought_chunk","text":". Reply just PINEAPPLE-77."}
+{"t":4864,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"agent_message_chunk","text":"PINEAPPLE-77"}
+{"t":4887,"type":"update","sessionId":"ses_d2f990225ffeEsyLQjON6wHCai","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5731,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":4888,"type":"response","method":"session/prompt","ms":2066}
+{"t":4928,"type":"process-exit","code":0,"signal":null,"at":4928}

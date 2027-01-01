@@ -1,0 +1,19 @@
+{"t":11,"type":"process-start","pid":71432,"args":["acp"]}
+{"t":604,"type":"response","method":"initialize","ms":592}
+{"t":2995,"type":"response","method":"session/resume","ms":2390}
+{"t":2996,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3033,"type":"response","method":"session/set_config_option","ms":38}
+{"t":3051,"type":"response","method":"session/set_mode","ms":17}
+{"t":5994,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"session_info_update","title":"History of computing essay"}
+{"t":6290,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":"The"}
+{"t":6447,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":" user asks for a detailed essay, but then says"}
+{"t":6548,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":" \"Reply with just: AFTER-KILL\". The instruction conflicts: first asks for essay, then says reply with just AFTER-KILL. The final explicit output format instruction should take precedence? This looks like a probe. The user"}
+{"t":6650,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":"'s last instruction is to reply with just \""}
+{"t":6751,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":"AFTER-KILL\". I should follow"}
+{"t":6965,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":" the most recent explicit instruction. Just reply AFTER"}
+{"t":6965,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_thought_chunk","text":"-KILL."}
+{"t":6966,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"agent_message_chunk","text":"AFTER-KILL"}
+{"t":6976,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5746,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":6977,"type":"response","method":"session/prompt","ms":3925}
+{"t":6989,"type":"response","method":"session/close","ms":12}
+{"t":7031,"type":"process-exit","code":0,"signal":null,"at":7031}

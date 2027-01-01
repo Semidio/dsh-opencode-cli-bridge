@@ -1,0 +1,6 @@
+{"t":8,"type":"process-start","pid":74136,"args":["acp"]}
+{"t":655,"type":"response","method":"initialize","ms":646}
+{"t":3236,"type":"response","method":"session/new","ms":2580}
+{"t":3237,"type":"update","sessionId":"ses_d2f989198ffelbe1J2rC6fObd1","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3257,"type":"response","method":"session/set_config_option","ms":21}
+{"t":5080,"type":"process-exit","code":1,"signal":null,"at":5080}

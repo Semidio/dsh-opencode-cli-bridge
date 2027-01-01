@@ -1,0 +1,501 @@
+{
+  "runId": "2027-01-01T07-44-36-764Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "workdir": "C:\\Users\\Semidio\\Documents\\dsh-opencode-bridge-next\\spikes\\01-acp-lifecycle\\workdir",
+  "turns": [
+    {
+      "name": "turn1-new",
+      "init": {
+        "ms": 521,
+        "capabilities": {
+          "loadSession": true,
+          "mcpCapabilities": {
+            "http": true,
+            "sse": false
+          },
+          "promptCapabilities": {
+            "embeddedContext": true,
+            "image": true
+          },
+          "sessionCapabilities": {
+            "additionalDirectories": {},
+            "close": {},
+            "delete": {},
+            "fork": {},
+            "list": {},
+            "resume": {}
+          },
+          "_meta": {
+            "opencode/child-session-updates": true
+          }
+        },
+        "authMethods": [
+          {
+            "description": "Run `opencode auth login` in the terminal",
+            "name": "Login with opencode",
+            "id": "opencode-login"
+          }
+        ],
+        "meta": {
+          "steering": {
+            "supported": true
+          }
+        }
+      },
+      "newSession": {
+        "sessionId": "ses_d2fcabce2ffepAt4wWrAP24XRm",
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "opencode/mimo-v2.6-flash-free",
+            "options": [
+              {
+                "value": "opencode/deepseek-v4.1-flash-free",
+                "name": "OpenCode API / DeepSeek V4.1 Flash 1214 Free"
+              },
+              {
+                "value": "opencode/mimo-v2.6-flash-free",
+                "name": "OpenCode API / MiMo-V2.6-Flash Free"
+              },
+              {
+                "value": "opencode/muse-ember-1.1-free",
+                "name": "OpenCode API / Muse Ember 1.1 Free"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Session Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "build",
+            "options": [
+              {
+                "value": "build",
+                "name": "Build",
+                "description": "The default agent. Executes tools based on configured permissions."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Read-only agent for exploring the codebase and planning work before implementation."
+              }
+            ]
+          }
+        ],
+        "modes": {
+          "currentModeId": "build",
+          "availableModes": [
+            {
+              "id": "build",
+              "name": "Build",
+              "description": "The default agent. Executes tools based on configured permissions."
+            },
+            {
+              "id": "plan",
+              "name": "Plan",
+              "description": "Read-only agent for exploring the codebase and planning work before implementation."
+            }
+          ]
+        }
+      },
+      "setModel": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "opencode/deepseek-v4.1-flash-free",
+            "options": [
+              {
+                "value": "opencode/deepseek-v4.1-flash-free",
+                "name": "OpenCode API / DeepSeek V4.1 Flash 1214 Free"
+              },
+              {
+                "value": "opencode/mimo-v2.6-flash-free",
+                "name": "OpenCode API / MiMo-V2.6-Flash Free"
+              },
+              {
+                "value": "opencode/muse-ember-1.1-free",
+                "name": "OpenCode API / Muse Ember 1.1 Free"
+              }
+            ]
+          },
+          {
+            "id": "effort",
+            "name": "Effort",
+            "description": "Available effort levels for this model",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "max",
+                "name": "Max"
+              },
+              {
+                "value": "default",
+                "name": "Default"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Session Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "build",
+            "options": [
+              {
+                "value": "build",
+                "name": "Build",
+                "description": "The default agent. Executes tools based on configured permissions."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Read-only agent for exploring the codebase and planning work before implementation."
+              }
+            ]
+          }
+        ]
+      },
+      "setModeBuild": {},
+      "prompt": {
+        "ms": 3883,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "inputTokens": 3815,
+            "outputTokens": 77,
+            "totalTokens": 11632,
+            "thoughtTokens": 60,
+            "cachedReadTokens": 7680
+          },
+          "_meta": {}
+        },
+        "firstUpdateAt": 6306,
+        "updateKinds": [
+          "agent_thought_chunk",
+          "read",
+          null,
+          "agent_message_chunk",
+          "usage_update"
+        ],
+        "text": "ORANGE-LANTERN-7319",
+        "updates": [
+          {
+            "t": 6306,
+            "kind": "agent_thought_chunk",
+            "text": "The"
+          },
+          {
+            "t": 6518,
+            "kind": "agent_thought_chunk",
+            "text": " user wants me to read README.md in the current directory"
+          },
+          {
+            "t": 6518,
+            "kind": "agent_thought_chunk",
+            "text": ". Let me do that."
+          },
+          {
+            "t": 6519,
+            "kind": "read",
+            "title": "read",
+            "status": "pending",
+            "toolCallId": "call_f04a457a61bf46a78ca67070"
+          },
+          {
+            "t": 6724,
+            "kind": "read",
+            "title": "read",
+            "status": "in_progress",
+            "toolCallId": "call_f04a457a61bf46a78ca67070"
+          },
+          {
+            "t": 6748,
+            "status": "completed",
+            "toolCallId": "call_f04a457a61bf46a78ca67070"
+          },
+          {
+            "t": 8136,
+            "kind": "agent_thought_chunk",
+            "text": "The"
+          },
+          {
+            "t": 8236,
+            "kind": "agent_thought_chunk",
+            "text": " marker phrase is ORANGE-LANTERN-731"
+          },
+          {
+            "t": 8427,
+            "kind": "agent_thought_chunk",
+            "text": "9. The user asked to reply with"
+          },
+          {
+            "t": 8428,
+            "kind": "agent_thought_chunk",
+            "text": " just the marker phrase, and remember the codeword BLUE-COMET-4821 for later."
+          },
+          {
+            "t": 8428,
+            "kind": "agent_message_chunk",
+            "text": "ORANGE-LANTERN-731"
+          },
+          {
+            "t": 8429,
+            "kind": "agent_message_chunk",
+            "text": "9"
+          },
+          {
+            "t": 8439,
+            "kind": "usage_update"
+          }
+        ],
+        "permissionRequests": []
+      },
+      "closeSession": {},
+      "shutdown": {
+        "exited": true,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "at": 8491
+        }
+      }
+    },
+    {
+      "name": "turn2-resume",
+      "resume": {
+        "initMs": 475,
+        "resumeMs": 2046,
+        "response": {
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "opencode/deepseek-v4.1-flash-free",
+              "options": [
+                {
+                  "value": "opencode/deepseek-v4.1-flash-free",
+                  "name": "OpenCode API / DeepSeek V4.1 Flash 1214 Free"
+                },
+                {
+                  "value": "opencode/mimo-v2.6-flash-free",
+                  "name": "OpenCode API / MiMo-V2.6-Flash Free"
+                },
+                {
+                  "value": "opencode/muse-ember-1.1-free",
+                  "name": "OpenCode API / Muse Ember 1.1 Free"
+                }
+              ]
+            },
+            {
+              "id": "effort",
+              "name": "Effort",
+              "description": "Available effort levels for this model",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "max",
+                  "name": "Max"
+                },
+                {
+                  "value": "default",
+                  "name": "Default"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Session Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "build",
+              "options": [
+                {
+                  "value": "build",
+                  "name": "Build",
+                  "description": "The default agent. Executes tools based on configured permissions."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Read-only agent for exploring the codebase and planning work before implementation."
+                }
+              ]
+            }
+          ],
+          "modes": {
+            "currentModeId": "build",
+            "availableModes": [
+              {
+                "id": "build",
+                "name": "Build",
+                "description": "The default agent. Executes tools based on configured permissions."
+              },
+              {
+                "id": "plan",
+                "name": "Plan",
+                "description": "Read-only agent for exploring the codebase and planning work before implementation."
+              }
+            ]
+          }
+        },
+        "eventsAfterResumeBeforePrompt": [
+          {
+            "t": 2536,
+            "kind": "available_commands_update"
+          }
+        ],
+        "allEventTypes": [
+          "response",
+          "update"
+        ]
+      },
+      "setModel": {
+        "configOptions": [
+          {
+            "id": "model",
+            "name": "Model",
+            "category": "model",
+            "type": "select",
+            "currentValue": "opencode/deepseek-v4.1-flash-free",
+            "options": [
+              {
+                "value": "opencode/deepseek-v4.1-flash-free",
+                "name": "OpenCode API / DeepSeek V4.1 Flash 1214 Free"
+              },
+              {
+                "value": "opencode/mimo-v2.6-flash-free",
+                "name": "OpenCode API / MiMo-V2.6-Flash Free"
+              },
+              {
+                "value": "opencode/muse-ember-1.1-free",
+                "name": "OpenCode API / Muse Ember 1.1 Free"
+              }
+            ]
+          },
+          {
+            "id": "effort",
+            "name": "Effort",
+            "description": "Available effort levels for this model",
+            "category": "thought_level",
+            "type": "select",
+            "currentValue": "default",
+            "options": [
+              {
+                "value": "low",
+                "name": "Low"
+              },
+              {
+                "value": "high",
+                "name": "High"
+              },
+              {
+                "value": "max",
+                "name": "Max"
+              },
+              {
+                "value": "default",
+                "name": "Default"
+              }
+            ]
+          },
+          {
+            "id": "mode",
+            "name": "Session Mode",
+            "category": "mode",
+            "type": "select",
+            "currentValue": "build",
+            "options": [
+              {
+                "value": "build",
+                "name": "Build",
+                "description": "The default agent. Executes tools based on configured permissions."
+              },
+              {
+                "value": "plan",
+                "name": "Plan",
+                "description": "Read-only agent for exploring the codebase and planning work before implementation."
+              }
+            ]
+          }
+        ]
+      },
+      "setModeBuild": {},
+      "prompt": {
+        "ms": 3313,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "inputTokens": 289,
+            "outputTokens": 10,
+            "totalTokens": 5931,
+            "cachedReadTokens": 5632
+          },
+          "_meta": {}
+        },
+        "firstUpdateAt": 5788,
+        "updateKinds": [
+          "session_info_update",
+          "agent_message_chunk",
+          "usage_update"
+        ],
+        "text": "BLUE-COMET-4821",
+        "updates": [
+          {
+            "t": 5788,
+            "kind": "session_info_update",
+            "title": "README.md marker phrase"
+          },
+          {
+            "t": 6372,
+            "kind": "agent_message_chunk",
+            "text": "BLUE-COMET-4821"
+          },
+          {
+            "t": 6382,
+            "kind": "usage_update"
+          }
+        ],
+        "permissionRequests": []
+      },
+      "closeSession": {},
+      "shutdown": {
+        "exited": true,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "at": 6442
+        }
+      }
+    }
+  ],
+  "sessionId": "ses_d2fcabce2ffepAt4wWrAP24XRm"
+}

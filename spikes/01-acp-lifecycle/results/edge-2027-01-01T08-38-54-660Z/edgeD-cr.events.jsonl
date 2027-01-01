@@ -1,0 +1,17 @@
+{"t":8,"type":"process-start","pid":60632,"args":["acp"]}
+{"t":699,"type":"response","method":"initialize","ms":690}
+{"t":3198,"type":"response","method":"session/new","ms":2499}
+{"t":3199,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3219,"type":"response","method":"session/set_config_option","ms":20}
+{"t":4454,"type":"response","method":"session/prompt","ms":1235}
+{"t":5706,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"session_info_update","title":"History of computing essay"}
+{"t":5944,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_thought_chunk","text":"We"}
+{"t":6041,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_thought_chunk","text":" need answer just RECOVERED. The"}
+{"t":6147,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_thought_chunk","text":" user explicitly asks essay then \"Reply with just: RECOVERED\". Need follow last instruction, no tools"}
+{"t":6158,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_thought_chunk","text":". Just RECOVERED."}
+{"t":6159,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_message_chunk","text":"RECOVER"}
+{"t":6222,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"agent_message_chunk","text":"ED"}
+{"t":6235,"type":"update","sessionId":"ses_d2f98aa50ffefxXJHeOY1jeP9M","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5751,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":6236,"type":"response","method":"session/prompt","ms":1782}
+{"t":6247,"type":"response","method":"session/close","ms":11}
+{"t":6288,"type":"process-exit","code":0,"signal":null,"at":6288}

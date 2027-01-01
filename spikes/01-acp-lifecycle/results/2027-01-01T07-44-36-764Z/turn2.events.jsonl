@@ -1,0 +1,12 @@
+{"t":6,"type":"process-start","pid":62480,"args":["acp"]}
+{"t":489,"type":"response","method":"initialize","ms":474}
+{"t":2535,"type":"response","method":"session/resume","ms":2045}
+{"t":2536,"type":"update","sessionId":"ses_d2fcabce2ffepAt4wWrAP24XRm","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3061,"type":"response","method":"session/set_config_option","ms":11}
+{"t":3069,"type":"response","method":"session/set_mode","ms":7}
+{"t":5788,"type":"update","sessionId":"ses_d2fcabce2ffepAt4wWrAP24XRm","kind":"session_info_update","title":"README.md marker phrase"}
+{"t":6372,"type":"update","sessionId":"ses_d2fcabce2ffepAt4wWrAP24XRm","kind":"agent_message_chunk","text":"BLUE-COMET-4821"}
+{"t":6382,"type":"update","sessionId":"ses_d2fcabce2ffepAt4wWrAP24XRm","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5931,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":6383,"type":"response","method":"session/prompt","ms":3313}
+{"t":6404,"type":"response","method":"session/close","ms":20}
+{"t":6442,"type":"process-exit","code":0,"signal":null,"at":6442}
