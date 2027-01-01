@@ -1,0 +1,14 @@
+{"t":1798792938014,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"lifecycle","event":"spawn","tokenLength":24}
+{"t":1798792938016,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"lifecycle","event":"ready"}
+{"t":1798792938018,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"request","id":"server-discover-probe-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"opencode","version":"2.7.0"},"io.modelcontextprotocol/clientCapabilities":{"elicitation":{"form":{},"url":{}},"roots":{},"extensions":{"io.modelcontextprotocol/events":{},"io.modelcontextprotocol/skills":{}}}}}}
+{"t":1798792938028,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"out","kind":"response","id":"server-discover-probe-1","isError":true}
+{"t":1798792938036,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"request","id":0,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{"form":{},"url":{}},"roots":{},"extensions":{"io.modelcontextprotocol/events":{},"io.modelcontextprotocol/skills":{}}},"clientInfo":{"name":"opencode","version":"2.7.0"}}}
+{"t":1798792938036,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"out","kind":"response","id":0,"isError":false}
+{"t":1798792938041,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"notification","method":"notifications/initialized"}
+{"t":1798792938041,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"request","id":1,"method":"tools/list"}
+{"t":1798792938042,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"out","kind":"response","id":1,"isError":false}
+{"t":1798792938049,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"request","id":2,"method":"prompts/list"}
+{"t":1798792938049,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"out","kind":"response","id":2,"isError":false}
+{"t":1798792941645,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"in","kind":"request","id":3,"method":"tools/call","params":{"name":"dsh_run_code","arguments":{"code":"console.log(2+2)","description":"turn2"},"_meta":{"ai.opencode/sessionID":"ses_d2f963079ffel0i1xuTAUjurDk","progressToken":3}}}
+{"t":1798792941646,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"out","kind":"response","id":3,"isError":false}
+{"t":1798792943518,"name":"stdio-turn2","pid":73800,"mode":"stdio","dir":"lifecycle","event":"stdin-end"}

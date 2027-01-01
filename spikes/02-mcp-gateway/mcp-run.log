@@ -1,0 +1,5 @@
+TRANSPORT stdio TURN 1: text="MOCK_RUN_CODE_OK codeLen=16 desc=\"spike test\" token=present:24 first=\"console.log(1+1)\"" kinds=["agent_thought_chunk","tool_call","tool_call_update","session_info_update","agent_message_chunk","usage_update"] toolUpdates=8 perms=0 err=none
+TRANSPORT stdio TURN 2: text="MOCK_RUN_CODE_OK codeLen=16 desc=\"turn2\" token=present:24 first=\"console.log(2+2)\"" kinds=["agent_thought_chunk","tool_call","tool_call_update","agent_message_chunk","usage_update"] toolUpdates=4 perms=0 err=none
+TRANSPORT http TURN 1: text="MOCK_RUN_CODE_OK codeLen=16 desc=\"spike test\" token=present:23 first=\"console.log(1+1)\"" kinds=["session_info_update","agent_thought_chunk","tool_call","tool_call_update","agent_message_chunk","usage_update"] toolUpdates=4 perms=0 err=none
+TRANSPORT http TURN 2: text="MOCK_RUN_CODE_OK codeLen=16 desc=\"turn2\" token=present:23 first=\"console.log(2+2)\"" kinds=["agent_thought_chunk","tool_call","tool_call_update","agent_message_chunk","usage_update"] toolUpdates=4 perms=0 err=none
+RESULTS C:\Users\Semidio\Documents\dsh-opencode-bridge-next\spikes\02-mcp-gateway\results\2027-01-01T08-42-01-754Z

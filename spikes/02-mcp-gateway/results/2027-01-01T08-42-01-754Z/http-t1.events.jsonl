@@ -1,0 +1,24 @@
+{"t":8,"type":"process-start","pid":70900,"args":["acp"]}
+{"t":592,"type":"response","method":"initialize","ms":583}
+{"t":3000,"type":"response","method":"session/new","ms":2407}
+{"t":3001,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3018,"type":"response","method":"session/set_config_option","ms":17}
+{"t":3032,"type":"response","method":"session/set_mode","ms":13}
+{"t":6355,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"session_info_update","title":"Running dsh_run_code spike test"}
+{"t":7106,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":"The"}
+{"t":7203,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":" user wants me to call the MCP tool d"}
+{"t":7372,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":"sh_run_code. Let me search for"}
+{"t":7373,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":" it in the dsh namespace."}
+{"t":7373,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"tool_call","toolCallId":"call_a3feb2d4a33547f5b6118113","title":"execute","status":"pending","toolKind":"other","rawInput":{}}
+{"t":7649,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"tool_call_update","toolCallId":"call_a3feb2d4a33547f5b6118113","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"return await tools.dsh.dsh_run_code({ code: \"console.log(1+1)\", description: \"spike test\" })"}}
+{"t":7661,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"tool_call_update","toolCallId":"call_a3feb2d4a33547f5b6118113","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"return await tools.dsh.dsh_run_code({ code: \"console.log(1+1)\", description: \"spike test\" })"}}
+{"t":7698,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"tool_call_update","toolCallId":"call_a3feb2d4a33547f5b6118113","status":"completed","content":[{"type":"content","content":{"type":"text","text":"MOCK_RUN_CODE_OK codeLen=16 desc=\"spike test\" token=present:23 first=\"console.log(1+1)\""}}],"rawOutput":{"metadata":{"toolCalls":[{"tool":"dsh.dsh_run_code","status":"completed","input":{"code":"console.log(1+1)","description":"spike test"}}],"truncated":false}}}
+{"t":9720,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":"The"}
+{"t":9812,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_thought_chunk","text":" tool returned a mock output. The user wants the exact text the tool returned and nothing else."}
+{"t":9813,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_message_chunk","text":"MOCK_RUN_CODE_OK codeLen=16 desc"}
+{"t":9913,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_message_chunk","text":"=\"spike test\" token=present:23 first=\""}
+{"t":10065,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"agent_message_chunk","text":"console.log(1+1)\""}
+{"t":10082,"type":"update","sessionId":"ses_d2f95da7cffeIU4VfAjXp3zhnk","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":5893,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":10083,"type":"response","method":"session/prompt","ms":6895}
+{"t":10108,"type":"response","method":"session/close","ms":25}
+{"t":10149,"type":"process-exit","code":0,"signal":null,"at":10149}

@@ -1,0 +1,34 @@
+{"t":12,"type":"process-start","pid":74140,"args":["acp"]}
+{"t":608,"type":"response","method":"initialize","ms":595}
+{"t":3521,"type":"response","method":"session/new","ms":2912}
+{"t":3522,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","customize-agent-hud","browser"]}
+{"t":3540,"type":"response","method":"session/set_config_option","ms":18}
+{"t":3554,"type":"response","method":"session/set_mode","ms":13}
+{"t":6799,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":"The"}
+{"t":6899,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" user wants me to call the MCP tool named dsh_run_code with arguments {\"code\":\"console.log(1+1)\",\"description\":\"spike test"}
+{"t":6998,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":"\"} and reply with the exact text the tool returned and nothing else.\n\nI need to find the tool"}
+{"t":7109,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" first via search since dsh namespace tools need"}
+{"t":7245,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" to be found via search. Let me search"}
+{"t":7350,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" for dsh_run_code."}
+{"t":7367,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call","toolCallId":"call_7b0237a2ed67470892e7f705","title":"execute","status":"pending","toolKind":"other","rawInput":{}}
+{"t":7562,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_7b0237a2ed67470892e7f705","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"const r = await search({ query: \"dsh_run_code\", namespace: \"dsh\" });\nreturn r;"}}
+{"t":7615,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_7b0237a2ed67470892e7f705","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"const r = await search({ query: \"dsh_run_code\", namespace: \"dsh\" });\nreturn r;"}}
+{"t":7616,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_7b0237a2ed67470892e7f705","status":"completed","content":[{"type":"content","content":{"type":"text","text":"{\"items\":[{\"path\":\"tools.dsh.dsh_run_code\",\"description\":\"Mock DSH run_code gateway tool.\",\"signature\":\"tools.dsh.dsh_run_code({\\n  /** Code to run */\\n  code: string,\\n  description?: string,\\n  timeoutMs?: number,\\n}): Promise<unknown>\"},{\"path\":\"tools.dsh.ping\",\"description\":\"Return pong.\",\"signature\":\"tools.dsh.ping({\\n  value?: string,\\n}): Promise<unknown>\"}],\"remaining\":0,\"next\":null}"}}],"rawOutput":{"metadata":{"toolCalls":[{"tool":"search","status":"completed","input":{"query":"dsh_run_code","namespace":"dsh"}}],"truncated":false}}}
+{"t":7774,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"session_info_update","title":"dsh_run_code spike test"}
+{"t":9245,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":"Call"}
+{"t":9352,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" the tool now."}
+{"t":9558,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call","toolCallId":"call_2e20426f064540468da04b18","title":"execute","status":"pending","toolKind":"other","rawInput":{}}
+{"t":9559,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_2e20426f064540468da04b18","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"const r = await tools.dsh.dsh_run_code({ code: \"console.log(1+1)\", description: \"spike test\" });\nreturn r;"}}
+{"t":9559,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_2e20426f064540468da04b18","title":"execute","status":"in_progress","toolKind":"other","rawInput":{"code":"const r = await tools.dsh.dsh_run_code({ code: \"console.log(1+1)\", description: \"spike test\" });\nreturn r;"}}
+{"t":9586,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"tool_call_update","toolCallId":"call_2e20426f064540468da04b18","status":"completed","content":[{"type":"content","content":{"type":"text","text":"MOCK_RUN_CODE_OK codeLen=16 desc=\"spike test\" token=present:24 first=\"console.log(1+1)\""}}],"rawOutput":{"metadata":{"toolCalls":[{"tool":"dsh.dsh_run_code","status":"completed","input":{"code":"console.log(1+1)","description":"spike test"}}],"truncated":false}}}
+{"t":11780,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":"The"}
+{"t":11879,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" tool returned: `MOCK_RUN_CODE_OK codeLen=16 desc=\"spike test\" token"}
+{"t":11979,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":"=present:24 first=\"console.log(1+1"}
+{"t":12170,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":")\"`\n\nThe user asked to reply with exactly"}
+{"t":12171,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_thought_chunk","text":" the text the tool returned and nothing else. So my response should be precisely that."}
+{"t":12171,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_message_chunk","text":"MOCK_R"}
+{"t":12171,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"agent_message_chunk","text":"UN_CODE_OK codeLen=16 desc=\"spike test\" token=present:24 first=\"console.log(1+1)\""}
+{"t":12186,"type":"update","sessionId":"ses_d2f963079ffel0i1xuTAUjurDk","kind":"usage_update","update":{"sessionUpdate":"usage_update","used":6181,"size":200000,"cost":{"amount":0,"currency":"USD"}}}
+{"t":12187,"type":"response","method":"session/prompt","ms":8469}
+{"t":12613,"type":"response","method":"session/close","ms":425}
+{"t":12662,"type":"process-exit","code":0,"signal":null,"at":12662}
