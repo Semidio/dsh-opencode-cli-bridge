@@ -1,0 +1,96 @@
+{
+  "pid": 32004,
+  "version": "v1",
+  "startedAt": "2027-01-01T12:27:35.155Z",
+  "adapterCalls": [
+    {
+      "at": "2027-01-01T12:27:50.781Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": null,
+      "sessionId": "poc-4965528e-6e14-498a-ae2c-366535ead209",
+      "roles": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "user"
+      ],
+      "toolNames": [
+        "run_code"
+      ],
+      "yielded": {
+        "name": "run_code",
+        "id": "call_poc_bdipu9np",
+        "argsLen": 349
+      }
+    },
+    {
+      "at": "2027-01-01T12:27:51.947Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": "auto-review",
+      "sessionId": "poc-4965528e-6e14-498a-ae2c-366535ead209",
+      "roles": [
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user",
+        "user"
+      ],
+      "toolNames": [],
+      "route": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "delegated": true,
+      "delegatedDone": true
+    },
+    {
+      "at": "2027-01-01T12:27:52.535Z",
+      "provider": "spike-poc",
+      "model": "mock-1",
+      "purpose": null,
+      "sessionId": "poc-4965528e-6e14-498a-ae2c-366535ead209",
+      "roles": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "toolNames": [
+        "run_code"
+      ],
+      "toolMessages": [
+        {
+          "role": "tool",
+          "contentTypes": [
+            "text"
+          ],
+          "raw": "[{\"type\":\"text\",\"text\":\"POC_KEYS [ 'pwsh', 'write', 'cua' ]\\nPOC_WRITE\\n<path>C:\\\\Users\\\\Semidio\\\\Documents\\\\dsh-opencode-bridge-next\\\\spikes\\\\05-root-tool-poc\\\\results\\\\poc-written.txt</path>\\n<type>file</type>\\n<content>\\nCreated file\\n</content>\\n\"}]"
+        }
+      ]
+    }
+  ],
+  "childInfo": [],
+  "restrictions": [
+    {
+      "childId": "poc-4965528e-6e14-498a-ae2c-366535ead209",
+      "at": "2027-01-01T12:27:50.013Z",
+      "ok": true,
+      "whitelist": [
+        "write",
+        "pwsh"
+      ]
+    }
+  ],
+  "errors": []
+}
