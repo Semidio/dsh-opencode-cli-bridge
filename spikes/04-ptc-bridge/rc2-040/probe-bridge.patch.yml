@@ -1,0 +1,13 @@
+- id: agent-default-model
+  config:
+    provider: mock
+    model: mock-1
+- insert:
+    - id: spike04-bridge-sim
+      name: 'D:/SYSTEM/Temp/opencode/spike04-rc2/probe-bridge.mjs'
+      config:
+        outDir: 'D:/SYSTEM/Temp/opencode/spike04-rc2/bridge-results'
+        whitelist: [write, pwsh]
+        forceAskFor: [pwsh]
+        approvalPlan: [allowed-once, rejected, allowed-once]
+        writeTarget: 'D:/SYSTEM/Temp/opencode/spike04-rc2/bridge-results/written-by-bridge-registry.txt'

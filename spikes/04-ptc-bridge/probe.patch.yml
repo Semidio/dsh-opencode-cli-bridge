@@ -1,0 +1,14 @@
+- id: agent-default-model
+  config:
+    provider: mock
+    model: mock-1
+- insert:
+    - id: spike04-probe
+      name: ./probe-plugin.mjs
+      config:
+        outDir: 'C:/Users/Semidio/Documents/deepseek-harness/dsh-opencode-bridge/_spike04/results'
+        program: |
+          const w = await tools.write({ file_path: 'C:/Users/Semidio/Documents/deepseek-harness/dsh-opencode-bridge/_spike04/results/written-by-dsh.txt', content: 'hello-from-ptc' });
+          const s = await tools.pwsh({ description: 'echo probe', command: "Write-Output 'ptc-pwsh-ok'" });
+          inspect('WRITE_RESULT', w);
+          inspect('PWSH_RESULT', s);

@@ -1,0 +1,11 @@
+# --- spike04 real desktop probe (temporary; removed after test) ---
+- insert:
+    - id: spike04-desktop-probe-v6
+      name: 'C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/04-ptc-bridge/desktop-probe/spike-desktop-probe.mjs'
+      config:
+        version: 'v6'
+        outDir: 'C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/04-ptc-bridge/desktop-probe/results'
+        registryLib: 'file:///C:/Users/Semidio/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js'
+        writeTarget: 'C:/Users/Semidio/Documents/deepseek-harness/dsh-opencode-bridge/_spike04-real-desktop.txt'
+        whitelist: [write, pwsh]
+# --- end spike04 probe ---

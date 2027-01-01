@@ -1,0 +1,238 @@
+{
+  "records": [
+    {
+      "call": 1,
+      "provider": "mock",
+      "model": "mock-1",
+      "sessionId": "session-0ed32fa4-0f02-4c78-8194-c12a1b73ddec",
+      "roleList": [
+        "system",
+        "user",
+        "user",
+        "user"
+      ],
+      "systemTextLength": 24426,
+      "toolNames": [
+        "run_code"
+      ],
+      "tools": [
+        {
+          "name": "run_code",
+          "descriptionLength": 3589,
+          "parametersKeys": [
+            "type",
+            "properties",
+            "required"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The TypeScript program to execute, following this tool's execution instructions."
+              },
+              "description": {
+                "type": "string",
+                "description": "Clear, concise description of what this program does in active voice, 5-10 words (shown in the UI). Examples: \"Count TODO markers across packages\"; \"Read failing test and its fixture\"; \"Rename config key in every cordis.yml\"."
+              },
+              "timeoutMs": {
+                "type": "number",
+                "description": "Positive elapsed-time budget in milliseconds, including nested tool and approval waits. Default 120000; capped at 600000. Zero does not disable the deadline."
+              },
+              "sandbox_permissions": {
+                "type": "string",
+                "description": "Wider sandbox mode for this complete program execution; requires justification and approval.",
+                "enum": [
+                  "workspace-write",
+                  "danger-full-access"
+                ]
+              },
+              "justification": {
+                "type": "string",
+                "description": "Reason this complete program needs wider access, shown to the user for approval. Use the language of the user’s current request."
+              }
+            },
+            "required": [
+              "code",
+              "description"
+            ]
+          }
+        }
+      ],
+      "messageCount": 4,
+      "lastMsgRoles": [
+        {
+          "role": "system",
+          "types": [
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "call": 2,
+      "purpose": "session-title",
+      "provider": "mock",
+      "model": "mock-1",
+      "sessionId": "session-0ed32fa4-0f02-4c78-8194-c12a1b73ddec",
+      "roleList": [
+        "user"
+      ],
+      "systemTextLength": 481,
+      "toolNames": [],
+      "tools": [],
+      "messageCount": 1,
+      "lastMsgRoles": [
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "call": 3,
+      "provider": "mock",
+      "model": "mock-1",
+      "sessionId": "session-0ed32fa4-0f02-4c78-8194-c12a1b73ddec",
+      "roleList": [
+        "system",
+        "user",
+        "user",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "systemTextLength": 24426,
+      "toolNames": [
+        "run_code"
+      ],
+      "tools": [
+        {
+          "name": "run_code",
+          "descriptionLength": 3589,
+          "parametersKeys": [
+            "type",
+            "properties",
+            "required"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The TypeScript program to execute, following this tool's execution instructions."
+              },
+              "description": {
+                "type": "string",
+                "description": "Clear, concise description of what this program does in active voice, 5-10 words (shown in the UI). Examples: \"Count TODO markers across packages\"; \"Read failing test and its fixture\"; \"Rename config key in every cordis.yml\"."
+              },
+              "timeoutMs": {
+                "type": "number",
+                "description": "Positive elapsed-time budget in milliseconds, including nested tool and approval waits. Default 120000; capped at 600000. Zero does not disable the deadline."
+              },
+              "sandbox_permissions": {
+                "type": "string",
+                "description": "Wider sandbox mode for this complete program execution; requires justification and approval.",
+                "enum": [
+                  "workspace-write",
+                  "danger-full-access"
+                ]
+              },
+              "justification": {
+                "type": "string",
+                "description": "Reason this complete program needs wider access, shown to the user for approval. Use the language of the user’s current request."
+              }
+            },
+            "required": [
+              "code",
+              "description"
+            ]
+          }
+        }
+      ],
+      "messageCount": 6,
+      "lastToolText": "Error: code run failed (exception): Return statement is not allowed here\nFile sandbox: workspace-write.",
+      "lastMsgRoles": [
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "types": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "types": [
+            "tool-call"
+          ]
+        },
+        {
+          "role": "tool",
+          "types": [
+            "text"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "seq": 4,
+      "type": "turn/start"
+    },
+    {
+      "seq": 17,
+      "type": "tool/call"
+    },
+    {
+      "seq": 18,
+      "type": "tool/result",
+      "data": {
+        "isError": true
+      }
+    },
+    {
+      "seq": 19,
+      "type": "step/end"
+    }
+  ]
+}

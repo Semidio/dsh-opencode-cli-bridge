@@ -1,0 +1,13 @@
+- id: agent-default-model
+  config:
+    provider: mock
+    model: mock-1
+- insert:
+    - id: spike04-bridge-sim
+      name: ./probe-bridge.mjs
+      config:
+        outDir: 'C:/Users/Semidio/Documents/deepseek-harness/dsh-opencode-bridge/_spike04/bridge-results'
+        whitelist: [write, pwsh]
+        forceAskFor: [pwsh]
+        approvalPlan: [allowed-once, rejected, allowed-once]
+        writeTarget: 'C:/Users/Semidio/Documents/deepseek-harness/dsh-opencode-bridge/_spike04/bridge-results/written-by-bridge-registry.txt'

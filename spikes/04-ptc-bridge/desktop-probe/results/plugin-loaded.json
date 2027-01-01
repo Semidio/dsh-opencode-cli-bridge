@@ -1,0 +1,19 @@
+{
+  "pid": 32004,
+  "version": "v6",
+  "at": "2027-01-01T12:10:53.036Z",
+  "execPath": "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+  "argv": [
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\index.js",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar\\dsh",
+    "C:\\Users\\Semidio\\.dsh\\profiles\\desktop",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\pnpm\\bin\\pnpm.mjs",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\bin",
+    "--frame-receiver-path",
+    "C:\\Users\\Semidio\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar.unpacked\\lib\\native\\win32-x64\\frame-forwarding.node"
+  ],
+  "dshHome": null,
+  "dshProfile": null
+}

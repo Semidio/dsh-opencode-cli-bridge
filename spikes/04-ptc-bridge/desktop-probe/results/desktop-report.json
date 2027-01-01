@@ -1,0 +1,440 @@
+{
+  "mode": "switch",
+  "pid": 32004,
+  "version": "v6",
+  "steps": [
+    {
+      "name": "exec",
+      "value": {
+        "callId": "call_00_m6GdNOAGrNJMszcFoos38947:ptc:1",
+        "rootCallId": "call_00_m6GdNOAGrNJMszcFoos38947",
+        "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601",
+        "hasToolStep": true,
+        "hasParent": true,
+        "sessionKeys": [
+          "version",
+          "id",
+          "createdAt",
+          "cwd",
+          "isSeeded",
+          "agentPreset"
+        ]
+      }
+    },
+    {
+      "name": "agentLookup",
+      "value": {
+        "sameByGet": true,
+        "status": "running",
+        "options": {
+          "provider": "deepseek-account",
+          "model": "deepseek-flash"
+        }
+      }
+    },
+    {
+      "name": "permission",
+      "value": {
+        "current": "workspace-write"
+      }
+    },
+    {
+      "name": "agentPresets",
+      "value": {
+        "has": true,
+        "presetForSession": "ptc",
+        "composed": null,
+        "keys": [
+          "ctx",
+          "name",
+          "typertRemote",
+          "config",
+          "agentPresetProjectionHandle",
+          "selectableProjectionHandle",
+          "owner",
+          "definitions",
+          "generations",
+          "bindings",
+          "switches"
+        ]
+      }
+    },
+    {
+      "name": "approvalService",
+      "value": {
+        "has": true,
+        "override": "ask"
+      }
+    },
+    {
+      "name": "sandboxPolicy",
+      "value": {
+        "defaultMode": "workspace-write",
+        "resolved": {
+          "mode": "workspace-write",
+          "workspaceRoot": "C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge",
+          "additionalWritableRoots": [
+            "C:\\Users\\Semidio\\Documents\\dsh-opencode-cli-bridge"
+          ],
+          "sessionId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+        }
+      }
+    },
+    {
+      "name": "ptcRuntime",
+      "value": {
+        "language": "typescript",
+        "isolation": "process",
+        "programFormat": "scoped-repl",
+        "retainsState": true,
+        "timeout": {
+          "defaultMs": 120000,
+          "maxMs": 600000
+        },
+        "sandboxMode": "workspace-write"
+      }
+    },
+    {
+      "name": "systemSections",
+      "value": {
+        "count": 33,
+        "names": [
+          "harness:identity",
+          "deployment:persona-prefix",
+          "behavior:progress-updates",
+          "timeline:planning",
+          "plan:policy",
+          "plan:status",
+          "team:policy",
+          "tools:ptc-only",
+          "context:file-reference",
+          "tool:pwsh",
+          "tool:read",
+          "tool:write",
+          "tool:edit",
+          "tool:apply_patch",
+          "tool:glob",
+          "tool:grep",
+          "tool:jobs",
+          "tool:pty",
+          "tool:pty-panel",
+          "tool:web_search",
+          "tool:web_fetch",
+          "tool:session-query",
+          "tool:goal",
+          "tool:schedule",
+          "tool:subagent",
+          "computer-use:dsh-cua",
+          "mcp-resource-servers",
+          "mcp:agent-hud",
+          "tools:sdk",
+          "ui:deliverable-file-references",
+          "harness:source",
+          "app:web-surface",
+          "deployment:persona-suffix"
+        ],
+        "nonEmpty": [
+          "harness:identity",
+          "deployment:persona-prefix",
+          "behavior:progress-updates",
+          "timeline:planning",
+          "team:policy",
+          "context:file-reference",
+          "tool:pwsh",
+          "tool:read",
+          "tool:write",
+          "tool:edit",
+          "tool:apply_patch",
+          "tool:glob",
+          "tool:grep",
+          "tool:jobs",
+          "tool:pty",
+          "tool:pty-panel",
+          "tool:web_search",
+          "tool:web_fetch",
+          "tool:session-query",
+          "tool:goal",
+          "tool:schedule",
+          "tool:subagent",
+          "computer-use:dsh-cua",
+          "mcp-resource-servers",
+          "ui:deliverable-file-references",
+          "harness:source",
+          "app:web-surface"
+        ],
+        "tools": [
+          "run_code"
+        ],
+        "nonToolPreview": [
+          {
+            "name": "harness:identity",
+            "sample": "You are an AI agent powered by DeepSeek Harness."
+          },
+          {
+            "name": "deployment:persona-prefix",
+            "sample": "You are a coding agent powered by the {{model}} model."
+          },
+          {
+            "name": "behavior:progress-updates",
+            "sample": "Send the user a 1–2 sentence update before starting and at natural checkpoints so they can follow along. Say what you just found or finished, and what you're doing next."
+          },
+          {
+            "name": "timeline:planning",
+            "sample": "## Task planning with Timeline\n\nBefore substantive multi-step work, reuse the goal's tree or start one with timeline_tree. Group work by deliverable and split large steps into checkable child tasks. U"
+          },
+          {
+            "name": "team:policy",
+            "sample": "Agent Teams is available in this session.\n\nThe Team Lead and all teammates share the same working directory and filesystem. Edits are immediately visible to every member. Split write work into disjoin"
+          },
+          {
+            "name": "context:file-reference",
+            "sample": "Tokens prefixed with @ are paths the user explicitly referenced. Relative paths resolve from the workspace root; absolute paths identify files or directories on the host. A trailing slash marks a dire"
+          },
+          {
+            "name": "computer-use:dsh-cua",
+            "sample": "Use cua inside run_code to observe and operate native applications. The cua API reference, bridge initialization, and platform rules are NOT in this prompt; before using cua, you MUST call inspect(awa"
+          },
+          {
+            "name": "ui:deliverable-file-references",
+            "sample": "Prefer showing the primary results within your final response alongside a brief explanation. Use ![Description](</absolute/path/to/image.png>) when an image supports an explanation or comparison. Use "
+          },
+          {
+            "name": "harness:source",
+            "sample": "The runtime context names the DeepSeek Harness implementation checkout. The checkout location and current working directory are separate values and may differ; never infer the working directory from t"
+          },
+          {
+            "name": "app:web-surface",
+            "sample": "You are interacting with the user through the DeepSeek Harness Web GUI whose URL the runtime context names. When the user refers to \"this page\", \"this GUI\", or \"this app\" without naming another target"
+          }
+        ]
+      }
+    },
+    {
+      "name": "visibleTools",
+      "value": [
+        "run_code"
+      ]
+    },
+    {
+      "name": "registrations",
+      "value": {
+        "write": true,
+        "pwsh": true,
+        "read": true,
+        "edit": true,
+        "apply_patch": true,
+        "bash": false
+      }
+    },
+    {
+      "name": "registryBindings",
+      "value": [
+        "write",
+        "pwsh"
+      ]
+    },
+    {
+      "name": "entry",
+      "value": {
+        "name": "dsh_run_code",
+        "descriptionLength": 3589
+      }
+    },
+    {
+      "name": "sdkInfo",
+      "value": {
+        "length": 5726,
+        "declares": [
+          "tools.pwsh",
+          "tools.write"
+        ]
+      }
+    },
+    {
+      "name": "switchScheduled",
+      "value": {
+        "target": "auto",
+        "delayMs": 1500
+      }
+    }
+  ],
+  "results": [],
+  "errors": [],
+  "pipeline": [
+    {
+      "hook": "tools/result",
+      "name": "spike_desktop_probe",
+      "isError": false,
+      "callId": "call_00_kHniA87WfqlMdbVx8t193573:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "run_code",
+      "isError": false,
+      "callId": "call_00_kHniA87WfqlMdbVx8t193573",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "run_code",
+      "isError": false,
+      "callId": "call_00_tUbNvCM21ubNLnNbbzDl1676",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "write",
+      "isError": false,
+      "callId": "call_desktop_1:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "pwsh",
+      "isError": false,
+      "callId": "call_desktop_1:ptc:2",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "spike_desktop_probe",
+      "isError": false,
+      "callId": "call_00_gDJ0rmxK6tmYbsEM8w0T4618:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "run_code",
+      "isError": false,
+      "callId": "call_00_gDJ0rmxK6tmYbsEM8w0T4618",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "force-ask",
+      "name": "pwsh",
+      "callId": "call_desktop_a1:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "pwsh",
+      "isError": false,
+      "callId": "call_desktop_a1:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "spike_desktop_probe",
+      "isError": false,
+      "callId": "call_00_VWhdr3v4gNhFWliL47xw9287:ptc:1",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    },
+    {
+      "hook": "tools/result",
+      "name": "run_code",
+      "isError": false,
+      "callId": "call_00_VWhdr3v4gNhFWliL47xw9287",
+      "agentId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601"
+    }
+  ],
+  "approvals": [],
+  "events": [
+    {
+      "seq": 1680,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1681,
+      "type": "tool/result"
+    },
+    {
+      "seq": 1689,
+      "type": "tool/call"
+    },
+    {
+      "seq": 1690,
+      "type": "tool/result"
+    },
+    {
+      "seq": 1699,
+      "type": "tool/call"
+    },
+    {
+      "seq": 1700,
+      "type": "tool/ptc-dispatch-start"
+    },
+    {
+      "seq": 1702,
+      "type": "tool/ptc-dispatch-start"
+    },
+    {
+      "seq": 1703,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1704,
+      "type": "tool/ptc-dispatch-start"
+    },
+    {
+      "seq": 1707,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1708,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1709,
+      "type": "tool/result"
+    },
+    {
+      "seq": 1714,
+      "type": "tool/call"
+    },
+    {
+      "seq": 1715,
+      "type": "tool/ptc-dispatch-start"
+    },
+    {
+      "seq": 1716,
+      "type": "tool/ptc-dispatch-start"
+    },
+    {
+      "seq": 1717,
+      "type": "approval/asked",
+      "data": {
+        "toolName": "pwsh",
+        "reason": "Spike04 real desktop approval probe for pwsh"
+      }
+    },
+    {
+      "seq": 1718,
+      "type": "approval/decided",
+      "data": {
+        "outcome": "allowed-once"
+      }
+    },
+    {
+      "seq": 1721,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1722,
+      "type": "tool/ptc-dispatch"
+    },
+    {
+      "seq": 1723,
+      "type": "tool/result"
+    },
+    {
+      "seq": 1728,
+      "type": "tool/call"
+    },
+    {
+      "seq": 1729,
+      "type": "tool/ptc-dispatch-start"
+    }
+  ],
+  "startedAt": "2027-01-01T12:11:31.608Z"
+}

@@ -1,0 +1,207 @@
+{
+  "testedAt": "2027-01-01T20:08Z-20:13Z (Asia/Shanghai)",
+  "host": {
+    "process": "DeepSeek Harness.exe (Electron desktop host pid 32004, argv dsh-desktop-host)",
+    "dshVersion": "0.4.0-rc.2",
+    "profile": "desktop",
+    "sessionId": "session-a766be07-d39e-4af8-9ddb-fd2838b06601",
+    "agentPreset": "ptc",
+    "sessionPermissionPresetInitial": "auto",
+    "approvalPolicyOverrideInitial": "ask",
+    "sandboxPolicyDefaultMode": "workspace-write",
+    "resolvedSessionPolicyInitial": {
+      "mode": "danger-full-access",
+      "workspaceRoot": "C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge",
+      "additionalWritableRoots": [
+        "C:\\Users\\Semidio\\Documents\\dsh-opencode-cli-bridge"
+      ]
+    },
+    "agentOptions": {
+      "provider": "deepseek-account",
+      "model": "deepseek-flash"
+    },
+    "ptcRuntime": {
+      "language": "typescript",
+      "isolation": "process",
+      "programFormat": "scoped-repl",
+      "retainsState": true,
+      "timeout": {
+        "defaultMs": 120000,
+        "maxMs": 600000
+      },
+      "sandboxModeGetter": "workspace-write (defaultMode; effective program sandbox follows session policy)"
+    }
+  },
+  "loading": {
+    "method": "appended a temporary insert row (spike04-desktop-probe-v6) to $DSH_HOME/profiles/desktop/cordis.patch.yml; HMR live-reloaded the running desktop host; removed row afterwards and restored patch to original (verified equal to backup).",
+    "probeTool": "spike_desktop_probe (raw ToolDefinition registered in host scope via ctx.tools.register; module imported from host app.asar dsh-tool-registry-ptc/lib/index.js)",
+    "hmrFinding": "For the same row id, changing only the module path/config version did NOT load a new module (old module stayed loaded with new config). Loading a fresh module required a new row id.",
+    "rawToolDefFinding": "ctx.tools.register expects raw JSON Schema for output.schema (required: [...]), not defineTool ValueSchemaSpec (required: true inside property); wrong shape fails assertSupportedJsonSchema."
+  },
+  "phaseAutoPreset": {
+    "permissionPreset": "auto",
+    "autoReviewActive": true,
+    "results": [
+      {
+        "label": "1",
+        "ok": false,
+        "error": "code run failed (exception): ToolCallError: Auto review of tool \"write\" failed; its body was not executed: auto-review: the pending root call is missing or ambiguous in the session log"
+      }
+    ],
+    "rootCause": "@deepseek-ai/dsh-experimental-auto-review (enabled by dsh-experimental-auto-review bundle) hooks tools/pre-execute when permissionPresets.current(session)===\"auto\"; snapshotAutoReview requires the pending rootCallId to match exactly one tool/call event in the open step and a matching assistant/message tool-call block in the session surface, plus tool/ptc-dispatch-start for nested PTC calls. Synthetic rootCallId from a bridge-owned registry has no such log/surface record, so nested tool calls are denied before dispatch.",
+    "chatApiResults": {
+      "tools.read": "not exposed (tools.read is not a function)",
+      "exception": "probe-boom propagated",
+      "timeout": "800ms timeout propagated",
+      "run3_keys": "ok"
+    }
+  },
+  "phaseWorkspaceWritePreset": {
+    "permissionPreset": "workspace-write",
+    "autoReviewActive": false,
+    "results": [
+      {
+        "label": "1",
+        "ok": true,
+        "note": "tools.write to workspace + tools.pwsh succeeded via DSH pipeline; program ran in temporary PTC environment (parent marker set by probe)"
+      },
+      {
+        "label": "2",
+        "ok": false,
+        "error": "code run failed (exception): TypeError: tools.read is not a function ... File sandbox: workspace-write; enforcement: partial."
+      },
+      {
+        "label": "3",
+        "ok": true
+      },
+      {
+        "label": "4",
+        "ok": false,
+        "error": "code run failed (exception): Error: desktop-probe-boom ... File sandbox: workspace-write; enforcement: partial."
+      },
+      {
+        "label": "5",
+        "ok": false,
+        "error": "code run failed (timeout): execution timed out during execution (800ms) ... File sandbox: workspace-write; enforcement: partial."
+      }
+    ],
+    "pipelineHooks": "pre-execute/result hooks fired for nested calls; session events included tool/call, tool/result, tool/ptc-dispatch-start, tool/ptc-dispatch."
+  },
+  "phaseApproval": {
+    "permissionPreset": "workspace-write",
+    "approvalPolicy": "ask",
+    "forcedAsk": {
+      "toolName": "pwsh",
+      "reason": "Spike04 real desktop approval probe for pwsh"
+    },
+    "sessionEvents": [
+      {
+        "seq": 1717,
+        "type": "approval/asked",
+        "data": {
+          "toolName": "pwsh",
+          "reason": "Spike04 real desktop approval probe for pwsh"
+        }
+      },
+      {
+        "seq": 1718,
+        "type": "approval/decided",
+        "data": {
+          "outcome": "allowed-once"
+        }
+      }
+    ],
+    "result": "nested pwsh executed successfully after allowed-once (real desktop answerer)"
+  },
+  "phaseRestore": {
+    "target": "auto",
+    "ok": true,
+    "current": "auto",
+    "profilePatchRestoredToBackup": true,
+    "probePluginUnloaded": true
+  },
+  "systemPrompt": {
+    "sectionCount": 33,
+    "sectionNames": [
+      "harness:identity",
+      "deployment:persona-prefix",
+      "behavior:progress-updates",
+      "timeline:planning",
+      "plan:policy",
+      "plan:status",
+      "team:policy",
+      "tools:ptc-only",
+      "context:file-reference",
+      "tool:pwsh",
+      "tool:read",
+      "tool:write",
+      "tool:edit",
+      "tool:apply_patch",
+      "tool:glob",
+      "tool:grep",
+      "tool:jobs",
+      "tool:pty",
+      "tool:pty-panel",
+      "tool:web_search",
+      "tool:web_fetch",
+      "tool:session-query",
+      "tool:goal",
+      "tool:schedule",
+      "tool:subagent",
+      "computer-use:dsh-cua",
+      "mcp-resource-servers",
+      "mcp:agent-hud",
+      "tools:sdk",
+      "ui:deliverable-file-references",
+      "harness:source",
+      "app:web-surface",
+      "deployment:persona-suffix"
+    ],
+    "nonEmptySections": [
+      "harness:identity",
+      "deployment:persona-prefix",
+      "behavior:progress-updates",
+      "timeline:planning",
+      "team:policy",
+      "context:file-reference",
+      "tool:pwsh",
+      "tool:read",
+      "tool:write",
+      "tool:edit",
+      "tool:apply_patch",
+      "tool:glob",
+      "tool:grep",
+      "tool:jobs",
+      "tool:pty",
+      "tool:pty-panel",
+      "tool:web_search",
+      "tool:web_fetch",
+      "tool:session-query",
+      "tool:goal",
+      "tool:schedule",
+      "tool:subagent",
+      "computer-use:dsh-cua",
+      "mcp-resource-servers",
+      "ui:deliverable-file-references",
+      "harness:source",
+      "app:web-surface"
+    ],
+    "note": "tools:ptc-only and tools:sdk are empty without toolStep; extra preset sections present vs headless (behavior:progress-updates, timeline:planning, context:file-reference, computer-use:dsh-cua, mcp-resource-servers, mcp:agent-hud, ui:deliverable-file-references, harness:source, app:web-surface, ...). Non-tool filtering must not rely only on tool:/tools: prefixes (computer-use:dsh-cua is tool guidance with custom name)."
+  },
+  "sdkInfo": {
+    "length": 5726,
+    "declares": [
+      "tools.pwsh",
+      "tools.write"
+    ]
+  },
+  "lifecycleCaveat": "A standalone PtcToolRegistry run whose synthetic exec had no parent conflicted with the active outer run_code environment (\"persistent PTC does not accept concurrent runs for one state owner\"). Adding parent:{token,host:undefined} made the transport treat it as nested -> ephemeral environment (noted in output).",
+  "files": [
+    "desktop-report.json (last switch run with events)",
+    "desktop-system-sections.json",
+    "desktop-sdk.txt",
+    "written-by-desktop.txt",
+    "preset-switch.json",
+    "cordis.patch.backup.yml"
+  ]
+}
