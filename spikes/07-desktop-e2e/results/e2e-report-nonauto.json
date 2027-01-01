@@ -1,0 +1,75 @@
+{
+  "childId": "e2e-0d03a9f9-22dd-4457-85bc-11a3ed0c3281",
+  "stages": [
+    {
+      "name": "args",
+      "value": {
+        "note": "child non-auto preset",
+        "childPreset": "danger-full-access",
+        "model": "opencode/deepseek-v4.1-flash-free"
+      }
+    },
+    {
+      "name": "parent",
+      "value": {
+        "id": "session-a766be07-d39e-4af8-9ddb-fd2838b06601",
+        "preset": "ptc",
+        "permission": "auto"
+      }
+    },
+    {
+      "name": "llmProviders",
+      "value": [
+        "deepseek-official",
+        "deepseek-account",
+        "opencode-bridge",
+        "connector",
+        "opencode-bridge-next"
+      ]
+    },
+    {
+      "name": "modelRequested",
+      "value": {
+        "providerId": "opencode-bridge-next",
+        "model": "opencode/deepseek-v4.1-flash-free"
+      }
+    },
+    {
+      "name": "activation",
+      "value": {
+        "name": "agent-10",
+        "childId": "e2e-0d03a9f9-22dd-4457-85bc-11a3ed0c3281"
+      }
+    },
+    {
+      "name": "childPresetSwitch",
+      "value": {
+        "ok": true,
+        "before": "auto",
+        "after": "danger-full-access",
+        "approval": "never"
+      }
+    },
+    {
+      "name": "child",
+      "value": {
+        "id": "e2e-0d03a9f9-22dd-4457-85bc-11a3ed0c3281",
+        "preset": "ptc",
+        "permission": "danger-full-access",
+        "approval": "never"
+      }
+    },
+    {
+      "name": "result",
+      "value": {
+        "keys": [
+          "output",
+          "stopReason"
+        ],
+        "stopReason": "completed",
+        "raw": "{\"output\":[{\"type\":\"text\",\"text\":\"\\nE2E-MOCK-RESULT: E2E_PROMPT <system-reminder>\\nTime sampled while preparing turn 1, step 1: 2027-01-01T20:49:28+08:00[Asia/Shanghai]\\nBrowser time zone for this request: unavailable. Ask the user to clarify otherwise-unqualified dates and times.\\nElapsed since the preceding model-visible message: unavailable.\\n</system-reminder>\\nE2E_KEYS [\\n  'load_workspace_dependencies',\\n  'list_mcp_resources',\\n  'list_mcp_resource_templates',\\n  'read_mcp_resource',\\n  'session_search',\\n  'session_event_search',\\n  'session_trace',\\n  'session_event_trace',\\n  'session_event_read',\\n  'terminal_open',\\n  'terminal_send',\\n  'terminal_read',\\n  'terminal_signal',\\n  'terminal_close',\\n  'terminal_list',\\n  'user_terminal_list',\\n  'user_terminal_read',\\n  'enter_worktree',\\n  'exit_worktree',\\n  'plugin_updater',\\n  'list_connector_agents',\\n  'list_connector_sessions',\\n  'read_connector_session',\\n  'connector_subagent',\\n  'spike_e2e_probe',\\n  'team_task_create',\\n  'team_task_list',\\n  'team_task_get',\\n  'team_task_update',\\n  'job_output',\\n  'job_list',\\n  'job_kill',\\n  'plugin_manager',\\n  'skill',\\n  'pwsh',\\n  'present',\\n  'glob',\\n  'grep',\\n  'read',\\n  'write',\\n  'edit',\\n  'apply_patch',\\n  'list_agents',\\n  'wait_agent',\\n  'send_message',\\n  'list_subagent_models',\\n  'subagent',\\n  'subagent_fork',\\n  'read_image',\\n  'ask_user_question',\\n  'get_goal',\\n  'create_goal',\\n  'update_goal',\\n  'schedule_create',\\n  'schedule_list',\\n  'schedule_view',\\n  'schedule_edit',\\n  'web_search',\\n  'web_fetch',\\n  'cua'\\n]\\nE2E_DONE\\n\\n\"}],\"stopReason\":\"completed\"}"
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,50 @@
+{"t":"2027-01-01T12:39:56.727Z","event":"plugin-loaded","providerId":"opencode-bridge-next","build":"0.1.0"}
+{"t":"2027-01-01T12:39:56.764Z","event":"adapter-registered","providerId":"opencode-bridge-next"}
+{"t":"2027-01-01T12:39:57.345Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:39:57.440Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:03.540Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:04.333Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:04.377Z","event":"turn-start","dshSessionId":"e2e-32cc7806-0746-4bde-bfa4-040f21050fb0","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:40:04.384Z","event":"mcp-listening","port":14214,"scope":"mcp"}
+{"t":"2027-01-01T12:40:04.402Z","event":"acp-started","pid":10000}
+{"t":"2027-01-01T12:40:04.600Z","event":"acp-stderr","line":"file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/07-desktop-e2e/mock-acp-e2e.mjs:39"}
+{"t":"2027-01-01T12:40:04.601Z","event":"acp-stderr","line":"      \"const w = await tools.write({ file_path: \" + JSON.stringify(base.replace(/\\/g, '/') + '/results/mock-write.txt') + \", content: 'written-by-dsh-root-run-code-via-mock-acp' });\","}
+{"t":"2027-01-01T12:40:04.602Z","event":"acp-stderr","line":"                                                                                ^^^^^^^^"}
+{"t":"2027-01-01T12:40:04.604Z","event":"acp-stderr","line":"SyntaxError: missing ) after argument list"}
+{"t":"2027-01-01T12:40:04.605Z","event":"acp-stderr","line":"    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)"}
+{"t":"2027-01-01T12:40:04.606Z","event":"acp-stderr","line":"    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)"}
+{"t":"2027-01-01T12:40:04.608Z","event":"acp-stderr","line":"    at #translate (node:internal/modules/esm/loader:438:20)"}
+{"t":"2027-01-01T12:40:04.609Z","event":"acp-stderr","line":"    at afterLoad (node:internal/modules/esm/loader:506:29)"}
+{"t":"2027-01-01T12:40:04.611Z","event":"acp-stderr","line":"    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)"}
+{"t":"2027-01-01T12:40:04.612Z","event":"acp-stderr","line":"    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)"}
+{"t":"2027-01-01T12:40:04.613Z","event":"acp-stderr","line":"    at afterResolve (node:internal/modules/esm/loader:611:52)"}
+{"t":"2027-01-01T12:40:04.614Z","event":"acp-stderr","line":"    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)"}
+{"t":"2027-01-01T12:40:04.615Z","event":"acp-stderr","line":"    at node:internal/modules/esm/loader:636:32"}
+{"t":"2027-01-01T12:40:04.616Z","event":"acp-stderr","line":"    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)"}
+{"t":"2027-01-01T12:40:04.617Z","event":"acp-stderr","line":"Node.js v24.21.0"}
+{"t":"2027-01-01T12:40:04.623Z","event":"acp-exit","code":1,"signal":null,"finished":false}
+{"t":"2027-01-01T12:40:04.624Z","event":"turn-start-failed","error":"Error: ACP process exited (code=1, signal=null) while waiting for initialize\n    at ChildProcess.<anonymous> (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/lib/acp-client.js:66:26)\n    at ChildProcess.wrapper (node:events:639:12)\n    at ChildProcess.emit (node:events:514:28)\n    at ChildProcess._handle.onexit (node:internal/child_process:324:12)"}
+{"t":"2027-01-01T12:40:04.626Z","event":"turn-abort","reason":"start failed"}
+{"t":"2027-01-01T12:40:04.629Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:40:07.403Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:32.272Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:33.204Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:33.255Z","event":"turn-start","dshSessionId":"e2e-bc631ba0-20c2-48b8-b5d5-9e3274f87a34","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:40:33.261Z","event":"mcp-listening","port":1066,"scope":"mcp"}
+{"t":"2027-01-01T12:40:33.285Z","event":"acp-started","pid":17488}
+{"t":"2027-01-01T12:40:33.574Z","event":"acp-session-created","sessionId":"mock-oc-session-1","modes":["build","dsh"],"configOptions":["model"]}
+{"t":"2027-01-01T12:40:33.580Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:40:33.581Z","event":"turn-started","dshSessionId":"e2e-bc631ba0-20c2-48b8-b5d5-9e3274f87a34","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","blocks":1}
+{"t":"2027-01-01T12:40:33.827Z","event":"mcp-rpc","method":"initialize","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:40:33.973Z","event":"mcp-rpc","method":"tools/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:40:34.021Z","event":"mcp-rpc","method":"tools/call","id":3,"scope":"mcp"}
+{"t":"2027-01-01T12:40:34.026Z","event":"yield-root-run-code","dshSessionId":"e2e-bc631ba0-20c2-48b8-b5d5-9e3274f87a34","callId":"call_opencode_44801c5ed583c053","mcpCall":1,"codeLength":597,"wrapped":false}
+{"t":"2027-01-01T12:40:35.132Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:35.139Z","event":"aux-forwarded","purpose":"auto-review","to":"deepseek-account/deepseek-flash"}
+{"t":"2027-01-01T12:40:36.239Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:36.407Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:40:36.417Z","event":"turn-continue","dshSessionId":"e2e-bc631ba0-20c2-48b8-b5d5-9e3274f87a34","toolCallId":"call_opencode_44801c5ed583c053","isError":false,"waiting":1}
+{"t":"2027-01-01T12:40:36.428Z","event":"acp-prompt-done","stopReason":"end_turn","usage":{"inputTokens":11,"outputTokens":7,"totalTokens":18}}
+{"t":"2027-01-01T12:40:36.431Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:40:36.463Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:40:48.360Z","event":"plugin-disposed","providerId":"opencode-bridge-next"}

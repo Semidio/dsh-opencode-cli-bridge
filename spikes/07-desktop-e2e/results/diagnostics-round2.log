@@ -1,0 +1,91 @@
+{"t":"2027-01-01T12:44:11.265Z","event":"plugin-loaded","providerId":"opencode-bridge-next","build":"0.1.0"}
+{"t":"2027-01-01T12:44:11.281Z","event":"adapter-registered","providerId":"opencode-bridge-next"}
+{"t":"2027-01-01T12:44:11.754Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:11.839Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:16.820Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:17.253Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:18.157Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:18.211Z","event":"turn-start","dshSessionId":"e2e-f4d1f08e-70dd-47fe-ac68-79851f98f17b","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:44:18.216Z","event":"mcp-listening","port":11220,"scope":"mcp"}
+{"t":"2027-01-01T12:44:18.229Z","event":"acp-started","pid":4748}
+{"t":"2027-01-01T12:44:18.459Z","event":"acp-session-created","sessionId":"mock-oc-session-1","modes":["build","dsh"],"configOptions":["model"]}
+{"t":"2027-01-01T12:44:18.463Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:44:18.464Z","event":"turn-started","dshSessionId":"e2e-f4d1f08e-70dd-47fe-ac68-79851f98f17b","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","blocks":1}
+{"t":"2027-01-01T12:44:18.675Z","event":"mcp-rpc","method":"initialize","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:44:18.787Z","event":"mcp-rpc","method":"tools/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:44:18.841Z","event":"mcp-rpc","method":"tools/call","id":3,"scope":"mcp"}
+{"t":"2027-01-01T12:44:18.843Z","event":"yield-root-run-code","dshSessionId":"e2e-f4d1f08e-70dd-47fe-ac68-79851f98f17b","callId":"call_opencode_268cb75eaf3b596b","mcpCall":1,"codeLength":597,"wrapped":false}
+{"t":"2027-01-01T12:44:20.024Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:20.398Z","event":"aux-forwarded","purpose":"auto-review","to":"deepseek-account/deepseek-flash"}
+{"t":"2027-01-01T12:44:21.403Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:21.554Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:21.572Z","event":"turn-continue","dshSessionId":"e2e-f4d1f08e-70dd-47fe-ac68-79851f98f17b","toolCallId":"call_opencode_268cb75eaf3b596b","isError":false,"waiting":1}
+{"t":"2027-01-01T12:44:21.580Z","event":"acp-prompt-done","stopReason":"end_turn","usage":{"inputTokens":11,"outputTokens":7,"totalTokens":18}}
+{"t":"2027-01-01T12:44:21.583Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:44:21.617Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:44:29.679Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:31.087Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:31.184Z","event":"turn-start","dshSessionId":"e2e-cf419c24-0d41-4955-883d-ff1f19514e73","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:44:31.193Z","event":"mcp-listening","port":11580,"scope":"mcp"}
+{"t":"2027-01-01T12:44:31.210Z","event":"acp-started","pid":9048}
+{"t":"2027-01-01T12:44:31.637Z","event":"acp-session-created","sessionId":"mock-oc-session-1","modes":["build","dsh"],"configOptions":["model"]}
+{"t":"2027-01-01T12:44:31.675Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:44:31.679Z","event":"turn-started","dshSessionId":"e2e-cf419c24-0d41-4955-883d-ff1f19514e73","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","blocks":1}
+{"t":"2027-01-01T12:44:31.997Z","event":"mcp-rpc","method":"initialize","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:44:32.156Z","event":"mcp-rpc","method":"tools/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:44:32.274Z","event":"mcp-rpc","method":"tools/call","id":3,"scope":"mcp"}
+{"t":"2027-01-01T12:44:32.276Z","event":"yield-root-run-code","dshSessionId":"e2e-cf419c24-0d41-4955-883d-ff1f19514e73","callId":"call_opencode_7f746705682e4a26","mcpCall":1,"codeLength":597,"wrapped":false}
+{"t":"2027-01-01T12:44:33.853Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:33.862Z","event":"aux-forwarded","purpose":"auto-review","to":"deepseek-account/deepseek-flash"}
+{"t":"2027-01-01T12:44:36.200Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:36.442Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:44:36.462Z","event":"turn-continue","dshSessionId":"e2e-cf419c24-0d41-4955-883d-ff1f19514e73","toolCallId":"call_opencode_7f746705682e4a26","isError":false,"waiting":1}
+{"t":"2027-01-01T12:44:36.470Z","event":"acp-prompt-done","stopReason":"end_turn","usage":{"inputTokens":11,"outputTokens":7,"totalTokens":18}}
+{"t":"2027-01-01T12:44:36.473Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:44:36.511Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:45:19.847Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:45:39.060Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:45:39.190Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:46:20.638Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:14.413Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:14.541Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:23.846Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:33.428Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:34.359Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:34.402Z","event":"turn-start","dshSessionId":"e2e-c02cd369-0305-4cf5-ab00-bbf98b1ebc33","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:47:34.406Z","event":"mcp-listening","port":14534,"scope":"mcp"}
+{"t":"2027-01-01T12:47:34.417Z","event":"acp-started","pid":21600}
+{"t":"2027-01-01T12:47:34.654Z","event":"acp-session-created","sessionId":"mock-oc-session-1","modes":["build","dsh"],"configOptions":["model"]}
+{"t":"2027-01-01T12:47:34.660Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:47:34.662Z","event":"turn-started","dshSessionId":"e2e-c02cd369-0305-4cf5-ab00-bbf98b1ebc33","variant":"agent","model":"opencode/deepseek-v4.1-flash-free","blocks":1}
+{"t":"2027-01-01T12:47:34.903Z","event":"mcp-rpc","method":"initialize","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:47:35.064Z","event":"mcp-rpc","method":"tools/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:47:35.098Z","event":"mcp-rpc","method":"tools/call","id":3,"scope":"mcp"}
+{"t":"2027-01-01T12:47:35.101Z","event":"yield-root-run-code","dshSessionId":"e2e-c02cd369-0305-4cf5-ab00-bbf98b1ebc33","callId":"call_opencode_09c7760e8e622d0a","mcpCall":1,"codeLength":597,"wrapped":false}
+{"t":"2027-01-01T12:47:36.625Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:36.633Z","event":"aux-forwarded","purpose":"auto-review","to":"deepseek-account/deepseek-flash"}
+{"t":"2027-01-01T12:47:37.697Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:37.918Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:37.930Z","event":"turn-continue","dshSessionId":"e2e-c02cd369-0305-4cf5-ab00-bbf98b1ebc33","toolCallId":"call_opencode_09c7760e8e622d0a","isError":false,"waiting":1}
+{"t":"2027-01-01T12:47:37.940Z","event":"acp-prompt-done","stopReason":"end_turn","usage":{"inputTokens":11,"outputTokens":7,"totalTokens":18}}
+{"t":"2027-01-01T12:47:37.943Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:47:37.983Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:47:43.449Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:44.340Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:44.377Z","event":"turn-start","dshSessionId":"e2e-9f854094-6993-41ae-aa76-a80330ce3fe5","variant":"chat","model":"opencode/deepseek-v4.1-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:47:44.381Z","event":"mcp-listening","port":14553,"scope":"mcp"}
+{"t":"2027-01-01T12:47:44.390Z","event":"acp-started","pid":32508}
+{"t":"2027-01-01T12:47:44.559Z","event":"acp-session-created","sessionId":"mock-oc-session-1","modes":["build","dsh"],"configOptions":["model"]}
+{"t":"2027-01-01T12:47:44.563Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:47:44.564Z","event":"turn-started","dshSessionId":"e2e-9f854094-6993-41ae-aa76-a80330ce3fe5","variant":"chat","model":"opencode/deepseek-v4.1-flash-free","blocks":1}
+{"t":"2027-01-01T12:47:44.811Z","event":"mcp-rpc","method":"initialize","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:47:44.967Z","event":"mcp-rpc","method":"tools/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:47:44.999Z","event":"mcp-rpc","method":"tools/call","id":3,"scope":"mcp"}
+{"t":"2027-01-01T12:47:45.001Z","event":"yield-root-run-code","dshSessionId":"e2e-9f854094-6993-41ae-aa76-a80330ce3fe5","callId":"call_opencode_3df6e9fa4e528979","mcpCall":1,"codeLength":1459,"wrapped":true}
+{"t":"2027-01-01T12:47:46.251Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:46.368Z","event":"catalog-fallback","reason":"opencode models unavailable"}
+{"t":"2027-01-01T12:47:46.386Z","event":"turn-continue","dshSessionId":"e2e-9f854094-6993-41ae-aa76-a80330ce3fe5","toolCallId":"call_opencode_3df6e9fa4e528979","isError":true,"waiting":1}
+{"t":"2027-01-01T12:47:46.393Z","event":"acp-prompt-done","stopReason":"end_turn","usage":{"inputTokens":11,"outputTokens":7,"totalTokens":18}}
+{"t":"2027-01-01T12:47:46.396Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:47:46.420Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:47:52.268Z","event":"plugin-disposed","providerId":"opencode-bridge-next"}

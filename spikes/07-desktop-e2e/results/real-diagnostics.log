@@ -1,0 +1,18 @@
+{"t":"2027-01-01T12:41:21.647Z","event":"plugin-loaded","providerId":"opencode-bridge-next","build":"0.1.0"}
+{"t":"2027-01-01T12:41:21.669Z","event":"adapter-registered","providerId":"opencode-bridge-next"}
+{"t":"2027-01-01T12:41:25.919Z","event":"catalog-loaded","count":31}
+{"t":"2027-01-01T12:41:29.049Z","event":"turn-start","dshSessionId":"e2e-f52c2bfa-bdd5-458f-98de-aa2f7857d869","variant":"agent","model":"opencode/mimo-v2.6-flash-free","cwd":"C:\\Users\\Semidio\\Documents\\deepseek-harness\\dsh-opencode-bridge","authCopied":true,"resume":false}
+{"t":"2027-01-01T12:41:29.055Z","event":"mcp-listening","port":1431,"scope":"mcp"}
+{"t":"2027-01-01T12:41:29.075Z","event":"acp-started","pid":19312}
+{"t":"2027-01-01T12:41:35.100Z","event":"mcp-rpc","method":"server/discover","id":"server-discover-probe-1","scope":"mcp"}
+{"t":"2027-01-01T12:41:35.131Z","event":"mcp-rpc","method":"initialize","id":0,"scope":"mcp"}
+{"t":"2027-01-01T12:41:35.247Z","event":"mcp-rpc","method":"initialize","id":0,"scope":"mcp"}
+{"t":"2027-01-01T12:41:35.275Z","event":"mcp-rpc","method":"tools/list","id":1,"scope":"mcp"}
+{"t":"2027-01-01T12:41:35.302Z","event":"mcp-rpc","method":"prompts/list","id":2,"scope":"mcp"}
+{"t":"2027-01-01T12:41:35.304Z","event":"acp-session-created","sessionId":"ses_d2ebaec35ffeB02Nx7mP3ORvaL","modes":["build","plan","dsh"],"configOptions":["model","effort","mode"]}
+{"t":"2027-01-01T12:41:35.360Z","event":"acp-mode-set","mode":"dsh","ok":true,"resultKeys":[]}
+{"t":"2027-01-01T12:41:35.361Z","event":"turn-started","dshSessionId":"e2e-f52c2bfa-bdd5-458f-98de-aa2f7857d869","variant":"agent","model":"opencode/mimo-v2.6-flash-free","blocks":1}
+{"t":"2027-01-01T12:41:36.913Z","event":"acp-prompt-error","error":"Error: session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n    at AcpClient.handle (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/lib/acp-client.js:117:29)\n    at AcpClient.onStdout (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/lib/acp-client.js:103:18)\n    at Socket.<anonymous> (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/lib/acp-client.js:34:49)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)"}
+{"t":"2027-01-01T12:41:36.915Z","event":"mcp-closed","scope":"mcp"}
+{"t":"2027-01-01T12:41:37.093Z","event":"acp-exit","code":0,"signal":null,"finished":true}
+{"t":"2027-01-01T12:41:50.138Z","event":"plugin-disposed","providerId":"opencode-bridge-next"}

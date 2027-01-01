@@ -1,0 +1,65 @@
+{
+  "childId": "e2e-9f854094-6993-41ae-aa76-a80330ce3fe5",
+  "stages": [
+    {
+      "name": "args",
+      "value": {
+        "note": "chat variant via args",
+        "model": "opencode/deepseek-v4.1-flash-free@chat"
+      }
+    },
+    {
+      "name": "parent",
+      "value": {
+        "id": "session-a766be07-d39e-4af8-9ddb-fd2838b06601",
+        "preset": "ptc",
+        "permission": "auto"
+      }
+    },
+    {
+      "name": "llmProviders",
+      "value": [
+        "deepseek-official",
+        "deepseek-account",
+        "opencode-bridge",
+        "connector",
+        "opencode-bridge-next"
+      ]
+    },
+    {
+      "name": "modelRequested",
+      "value": {
+        "providerId": "opencode-bridge-next",
+        "model": "opencode/deepseek-v4.1-flash-free@chat"
+      }
+    },
+    {
+      "name": "activation",
+      "value": {
+        "name": "agent-9",
+        "childId": "e2e-9f854094-6993-41ae-aa76-a80330ce3fe5"
+      }
+    },
+    {
+      "name": "child",
+      "value": {
+        "id": "e2e-9f854094-6993-41ae-aa76-a80330ce3fe5",
+        "preset": "ptc",
+        "permission": "auto",
+        "approval": "never"
+      }
+    },
+    {
+      "name": "result",
+      "value": {
+        "keys": [
+          "output",
+          "stopReason"
+        ],
+        "stopReason": "completed",
+        "raw": "{\"output\":[{\"type\":\"text\",\"text\":\"\\nE2E-MOCK-RESULT: Error: code run failed (exception): TypeError: tools.write is not a function\\n    at C:\\\\Users\\\\Semidio\\\\Documents\\\\deepseek-harness\\\\dsh-opencode-bridge\\\\.ptc-repl-1.js:17:13\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\nCaptured output:\\nE2E_PROMPT <system-reminder>\\nTime sampled while preparing turn 1, step 1: 2027-01-01T20:47:44+08:00[Asia/Shanghai]\\nBrowser time zone for this request: unavailable. Ask the user to clarify otherwise-unqualified dates and times.\\nElapsed since the preceding model-visible message: unavailable.\\n</system-reminder>\\nE2E_KEYS [\\n  'read',\\n  'glob',\\n  'grep',\\n  'web_search',\\n  'web_fetch',\\n  'session_search',\\n  'session_event_search',\\n  'session_event_read',\\n  'session_event_trace',\\n  'session_trace',\\n  'list_mcp_resources',\\n  'list_mcp_resource_templates',\\n  'read_mcp_resource',\\n  'read_image',\\n  'skill',\\n  'present'\\n]\\nFile sandbox: danger-full-access.\\n\"}],\"stopReason\":\"completed\"}"
+      }
+    }
+  ],
+  "errors": []
+}
