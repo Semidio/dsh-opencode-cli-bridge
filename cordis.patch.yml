@@ -1,0 +1,4 @@
+# dsh-opencode-bridge-next：OpenCode ACP ↔ DSH v2 桥（LlmAdapter + 真实 DSH PTC root tool call）
+- insert:
+    - id: llm-opencode-bridge-next
+      name: 'dsh-opencode-bridge-next'
