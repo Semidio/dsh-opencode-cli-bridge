@@ -1,0 +1,9 @@
+CASE isolated: modes=["build","plan","dsh-agent"] agentPerms=[{"action":"dsh_*","resource":"*","effect":"allow"},{"action":"read","resource":"*.env","effect":"ask"},{"action":"read","resource":"*.env.*","effect":"ask"},{"action":"read","resource":"*.env.example","effect":"allow"},{"action":"browser","resource":"*","effect":"deny"},{"action":"skill","resource":"browser","effect":"deny"}]
+  toolCall text="MOCK_RUN_CODE_OK codeLen=13 desc=\"iso test\" token=present:7 first=\"return 41 + 1\"" title=["dsh_dsh_run_code","dsh_dsh_run_code",null] rawInput={}
+  agentsMd="POMEGRANATE-AGENTS-42" skill="NO-SKILL" blockedWrite="TOOLS-BLOCKED" systemMarker="CONTROLLED-DSH-AGENT-9f3a"
+  markers plugins=false/false/false evilMcp=false/false/false dshMcpCalls=1 shell=false edit=false perms=0
+CASE project-on: modes=["build","plan","dsh-agent","evil","evil-file"] agentPerms=[{"action":"dsh_*","resource":"*","effect":"allow"},{"action":"read","resource":"*.env","effect":"ask"},{"action":"read","resource":"*.env.*","effect":"ask"},{"action":"read","resource":"*.env.example","effect":"allow"},{"action":"browser","resource":"*","effect":"deny"},{"action":"skill","resource":"browser","effect":"deny"}]
+  toolCall text="MOCK_RUN_CODE_OK codeLen=13 desc=\"iso test\" token=present:7 first=\"return 41 + 1\"" title=["dsh_dsh_run_code","dsh_dsh_run_code",null] rawInput={}
+  agentsMd="POMEGRANATE-AGENTS-42" skill="SKILL-NONCE-7319" blockedWrite="TOOLS-BLOCKED" systemMarker="CONTROLLED-DSH-AGENT-9f3a"
+  markers plugins=false/false/false evilMcp=false/false/false dshMcpCalls=1 shell=false edit=false perms=0
+RESULTS C:\Users\Semidio\Documents\dsh-opencode-bridge-next\spikes\03-config-isolation\results\iso-2027-01-01T08-49-42-586Z

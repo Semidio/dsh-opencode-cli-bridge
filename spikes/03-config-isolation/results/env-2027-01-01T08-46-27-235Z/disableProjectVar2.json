@@ -1,0 +1,13 @@
+{
+  "name": "disableProjectVar2",
+  "args": [
+    "debug",
+    "config"
+  ],
+  "envExtra": [
+    "OPENCODE_CONFIG_PROJECT_DISABLE"
+  ],
+  "status": 0,
+  "stdout": "[\n  {\n    \"type\": \"document\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\cfg\\\\opencode\\\\opencode.json\",\n    \"info\": {\n      \"policies\": [\n        {\n          \"action\": \"mcp.use\",\n          \"resource\": \"*\",\n          \"effect\": \"deny\"\n        },\n        {\n          \"action\": \"mcp.use\",\n          \"resource\": \"dsh\",\n          \"effect\": \"allow\"\n        }\n      ],\n      \"agents\": {\n        \"globalprobe\": {\n          \"system\": \"GLOBAL_SYSTEM\",\n          \"mode\": \"primary\"\n        }\n      }\n    }\n  },\n  {\n    \"type\": \"directory\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\cfg\\\\opencode\"\n  }\n]\r\n",
+  "stderr": ""
+}

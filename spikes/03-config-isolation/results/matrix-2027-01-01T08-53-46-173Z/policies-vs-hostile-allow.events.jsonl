@@ -1,0 +1,8 @@
+{"t":32,"type":"process-start","pid":53200,"args":["acp"]}
+{"t":2369,"type":"response","method":"initialize","ms":2336}
+{"t":6266,"type":"response","method":"session/new","ms":3896}
+{"t":6268,"type":"update","sessionId":"ses_d2f8b0461ffefPqireXUq6sDHn","kind":"available_commands_update","commands":["init","review","goal","automation","compact","opencode","report","myskill","browser"]}
+{"t":6294,"type":"response","method":"session/set_config_option","ms":27}
+{"t":6314,"type":"response","method":"session/set_mode","ms":19}
+{"t":15549,"type":"response","method":"session/close","ms":5362}
+{"t":18811,"type":"process-exit","code":0,"signal":null,"at":18811}

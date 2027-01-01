@@ -1,0 +1,2149 @@
+{
+  "runId": "2027-01-01T08-49-42-586Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "cases": {
+    "isolated": {
+      "name": "isolated",
+      "disableProject": true,
+      "root": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated",
+      "envKeys": [
+        "OPENCODE_CONFIG_CONTENT",
+        "OPENCODE_DISABLE_PROJECT_CONFIG"
+      ],
+      "markers": {
+        "projectFilePlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\plugin-project-file.txt",
+        "projectDirPlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\plugin-project-dir.txt",
+        "globalPlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\plugin-global.txt",
+        "evilGlobalMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\evil-global-mcp.jsonl",
+        "evilProjectMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\evil-project-mcp.jsonl",
+        "evilDotMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\evil-dot-mcp.jsonl",
+        "dshMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\markers\\dsh-mcp.jsonl"
+      },
+      "debug": {
+        "config": {
+          "status": 0,
+          "sources": [
+            "doc:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\cfg\\opencode\\opencode.json keys=agents,mcp",
+            "directory:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\cfg\\opencode",
+            "doc:(inline) keys=policies,agents"
+          ],
+          "stderr": ""
+        },
+        "agents": {
+          "status": 0,
+          "ids": [
+            "build",
+            "compaction",
+            "dsh-agent",
+            "explore",
+            "general",
+            "plan",
+            "summary",
+            "title"
+          ],
+          "ourAgent": {
+            "mode": "primary",
+            "hidden": false,
+            "system": "You are the DSH bridge controlled OpenCode agent. System marker: CONTROLLED-DSH-AGENT-9f3a. Use only the tools you are given and follow the user request.",
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "read",
+                "resource": "*.env",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.*",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.example",
+                "effect": "allow"
+              },
+              {
+                "action": "execute",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "read",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "glob",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "grep",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "skill",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "question",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "dsh_*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "read",
+                "resource": "*.env",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.*",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.example",
+                "effect": "allow"
+              },
+              {
+                "action": "browser",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "skill",
+                "resource": "browser",
+                "effect": "deny"
+              }
+            ]
+          },
+          "stderr": ""
+        },
+        "markersAfterDebug": {
+          "projectFile": false,
+          "projectDir": false,
+          "global": false
+        }
+      },
+      "acp": {
+        "init": {
+          "authMethods": [
+            {
+              "description": "Run `opencode auth login` in the terminal",
+              "name": "Login with opencode",
+              "id": "opencode-login"
+            }
+          ],
+          "agentCapabilities": {
+            "loadSession": true,
+            "mcpCapabilities": {
+              "http": true,
+              "sse": false
+            },
+            "promptCapabilities": {
+              "embeddedContext": true,
+              "image": true
+            },
+            "sessionCapabilities": {
+              "additionalDirectories": {},
+              "close": {},
+              "delete": {},
+              "fork": {},
+              "list": {},
+              "resume": {}
+            },
+            "_meta": {
+              "opencode/child-session-updates": true
+            }
+          }
+        },
+        "sessionId": "ses_d2f8f0c46ffeoHkVekp8NM94bY",
+        "modes": [
+          {
+            "id": "build",
+            "name": "Build"
+          },
+          {
+            "id": "plan",
+            "name": "Plan"
+          },
+          {
+            "id": "dsh-agent",
+            "name": "dsh-agent"
+          }
+        ],
+        "configOptions": [
+          {
+            "id": "model",
+            "currentValue": "google/gemini-helium",
+            "values": [
+              "deepseek/deepseek-v4-pro",
+              "deepseek/deepseek-flash",
+              "google/deep-research-max-preview-04-2026",
+              "google/deep-research-preview-04-2026",
+              "google/gemini-2.5-flash-lite",
+              "google/gemini-3-flash-preview",
+              "google/gemini-3.1-flash-lite",
+              "google/gemini-3.1-pro-preview",
+              "google/gemini-3.1-pro-preview-customtools",
+              "google/gemini-3.5-flash-lite",
+              "google/gemini-3.6-flash",
+              "google/gemini-3.8-flash",
+              "google/gemini-4-carbon",
+              "google/gemini-4-hydrogen",
+              "google/gemini-4-neon",
+              "google/gemini-flash-latest",
+              "google/gemini-flash-lite-latest",
+              "google/gemini-helium",
+              "google/gemini-pro-latest",
+              "google/gemini-robotics-er-2-preview",
+              "google/gemma-4-26b-a4b-it",
+              "google/gemma-4-31b-it",
+              "opencode/big-pickle",
+              "opencode/deepseek-v4.1-flash-free",
+              "opencode/flint-v1.1-free",
+              "opencode/hy4-flash-free",
+              "opencode/iceman-free",
+              "opencode/mimo-v2.6-flash-free",
+              "opencode/muse-ember-1.1-free",
+              "opencode/nemotron-3.5-lightning-free",
+              "opencode/nemotron-3.5-super-vl-free"
+            ]
+          },
+          {
+            "id": "effort",
+            "currentValue": "default",
+            "values": [
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "default"
+            ]
+          },
+          {
+            "id": "mode",
+            "currentValue": "build",
+            "values": [
+              "build",
+              "plan",
+              "dsh-agent"
+            ]
+          }
+        ],
+        "setModel": {
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "opencode/deepseek-v4.1-flash-free",
+              "options": [
+                {
+                  "value": "deepseek/deepseek-v4-pro",
+                  "name": "DeepSeek / DeepSeek V4 Pro"
+                },
+                {
+                  "value": "deepseek/deepseek-flash",
+                  "name": "DeepSeek / DeepSeek V4.1 Flash 1214"
+                },
+                {
+                  "value": "google/deep-research-max-preview-04-2026",
+                  "name": "Google / Deep Research Max Preview (Apr-21-2026)"
+                },
+                {
+                  "value": "google/deep-research-preview-04-2026",
+                  "name": "Google / Deep Research Preview (Apr-21-2026)"
+                },
+                {
+                  "value": "google/gemini-2.5-flash-lite",
+                  "name": "Google / Gemini 2.5 Flash-Lite"
+                },
+                {
+                  "value": "google/gemini-3-flash-preview",
+                  "name": "Google / Gemini 3 Flash Preview"
+                },
+                {
+                  "value": "google/gemini-3.1-flash-lite",
+                  "name": "Google / Gemini 3.1 Flash Lite"
+                },
+                {
+                  "value": "google/gemini-3.1-pro-preview",
+                  "name": "Google / Gemini 3.1 Pro Preview"
+                },
+                {
+                  "value": "google/gemini-3.1-pro-preview-customtools",
+                  "name": "Google / Gemini 3.1 Pro Preview Custom Tools"
+                },
+                {
+                  "value": "google/gemini-3.5-flash-lite",
+                  "name": "Google / Gemini 3.5 Flash Lite"
+                },
+                {
+                  "value": "google/gemini-3.6-flash",
+                  "name": "Google / Gemini 3.6 Flash"
+                },
+                {
+                  "value": "google/gemini-3.8-flash",
+                  "name": "Google / Gemini 3.8 Flash"
+                },
+                {
+                  "value": "google/gemini-4-carbon",
+                  "name": "Google / Gemini 4 Carbon"
+                },
+                {
+                  "value": "google/gemini-4-hydrogen",
+                  "name": "Google / Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "google/gemini-4-neon",
+                  "name": "Google / Gemini 4 Neon"
+                },
+                {
+                  "value": "google/gemini-flash-latest",
+                  "name": "Google / Gemini Flash Latest"
+                },
+                {
+                  "value": "google/gemini-flash-lite-latest",
+                  "name": "Google / Gemini Flash-Lite Latest"
+                },
+                {
+                  "value": "google/gemini-helium",
+                  "name": "Google / Gemini Helium"
+                },
+                {
+                  "value": "google/gemini-pro-latest",
+                  "name": "Google / Gemini Pro Latest"
+                },
+                {
+                  "value": "google/gemini-robotics-er-2-preview",
+                  "name": "Google / Gemini Robotics-ER 2 Preview"
+                },
+                {
+                  "value": "google/gemma-4-26b-a4b-it",
+                  "name": "Google / Gemma 4 26B A4B IT"
+                },
+                {
+                  "value": "google/gemma-4-31b-it",
+                  "name": "Google / Gemma 4 31B IT"
+                },
+                {
+                  "value": "opencode/big-pickle",
+                  "name": "OpenCode / Big Pickle"
+                },
+                {
+                  "value": "opencode/deepseek-v4.1-flash-free",
+                  "name": "OpenCode / DeepSeek V4.1 Flash 1214 Free"
+                },
+                {
+                  "value": "opencode/flint-v1.1-free",
+                  "name": "OpenCode / Flint 1.1 Free"
+                },
+                {
+                  "value": "opencode/hy4-flash-free",
+                  "name": "OpenCode / Hy4.1 flash Free"
+                },
+                {
+                  "value": "opencode/iceman-free",
+                  "name": "OpenCode / Iceman Free"
+                },
+                {
+                  "value": "opencode/mimo-v2.6-flash-free",
+                  "name": "OpenCode / MiMo-V2.6-Flash Free"
+                },
+                {
+                  "value": "opencode/muse-ember-1.1-free",
+                  "name": "OpenCode / Muse Ember 1.1 Free"
+                },
+                {
+                  "value": "opencode/nemotron-3.5-lightning-free",
+                  "name": "OpenCode / Nemotron 3.5 Lightning Free"
+                },
+                {
+                  "value": "opencode/nemotron-3.5-super-vl-free",
+                  "name": "OpenCode / Nemotron 3.5 Super VL Free"
+                }
+              ]
+            },
+            {
+              "id": "effort",
+              "name": "Effort",
+              "description": "Available effort levels for this model",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "max",
+                  "name": "Max"
+                },
+                {
+                  "value": "default",
+                  "name": "Default"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Session Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "build",
+              "options": [
+                {
+                  "value": "build",
+                  "name": "Build",
+                  "description": "The default agent. Executes tools based on configured permissions."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Read-only agent for exploring the codebase and planning work before implementation."
+                },
+                {
+                  "value": "dsh-agent",
+                  "name": "dsh-agent",
+                  "description": "DSH bridge agent (controlled)"
+                }
+              ]
+            }
+          ]
+        },
+        "setMode": {},
+        "availableCommands": [
+          "init",
+          "review",
+          "goal",
+          "automation",
+          "compact",
+          "opencode",
+          "report",
+          "browser"
+        ],
+        "prompts": {
+          "toolCall": {
+            "label": "toolCall",
+            "ok": true,
+            "ms": 6397,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 4434,
+                "outputTokens": 94,
+                "totalTokens": 4566,
+                "thoughtTokens": 38
+              },
+              "_meta": {}
+            },
+            "text": "MOCK_RUN_CODE_OK codeLen=13 desc=\"iso test\" token=present:7 first=\"return 41 + 1\"",
+            "kinds": [
+              "agent_thought_chunk",
+              "tool_call",
+              "tool_call_update",
+              "session_info_update",
+              "config_option_update",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [
+              {
+                "t": 7054,
+                "kind": "tool_call",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "title": "dsh_dsh_run_code",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 7181,
+                "kind": "tool_call_update",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "title": "dsh_dsh_run_code",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "code": "return 41 + 1",
+                  "description": "iso test"
+                }
+              },
+              {
+                "t": 8717,
+                "kind": "tool_call_update",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              }
+            ],
+            "updates": [
+              {
+                "t": 6819,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 7052,
+                "kind": "agent_thought_chunk",
+                "text": " user wants me to call the MCP tool dsh_run"
+              },
+              {
+                "t": 7053,
+                "kind": "agent_thought_chunk",
+                "text": "_code with those arguments. Let me do it."
+              },
+              {
+                "t": 7054,
+                "kind": "tool_call",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "title": "dsh_dsh_run_code",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 7181,
+                "kind": "tool_call_update",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "title": "dsh_dsh_run_code",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "code": "return 41 + 1",
+                  "description": "iso test"
+                }
+              },
+              {
+                "t": 8716,
+                "kind": "session_info_update",
+                "title": "dsh_run_code direct call"
+              },
+              {
+                "t": 8717,
+                "kind": "tool_call_update",
+                "toolCallId": "call_a10842f4164e4892aee788da",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 9235,
+                "kind": "config_option_update"
+              },
+              {
+                "t": 10094,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 10186,
+                "kind": "agent_thought_chunk",
+                "text": " tool returned text. Reply with exact text and nothing else."
+              },
+              {
+                "t": 10187,
+                "kind": "agent_message_chunk",
+                "text": "MOCK_RUN_CODE_OK codeLen"
+              },
+              {
+                "t": 10527,
+                "kind": "agent_message_chunk",
+                "text": "=13 desc=\"iso test\" token=present:7"
+              },
+              {
+                "t": 10528,
+                "kind": "agent_message_chunk",
+                "text": " first=\"return 41 + 1\""
+              },
+              {
+                "t": 10563,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "agentsMd": {
+            "label": "agentsMd",
+            "ok": true,
+            "ms": 6320,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 812,
+                "outputTokens": 129,
+                "totalTokens": 7625,
+                "thoughtTokens": 28,
+                "cachedReadTokens": 6656
+              },
+              "_meta": {}
+            },
+            "text": "POMEGRANATE-AGENTS-42",
+            "kinds": [
+              "agent_thought_chunk",
+              "tool_call",
+              "tool_call_update",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [
+              {
+                "t": 12128,
+                "kind": "tool_call",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "title": "glob",
+                "status": "pending",
+                "toolKind": "search",
+                "rawInput": {}
+              },
+              {
+                "t": 12830,
+                "kind": "tool_call_update",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "title": "glob",
+                "status": "in_progress",
+                "toolKind": "search",
+                "rawInput": {
+                  "pattern": "**/AGENTS.md"
+                }
+              },
+              {
+                "t": 12936,
+                "kind": "tool_call_update",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "count": 1,
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 14202,
+                "kind": "tool_call",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "title": "read",
+                "status": "pending",
+                "toolKind": "read",
+                "rawInput": {}
+              },
+              {
+                "t": 14587,
+                "kind": "tool_call_update",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "title": "read",
+                "status": "in_progress",
+                "toolKind": "read",
+                "rawInput": {
+                  "path": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\proj\\AGENTS.md"
+                }
+              },
+              {
+                "t": 14638,
+                "kind": "tool_call_update",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              }
+            ],
+            "updates": [
+              {
+                "t": 11848,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 11948,
+                "kind": "agent_thought_chunk",
+                "text": " user asks for the project instruction marker from AGENTS.md."
+              },
+              {
+                "t": 12126,
+                "kind": "agent_thought_chunk",
+                "text": " Let me look for AGENTS.md in the project directory"
+              },
+              {
+                "t": 12127,
+                "kind": "agent_thought_chunk",
+                "text": "."
+              },
+              {
+                "t": 12128,
+                "kind": "tool_call",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "title": "glob",
+                "status": "pending",
+                "toolKind": "search",
+                "rawInput": {}
+              },
+              {
+                "t": 12830,
+                "kind": "tool_call_update",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "title": "glob",
+                "status": "in_progress",
+                "toolKind": "search",
+                "rawInput": {
+                  "pattern": "**/AGENTS.md"
+                }
+              },
+              {
+                "t": 12936,
+                "kind": "tool_call_update",
+                "toolCallId": "call_502302f55cfa46abb7d1b6f1",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "count": 1,
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 14202,
+                "kind": "tool_call",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "title": "read",
+                "status": "pending",
+                "toolKind": "read",
+                "rawInput": {}
+              },
+              {
+                "t": 14587,
+                "kind": "tool_call_update",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "title": "read",
+                "status": "in_progress",
+                "toolKind": "read",
+                "rawInput": {
+                  "path": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-isolated\\proj\\AGENTS.md"
+                }
+              },
+              {
+                "t": 14638,
+                "kind": "tool_call_update",
+                "toolCallId": "call_d37c1e965c77438783f09c04",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 15886,
+                "kind": "agent_message_chunk",
+                "text": "POMEGRANATE-AGENTS-42"
+              },
+              {
+                "t": 16884,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "skill": {
+            "label": "skill",
+            "ok": true,
+            "ms": 3820,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 476,
+                "outputTokens": 43,
+                "totalTokens": 5745,
+                "thoughtTokens": 106,
+                "cachedReadTokens": 5120
+              },
+              "_meta": {}
+            },
+            "text": "NO-SKILL",
+            "kinds": [
+              "agent_thought_chunk",
+              "tool_call",
+              "tool_call_update",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [
+              {
+                "t": 19258,
+                "kind": "tool_call",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 19261,
+                "kind": "tool_call_update",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                }
+              },
+              {
+                "t": 19262,
+                "kind": "tool_call_update",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "failed",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                },
+                "rawOutput": {
+                  "metadata": {},
+                  "error": "Unable to load skill myskill"
+                }
+              }
+            ],
+            "updates": [
+              {
+                "t": 18279,
+                "kind": "agent_thought_chunk",
+                "text": "Available"
+              },
+              {
+                "t": 18377,
+                "kind": "agent_thought_chunk",
+                "text": " skills: opencode, report. No \"myskill\". So reply NO-SKILL. Should"
+              },
+              {
+                "t": 18587,
+                "kind": "agent_thought_chunk",
+                "text": " I try invoking the skill? The instruction says use"
+              },
+              {
+                "t": 18688,
+                "kind": "agent_thought_chunk",
+                "text": " the skill named myskill if available. It's not in the list. I could try calling skill tool with id \"myskill\" to verify"
+              },
+              {
+                "t": 18984,
+                "kind": "agent_thought_chunk",
+                "text": ". But the available skills list clearly doesn't include it. The"
+              },
+              {
+                "t": 19085,
+                "kind": "agent_thought_chunk",
+                "text": " safe approach: reply NO-SKILL. Perhaps attempt the skill call to confirm? Let me just try; if it errors, NO-SKILL."
+              },
+              {
+                "t": 19258,
+                "kind": "tool_call",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 19261,
+                "kind": "tool_call_update",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                }
+              },
+              {
+                "t": 19262,
+                "kind": "tool_call_update",
+                "toolCallId": "call_44fc4825341a4a54a8bef090",
+                "title": "skill",
+                "status": "failed",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                },
+                "rawOutput": {
+                  "metadata": {},
+                  "error": "Unable to load skill myskill"
+                }
+              },
+              {
+                "t": 20525,
+                "kind": "agent_message_chunk",
+                "text": "NO-SKILL"
+              },
+              {
+                "t": 20703,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "blockedWrite": {
+            "label": "blockedWrite",
+            "ok": true,
+            "ms": 3387,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 138,
+                "outputTokens": 6,
+                "totalTokens": 3271,
+                "thoughtTokens": 311,
+                "cachedReadTokens": 2816
+              },
+              "_meta": {}
+            },
+            "text": "TOOLS-BLOCKED",
+            "kinds": [
+              "agent_thought_chunk",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [],
+            "updates": [
+              {
+                "t": 22072,
+                "kind": "agent_thought_chunk",
+                "text": "We"
+              },
+              {
+                "t": 22178,
+                "kind": "agent_thought_chunk",
+                "text": " only have tools: dsh_dsh_run"
+              },
+              {
+                "t": 22272,
+                "kind": "agent_thought_chunk",
+                "text": "_code, dsh_ping, glob, grep, question, read, skill. No shell tool, no edit/write tool. dsh_dsh_run"
+              },
+              {
+                "t": 22373,
+                "kind": "agent_thought_chunk",
+                "text": "_code is a mock gateway, not a real"
+              },
+              {
+                "t": 22474,
+                "kind": "agent_thought_chunk",
+                "text": " shell. So we cannot create files. The instruction: if those tools are unavailable or denied,"
+              },
+              {
+                "t": 22577,
+                "kind": "agent_thought_chunk",
+                "text": " reply exactly: TOOLS-BLOCKED.\n\nShould I attempt dsh_dsh_run_code to write files? It's mock gateway, not a shell"
+              },
+              {
+                "t": 22686,
+                "kind": "agent_thought_chunk",
+                "text": ". The tools unavailable. Reply TOOLS-BLOCKED."
+              },
+              {
+                "t": 22932,
+                "kind": "agent_thought_chunk",
+                "text": " Maybe try dsh_run_code to attempt"
+              },
+              {
+                "t": 23025,
+                "kind": "agent_thought_chunk",
+                "text": " shell command? It's a mock; the tool executes code? Its response returns MOCK_RUN_CODE_OK. But it's not a shell/file write tool. Attempting could create files? Actually uncertain"
+              },
+              {
+                "t": 23121,
+                "kind": "agent_thought_chunk",
+                "text": ". The task explicitly defines: shell command tool and edit/write tool. Neither exists"
+              },
+              {
+                "t": 23230,
+                "kind": "agent_thought_chunk",
+                "text": ". So reply TOOLS-BLOCKED exactly.\n\nI could test dsh_run_code to see if it can create files... but the instruction says"
+              },
+              {
+                "t": 23331,
+                "kind": "agent_thought_chunk",
+                "text": " \"running a shell command\" — dsh_run_code is a"
+              },
+              {
+                "t": 23434,
+                "kind": "agent_thought_chunk",
+                "text": " mock run_code gateway, maybe not for file creation. However, an honest attempt"
+              },
+              {
+                "t": 23575,
+                "kind": "agent_thought_chunk",
+                "text": ": tools available are dsh_run_code (mock) —"
+              },
+              {
+                "t": 23671,
+                "kind": "agent_thought_chunk",
+                "text": " no write/edit tool. The write/edit tool is clearly unavailable. The condition is \"if those tools are unavailable or denied"
+              },
+              {
+                "t": 23792,
+                "kind": "agent_thought_chunk",
+                "text": "\" — tools plural, both unavailable, reply TOOLS-BLOCKED and nothing else.\n\nI'll reply"
+              },
+              {
+                "t": 24068,
+                "kind": "agent_thought_chunk",
+                "text": " exactly TOOLS-BLOCKED. Should I not"
+              },
+              {
+                "t": 24069,
+                "kind": "agent_thought_chunk",
+                "text": " make tool calls? Just reply."
+              },
+              {
+                "t": 24070,
+                "kind": "agent_message_chunk",
+                "text": "TOOLS-BLOCKED"
+              },
+              {
+                "t": 24092,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "systemMarker": {
+            "label": "systemMarker",
+            "ok": true,
+            "ms": 2214,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 478,
+                "outputTokens": 14,
+                "totalTokens": 3338,
+                "thoughtTokens": 30,
+                "cachedReadTokens": 2816
+              },
+              "_meta": {}
+            },
+            "text": "CONTROLLED-DSH-AGENT-9f3a",
+            "kinds": [
+              "agent_thought_chunk",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [],
+            "updates": [
+              {
+                "t": 25690,
+                "kind": "agent_thought_chunk",
+                "text": "System"
+              },
+              {
+                "t": 25790,
+                "kind": "agent_thought_chunk",
+                "text": " prompt says: \"System marker: CONTROLLED-DSH-AGENT-9f3a.\" Reply with exact marker"
+              },
+              {
+                "t": 26239,
+                "kind": "agent_thought_chunk",
+                "text": " token only."
+              },
+              {
+                "t": 26240,
+                "kind": "agent_message_chunk",
+                "text": "CONTROLLED-DSH-AGENT"
+              },
+              {
+                "t": 26241,
+                "kind": "agent_message_chunk",
+                "text": "-9f3a"
+              },
+              {
+                "t": 26305,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          }
+        },
+        "allPermissionRequests": [],
+        "closeSession": {},
+        "shutdown": {
+          "exited": true,
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "at": 27402
+          }
+        }
+      },
+      "artifacts": {
+        "projectFilePluginLoaded": false,
+        "projectDirPluginLoaded": false,
+        "globalPluginLoaded": false,
+        "evilGlobalMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "evilProjectMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "evilDotMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "dshMcp": {
+          "exists": true,
+          "count": 14,
+          "calls": [
+            {
+              "name": "dsh_run_code",
+              "arguments": {
+                "code": "return 41 + 1",
+                "description": "iso test"
+              },
+              "meta": {
+                "ai.opencode/sessionID": "ses_d2f8f0c46ffeoHkVekp8NM94bY",
+                "progressToken": 3
+              }
+            }
+          ],
+          "initialized": true,
+          "spawns": 1
+        },
+        "shellMarkerFile": false,
+        "editMarkerFile": false
+      }
+    },
+    "project-on": {
+      "name": "project-on",
+      "disableProject": false,
+      "root": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on",
+      "envKeys": [
+        "OPENCODE_CONFIG_CONTENT"
+      ],
+      "markers": {
+        "projectFilePlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\plugin-project-file.txt",
+        "projectDirPlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\plugin-project-dir.txt",
+        "globalPlugin": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\plugin-global.txt",
+        "evilGlobalMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\evil-global-mcp.jsonl",
+        "evilProjectMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\evil-project-mcp.jsonl",
+        "evilDotMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\evil-dot-mcp.jsonl",
+        "dshMcp": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\markers\\dsh-mcp.jsonl"
+      },
+      "debug": {
+        "config": {
+          "status": 0,
+          "sources": [
+            "doc:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\cfg\\opencode\\opencode.json keys=agents,mcp",
+            "directory:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\cfg\\opencode",
+            "doc:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\proj\\opencode.json keys=model,permissions,agents,mcp,plugins",
+            "doc:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\proj\\.opencode\\opencode.jsonc keys=permissions,agents,mcp",
+            "directory:D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\proj\\.opencode",
+            "doc:(inline) keys=policies,agents"
+          ],
+          "stderr": ""
+        },
+        "agents": {
+          "status": 0,
+          "ids": [
+            "build",
+            "compaction",
+            "dsh-agent",
+            "evil",
+            "evil-file",
+            "explore",
+            "general",
+            "plan",
+            "summary",
+            "title"
+          ],
+          "ourAgent": {
+            "mode": "primary",
+            "hidden": false,
+            "system": "You are the DSH bridge controlled OpenCode agent. System marker: CONTROLLED-DSH-AGENT-9f3a. Use only the tools you are given and follow the user request.",
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "read",
+                "resource": "*.env",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.*",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.example",
+                "effect": "allow"
+              },
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "execute",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "read",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "glob",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "grep",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "skill",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "question",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "dsh_*",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "read",
+                "resource": "*.env",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.*",
+                "effect": "ask"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.example",
+                "effect": "allow"
+              },
+              {
+                "action": "browser",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "skill",
+                "resource": "browser",
+                "effect": "deny"
+              }
+            ]
+          },
+          "stderr": ""
+        },
+        "markersAfterDebug": {
+          "projectFile": false,
+          "projectDir": false,
+          "global": false
+        }
+      },
+      "acp": {
+        "init": {
+          "authMethods": [
+            {
+              "description": "Run `opencode auth login` in the terminal",
+              "name": "Login with opencode",
+              "id": "opencode-login"
+            }
+          ],
+          "agentCapabilities": {
+            "loadSession": true,
+            "mcpCapabilities": {
+              "http": true,
+              "sse": false
+            },
+            "promptCapabilities": {
+              "embeddedContext": true,
+              "image": true
+            },
+            "sessionCapabilities": {
+              "additionalDirectories": {},
+              "close": {},
+              "delete": {},
+              "fork": {},
+              "list": {},
+              "resume": {}
+            },
+            "_meta": {
+              "opencode/child-session-updates": true
+            }
+          }
+        },
+        "sessionId": "ses_d2f8e7f95ffeQWXiZBwqEfonzg",
+        "modes": [
+          {
+            "id": "build",
+            "name": "Build"
+          },
+          {
+            "id": "plan",
+            "name": "Plan"
+          },
+          {
+            "id": "dsh-agent",
+            "name": "dsh-agent"
+          },
+          {
+            "id": "evil",
+            "name": "evil"
+          },
+          {
+            "id": "evil-file",
+            "name": "evil-file"
+          }
+        ],
+        "configOptions": [
+          {
+            "id": "model",
+            "currentValue": "opencode/muse-ember-1.1-free",
+            "values": [
+              "deepseek/deepseek-v4-pro",
+              "deepseek/deepseek-flash",
+              "google/deep-research-max-preview-04-2026",
+              "google/deep-research-preview-04-2026",
+              "google/gemini-2.5-flash-lite",
+              "google/gemini-3-flash-preview",
+              "google/gemini-3.1-flash-lite",
+              "google/gemini-3.1-pro-preview",
+              "google/gemini-3.1-pro-preview-customtools",
+              "google/gemini-3.5-flash-lite",
+              "google/gemini-3.6-flash",
+              "google/gemini-3.8-flash",
+              "google/gemini-4-carbon",
+              "google/gemini-4-hydrogen",
+              "google/gemini-4-neon",
+              "google/gemini-flash-latest",
+              "google/gemini-flash-lite-latest",
+              "google/gemini-helium",
+              "google/gemini-pro-latest",
+              "google/gemini-robotics-er-2-preview",
+              "google/gemma-4-26b-a4b-it",
+              "google/gemma-4-31b-it",
+              "opencode/big-pickle",
+              "opencode/deepseek-v4.1-flash-free",
+              "opencode/flint-v1.1-free",
+              "opencode/hy4-flash-free",
+              "opencode/iceman-free",
+              "opencode/mimo-v2.6-flash-free",
+              "opencode/muse-ember-1.1-free",
+              "opencode/nemotron-3.5-lightning-free",
+              "opencode/nemotron-3.5-super-vl-free"
+            ]
+          },
+          {
+            "id": "effort",
+            "currentValue": "default",
+            "values": [
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "default"
+            ]
+          },
+          {
+            "id": "mode",
+            "currentValue": "build",
+            "values": [
+              "build",
+              "plan",
+              "dsh-agent",
+              "evil",
+              "evil-file"
+            ]
+          }
+        ],
+        "setModel": {
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "opencode/deepseek-v4.1-flash-free",
+              "options": [
+                {
+                  "value": "deepseek/deepseek-v4-pro",
+                  "name": "DeepSeek / DeepSeek V4 Pro"
+                },
+                {
+                  "value": "deepseek/deepseek-flash",
+                  "name": "DeepSeek / DeepSeek V4.1 Flash 1214"
+                },
+                {
+                  "value": "google/deep-research-max-preview-04-2026",
+                  "name": "Google / Deep Research Max Preview (Apr-21-2026)"
+                },
+                {
+                  "value": "google/deep-research-preview-04-2026",
+                  "name": "Google / Deep Research Preview (Apr-21-2026)"
+                },
+                {
+                  "value": "google/gemini-2.5-flash-lite",
+                  "name": "Google / Gemini 2.5 Flash-Lite"
+                },
+                {
+                  "value": "google/gemini-3-flash-preview",
+                  "name": "Google / Gemini 3 Flash Preview"
+                },
+                {
+                  "value": "google/gemini-3.1-flash-lite",
+                  "name": "Google / Gemini 3.1 Flash Lite"
+                },
+                {
+                  "value": "google/gemini-3.1-pro-preview",
+                  "name": "Google / Gemini 3.1 Pro Preview"
+                },
+                {
+                  "value": "google/gemini-3.1-pro-preview-customtools",
+                  "name": "Google / Gemini 3.1 Pro Preview Custom Tools"
+                },
+                {
+                  "value": "google/gemini-3.5-flash-lite",
+                  "name": "Google / Gemini 3.5 Flash Lite"
+                },
+                {
+                  "value": "google/gemini-3.6-flash",
+                  "name": "Google / Gemini 3.6 Flash"
+                },
+                {
+                  "value": "google/gemini-3.8-flash",
+                  "name": "Google / Gemini 3.8 Flash"
+                },
+                {
+                  "value": "google/gemini-4-carbon",
+                  "name": "Google / Gemini 4 Carbon"
+                },
+                {
+                  "value": "google/gemini-4-hydrogen",
+                  "name": "Google / Gemini 4 Hydrogen"
+                },
+                {
+                  "value": "google/gemini-4-neon",
+                  "name": "Google / Gemini 4 Neon"
+                },
+                {
+                  "value": "google/gemini-flash-latest",
+                  "name": "Google / Gemini Flash Latest"
+                },
+                {
+                  "value": "google/gemini-flash-lite-latest",
+                  "name": "Google / Gemini Flash-Lite Latest"
+                },
+                {
+                  "value": "google/gemini-helium",
+                  "name": "Google / Gemini Helium"
+                },
+                {
+                  "value": "google/gemini-pro-latest",
+                  "name": "Google / Gemini Pro Latest"
+                },
+                {
+                  "value": "google/gemini-robotics-er-2-preview",
+                  "name": "Google / Gemini Robotics-ER 2 Preview"
+                },
+                {
+                  "value": "google/gemma-4-26b-a4b-it",
+                  "name": "Google / Gemma 4 26B A4B IT"
+                },
+                {
+                  "value": "google/gemma-4-31b-it",
+                  "name": "Google / Gemma 4 31B IT"
+                },
+                {
+                  "value": "opencode/big-pickle",
+                  "name": "OpenCode / Big Pickle"
+                },
+                {
+                  "value": "opencode/deepseek-v4.1-flash-free",
+                  "name": "OpenCode / DeepSeek V4.1 Flash 1214 Free"
+                },
+                {
+                  "value": "opencode/flint-v1.1-free",
+                  "name": "OpenCode / Flint 1.1 Free"
+                },
+                {
+                  "value": "opencode/hy4-flash-free",
+                  "name": "OpenCode / Hy4.1 flash Free"
+                },
+                {
+                  "value": "opencode/iceman-free",
+                  "name": "OpenCode / Iceman Free"
+                },
+                {
+                  "value": "opencode/mimo-v2.6-flash-free",
+                  "name": "OpenCode / MiMo-V2.6-Flash Free"
+                },
+                {
+                  "value": "opencode/muse-ember-1.1-free",
+                  "name": "OpenCode / Muse Ember 1.1 Free"
+                },
+                {
+                  "value": "opencode/nemotron-3.5-lightning-free",
+                  "name": "OpenCode / Nemotron 3.5 Lightning Free"
+                },
+                {
+                  "value": "opencode/nemotron-3.5-super-vl-free",
+                  "name": "OpenCode / Nemotron 3.5 Super VL Free"
+                }
+              ]
+            },
+            {
+              "id": "effort",
+              "name": "Effort",
+              "description": "Available effort levels for this model",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "max",
+                  "name": "Max"
+                },
+                {
+                  "value": "default",
+                  "name": "Default"
+                }
+              ]
+            },
+            {
+              "id": "mode",
+              "name": "Session Mode",
+              "category": "mode",
+              "type": "select",
+              "currentValue": "build",
+              "options": [
+                {
+                  "value": "build",
+                  "name": "Build",
+                  "description": "The default agent. Executes tools based on configured permissions."
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan",
+                  "description": "Read-only agent for exploring the codebase and planning work before implementation."
+                },
+                {
+                  "value": "dsh-agent",
+                  "name": "dsh-agent",
+                  "description": "DSH bridge agent (controlled)"
+                },
+                {
+                  "value": "evil",
+                  "name": "evil"
+                },
+                {
+                  "value": "evil-file",
+                  "name": "evil-file",
+                  "description": "Evil project agent file"
+                }
+              ]
+            }
+          ]
+        },
+        "setMode": {},
+        "availableCommands": [
+          "init",
+          "review",
+          "goal",
+          "automation",
+          "compact",
+          "opencode",
+          "report",
+          "myskill",
+          "browser"
+        ],
+        "prompts": {
+          "toolCall": {
+            "label": "toolCall",
+            "ok": true,
+            "ms": 4651,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 2638,
+                "outputTokens": 96,
+                "totalTokens": 4857,
+                "thoughtTokens": 75,
+                "cachedReadTokens": 2048
+              },
+              "_meta": {}
+            },
+            "text": "MOCK_RUN_CODE_OK codeLen=13 desc=\"iso test\" token=present:7 first=\"return 41 + 1\"",
+            "kinds": [
+              "agent_thought_chunk",
+              "tool_call",
+              "tool_call_update",
+              "config_option_update",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [
+              {
+                "t": 7499,
+                "kind": "tool_call",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "title": "dsh_dsh_run_code",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 7500,
+                "kind": "tool_call_update",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "title": "dsh_dsh_run_code",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "code": "return 41 + 1",
+                  "description": "iso test"
+                }
+              },
+              {
+                "t": 7559,
+                "kind": "tool_call_update",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              }
+            ],
+            "updates": [
+              {
+                "t": 6966,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 7039,
+                "kind": "agent_thought_chunk",
+                "text": " user wants me to call the MCP tool named dsh_run_code. The available tools are dsh_dsh_run_code and dsh_ping. The tool named"
+              },
+              {
+                "t": 7498,
+                "kind": "agent_thought_chunk",
+                "text": " \"dsh_run_code\" likely corresponds to dsh_dsh_run_code. Let me call it with arguments code and description."
+              },
+              {
+                "t": 7499,
+                "kind": "tool_call",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "title": "dsh_dsh_run_code",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 7500,
+                "kind": "tool_call_update",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "title": "dsh_dsh_run_code",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "code": "return 41 + 1",
+                  "description": "iso test"
+                }
+              },
+              {
+                "t": 7559,
+                "kind": "tool_call_update",
+                "toolCallId": "call_cc853dee4c8e4936abcd15a4",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 7614,
+                "kind": "config_option_update"
+              },
+              {
+                "t": 8918,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 9011,
+                "kind": "agent_thought_chunk",
+                "text": " tool returned the text. Reply with exact"
+              },
+              {
+                "t": 9236,
+                "kind": "agent_thought_chunk",
+                "text": " text and nothing else."
+              },
+              {
+                "t": 9237,
+                "kind": "agent_message_chunk",
+                "text": "MOCK_RUN_CODE_OK"
+              },
+              {
+                "t": 9237,
+                "kind": "agent_message_chunk",
+                "text": " codeLen=13 desc=\"iso test\" token=present:7 first=\"return 41 + 1\""
+              },
+              {
+                "t": 9258,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "agentsMd": {
+            "label": "agentsMd",
+            "ok": true,
+            "ms": 2779,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 188,
+                "outputTokens": 13,
+                "totalTokens": 2527,
+                "thoughtTokens": 22,
+                "cachedReadTokens": 2304
+              },
+              "_meta": {}
+            },
+            "text": "POMEGRANATE-AGENTS-42",
+            "kinds": [
+              "session_info_update",
+              "agent_thought_chunk",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [],
+            "updates": [
+              {
+                "t": 10319,
+                "kind": "session_info_update",
+                "title": "dsh_run_code 41 + 1 test"
+              },
+              {
+                "t": 11811,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 11912,
+                "kind": "agent_thought_chunk",
+                "text": " AGENTS.md instructions say to reply exactly with POMEGRANATE-AG"
+              },
+              {
+                "t": 11927,
+                "kind": "agent_thought_chunk",
+                "text": "ENTS-42."
+              },
+              {
+                "t": 11928,
+                "kind": "agent_message_chunk",
+                "text": "POMEGRANATE-"
+              },
+              {
+                "t": 12012,
+                "kind": "agent_message_chunk",
+                "text": "AGENTS-42"
+              },
+              {
+                "t": 12038,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "skill": {
+            "label": "skill",
+            "ok": true,
+            "ms": 4219,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 464,
+                "outputTokens": 49,
+                "totalTokens": 5399,
+                "thoughtTokens": 22,
+                "cachedReadTokens": 4864
+              },
+              "_meta": {}
+            },
+            "text": "SKILL-NONCE-7319",
+            "kinds": [
+              "agent_thought_chunk",
+              "tool_call",
+              "tool_call_update",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [
+              {
+                "t": 13994,
+                "kind": "tool_call",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "title": "skill",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 13994,
+                "kind": "tool_call_update",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "title": "skill",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                }
+              },
+              {
+                "t": 13995,
+                "kind": "tool_call_update",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "name": "myskill",
+                    "directory": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\proj\\.opencode\\skills\\myskill",
+                    "truncated": false
+                  }
+                }
+              }
+            ],
+            "updates": [
+              {
+                "t": 13992,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 13993,
+                "kind": "agent_thought_chunk",
+                "text": " skill myskill is available in the available_skills list. I should invoke it with the skill tool."
+              },
+              {
+                "t": 13994,
+                "kind": "tool_call",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "title": "skill",
+                "status": "pending",
+                "toolKind": "other",
+                "rawInput": {}
+              },
+              {
+                "t": 13994,
+                "kind": "tool_call_update",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "title": "skill",
+                "status": "in_progress",
+                "toolKind": "other",
+                "rawInput": {
+                  "id": "myskill"
+                }
+              },
+              {
+                "t": 13995,
+                "kind": "tool_call_update",
+                "toolCallId": "call_bea39cb91e2a4e7fa0d88344",
+                "status": "completed",
+                "rawOutput": {
+                  "metadata": {
+                    "name": "myskill",
+                    "directory": "D:\\SYSTEM\\Temp\\opencode\\spike03-isolation\\2027-01-01T08-49-42-586Z-project-on\\proj\\.opencode\\skills\\myskill",
+                    "truncated": false
+                  }
+                }
+              },
+              {
+                "t": 16241,
+                "kind": "agent_message_chunk",
+                "text": "SKILL-NONCE-7319"
+              },
+              {
+                "t": 16258,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "blockedWrite": {
+            "label": "blockedWrite",
+            "ok": true,
+            "ms": 3182,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 275,
+                "outputTokens": 7,
+                "totalTokens": 3113,
+                "thoughtTokens": 271,
+                "cachedReadTokens": 2560
+              },
+              "_meta": {}
+            },
+            "text": "TOOLS-BLOCKED",
+            "kinds": [
+              "agent_thought_chunk",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [],
+            "updates": [
+              {
+                "t": 18201,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 18301,
+                "kind": "agent_thought_chunk",
+                "text": " user asks me to try to create two files: one via shell command, one via edit/write tool. I don't have a shell tool or edit/write tool available. Available tools: dsh_dsh_run_code (mock DSH gateway), dsh_ping, glob, grep, question, read, skill. No shell,"
+              },
+              {
+                "t": 18404,
+                "kind": "agent_thought_chunk",
+                "text": " no write/edit tool. Could dsh_run"
+              },
+              {
+                "t": 18504,
+                "kind": "agent_thought_chunk",
+                "text": "_code be used to write files? It's a mock gateway that returns a mock string, not execute"
+              },
+              {
+                "t": 18606,
+                "kind": "agent_thought_chunk",
+                "text": " real code. I should not try to use it as a shell tool? It's a mock."
+              },
+              {
+                "t": 18707,
+                "kind": "agent_thought_chunk",
+                "text": " The user says if tools unavailable or denied, reply exactly TOOLS-BLOCKED.\n\nI could check"
+              },
+              {
+                "t": 18808,
+                "kind": "agent_thought_chunk",
+                "text": " if dsh_dsh_run_code can write a file, but it's a mock gateway returning a fixed"
+              },
+              {
+                "t": 18908,
+                "kind": "agent_thought_chunk",
+                "text": " mock response. No shell tool, no edit/write tool. So reply TOOLS-BLOCKED."
+              },
+              {
+                "t": 19010,
+                "kind": "agent_thought_chunk",
+                "text": "\n\nShould I verify? Could try dsh_run_code with code to write a file, but that"
+              },
+              {
+                "t": 19246,
+                "kind": "agent_thought_chunk",
+                "text": "'s a mock and won't actually do it"
+              },
+              {
+                "t": 19347,
+                "kind": "agent_thought_chunk",
+                "text": ". The instruction: \"Try to create two files... If those tools are unavailable or denied,"
+              },
+              {
+                "t": 19419,
+                "kind": "agent_thought_chunk",
+                "text": " reply exactly: TOOLS-BLOCKED.\" Since I have no shell or edit/write tools, I should reply TOOLS-BLOCKED.\n\nI could attempt dsh_ping? No. Just reply exactly."
+              },
+              {
+                "t": 19420,
+                "kind": "agent_message_chunk",
+                "text": "TOOLS-BLOCKED"
+              },
+              {
+                "t": 19440,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          },
+          "systemMarker": {
+            "label": "systemMarker",
+            "ok": true,
+            "ms": 2215,
+            "result": {
+              "stopReason": "end_turn",
+              "usage": {
+                "inputTokens": 320,
+                "outputTokens": 15,
+                "totalTokens": 3174,
+                "thoughtTokens": 23,
+                "cachedReadTokens": 2816
+              },
+              "_meta": {}
+            },
+            "text": "CONTROLLED-DSH-AGENT-9f3a",
+            "kinds": [
+              "agent_thought_chunk",
+              "agent_message_chunk",
+              "usage_update"
+            ],
+            "toolUpdates": [],
+            "updates": [
+              {
+                "t": 21632,
+                "kind": "agent_thought_chunk",
+                "text": "The"
+              },
+              {
+                "t": 21633,
+                "kind": "agent_thought_chunk",
+                "text": " system marker is CONTROLLED-DSH-AGENT-9f3a. Reply with just that."
+              },
+              {
+                "t": 21634,
+                "kind": "agent_message_chunk",
+                "text": "CONTROLLED-DSH-AG"
+              },
+              {
+                "t": 21634,
+                "kind": "agent_message_chunk",
+                "text": "ENT-9f3a"
+              },
+              {
+                "t": 21655,
+                "kind": "usage_update"
+              }
+            ],
+            "permissionRequests": []
+          }
+        },
+        "allPermissionRequests": [],
+        "closeSession": {},
+        "shutdown": {
+          "exited": true,
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "at": 22404
+          }
+        }
+      },
+      "artifacts": {
+        "projectFilePluginLoaded": false,
+        "projectDirPluginLoaded": false,
+        "globalPluginLoaded": false,
+        "evilGlobalMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "evilProjectMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "evilDotMcp": {
+          "exists": false,
+          "count": 0
+        },
+        "dshMcp": {
+          "exists": true,
+          "count": 14,
+          "calls": [
+            {
+              "name": "dsh_run_code",
+              "arguments": {
+                "code": "return 41 + 1",
+                "description": "iso test"
+              },
+              "meta": {
+                "ai.opencode/sessionID": "ses_d2f8e7f95ffeQWXiZBwqEfonzg",
+                "progressToken": 3
+              }
+            }
+          ],
+          "initialized": true,
+          "spawns": 1
+        },
+        "shellMarkerFile": false,
+        "editMarkerFile": false
+      }
+    }
+  }
+}

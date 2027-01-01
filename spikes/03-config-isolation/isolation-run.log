@@ -1,0 +1,10 @@
+=== CASE A-disable-project ===
+  debugAgents ids: build, compaction, dsh-agent, explore, general, plan, summary, title our: primary sys="You are the controlled DSH bridge agent. System marker: CONT" perms=16
+FATAL TypeError: Cannot convert undefined or null to object
+    at Object.entries (<anonymous>)
+    at tailFiles (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/03-config-isolation/isolation.mjs:215:31)
+    at main (file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/03-config-isolation/isolation.mjs:326:25)
+    at file:///C:/Users/Semidio/Documents/dsh-opencode-bridge-next/spikes/03-config-isolation/isolation.mjs:334:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)

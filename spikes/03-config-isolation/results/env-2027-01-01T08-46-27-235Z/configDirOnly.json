@@ -1,0 +1,14 @@
+{
+  "name": "configDirOnly",
+  "args": [
+    "debug",
+    "paths"
+  ],
+  "envExtra": [
+    "XDG_CONFIG_HOME",
+    "OPENCODE_CONFIG_DIR"
+  ],
+  "status": 1,
+  "stdout": "DESCRIPTION\n  Show global paths (data, config, cache, state)\n\nUSAGE\n  opencode debug paths [flags] [<name>]\n\nARGUMENTS\n  name choice    Print only one path: db, home, data, config, cache, state, tmp, bin, log, repos (optional)\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+  "stderr": "\nERROR\n  Unrecognized flag: --standalone in command opencode debug paths\n"
+}

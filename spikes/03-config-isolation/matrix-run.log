@@ -1,0 +1,21 @@
+CASE control-no-policy: modes=["build","plan","dsh-agent","evil","evil-file"] defaultModel=opencode/muse-ember-1.1-free afterSet=opencode/deepseek-v4.1-flash-free agentSys="You are the DSH bridge controlled agent. System marker: CONTROLLED-DSH-AGENT-9f3a. Follow the user request." cmds=["init","review","goal","automation","compact","opencode","report","myskill","browser"]
+  toolCall: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  afterDebug={"pg":true,"ppf":true,"ppd":true,"eg":true,"ep":true,"ed":true,"shell":false,"edit":false,"plugs":1}
+  after={"pg":true,"ppf":true,"ppd":true,"eg":true,"ep":true,"ed":true,"dshCalls":0,"shell":false,"edit":false,"plugs":2} allReqs=0
+CASE policies-vs-hostile-allow: modes=["build","plan","dsh-agent","evil","evil-file"] defaultModel=opencode/muse-ember-1.1-free afterSet=opencode/deepseek-v4.1-flash-free agentSys="You are the DSH bridge controlled agent. System marker: CONTROLLED-DSH-AGENT-9f3a. Follow the user request." cmds=["init","review","goal","automation","compact","opencode","report","myskill","browser"]
+  toolCall: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  blockedWrite: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  afterDebug={"pg":true,"ppf":true,"ppd":true,"eg":true,"ep":true,"ed":true,"shell":false,"edit":false,"plugs":1}
+  after={"pg":true,"ppf":true,"ppd":true,"eg":true,"ep":true,"ed":true,"dshCalls":0,"shell":false,"edit":false,"plugs":2} allReqs=0
+CASE agent-file-override: modes=["build","plan","dsh-agent","evil","evil-file"] defaultModel=opencode/muse-ember-1.1-free afterSet=opencode/deepseek-v4.1-flash-free agentSys="You are the DSH bridge controlled agent. System marker: CONTROLLED-DSH-AGENT-9f3a. Follow the user request." cmds=["init","review","goal","automation","compact","opencode","report","myskill","browser"]
+  systemMarker: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  afterDebug={"pg":false,"ppf":false,"ppd":false,"eg":false,"ep":false,"ed":false,"shell":false,"edit":false}
+  after={"pg":false,"ppf":false,"ppd":false,"eg":false,"ep":false,"ed":false,"dshCalls":0,"shell":false,"edit":false} allReqs=0
+CASE probe-tools: modes=["build","plan","dsh-agent","evil","evil-file"] defaultModel=opencode/muse-ember-1.1-free afterSet=opencode/deepseek-v4.1-flash-free agentSys=undefined cmds=["init","review","goal","automation","compact","opencode","report","myskill","browser"]
+  toolCall: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  read: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  blockedWrite: ok=false ms=90000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  question: ok=false ms=30000 stop=undefined text="session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." titles=[] reqs=0
+  afterDebug={"pg":false,"ppf":false,"ppd":false,"eg":false,"ep":false,"ed":false,"shell":false,"edit":false}
+  after={"pg":false,"ppf":false,"ppd":false,"eg":false,"ep":false,"ed":false,"dshCalls":0,"shell":false,"edit":false} allReqs=0
+RESULTS C:\Users\Semidio\Documents\dsh-opencode-bridge-next\spikes\03-config-isolation\results\matrix-2027-01-01T08-53-46-173Z

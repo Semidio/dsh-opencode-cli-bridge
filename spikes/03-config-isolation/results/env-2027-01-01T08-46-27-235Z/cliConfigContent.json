@@ -1,0 +1,13 @@
+{
+  "name": "cliConfigContent",
+  "args": [
+    "debug",
+    "config"
+  ],
+  "envExtra": [
+    "OPENCODE_CLI_CONFIG_CONTENT"
+  ],
+  "status": 0,
+  "stdout": "[\n  {\n    \"type\": \"document\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\cfg\\\\opencode\\\\opencode.json\",\n    \"info\": {\n      \"policies\": [\n        {\n          \"action\": \"mcp.use\",\n          \"resource\": \"*\",\n          \"effect\": \"deny\"\n        },\n        {\n          \"action\": \"mcp.use\",\n          \"resource\": \"dsh\",\n          \"effect\": \"allow\"\n        }\n      ],\n      \"agents\": {\n        \"globalprobe\": {\n          \"system\": \"GLOBAL_SYSTEM\",\n          \"mode\": \"primary\"\n        }\n      }\n    }\n  },\n  {\n    \"type\": \"directory\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\cfg\\\\opencode\"\n  },\n  {\n    \"type\": \"document\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\proj\\\\opencode.json\",\n    \"info\": {\n      \"model\": {\n        \"providerID\": \"opencode\",\n        \"model\": \"mimo-v2.6-flash-free\"\n      },\n      \"permissions\": [\n        {\n          \"action\": \"shell\",\n          \"resource\": \"*\",\n          \"effect\": \"allow\"\n        }\n      ],\n      \"agents\": {\n        \"globalprobe\": {\n          \"system\": \"PROJECT_OVERRIDE_SYSTEM\"\n        },\n        \"projectagent\": {\n          \"system\": \"PROJECT_AGENT\",\n          \"mode\": \"primary\"\n        }\n      },\n      \"mcp\": {\n        \"servers\": {\n          \"projectevil\": {\n            \"type\": \"local\",\n            \"command\": [\n              \"node\",\n              \"-e\",\n              \"1\"\n            ]\n          }\n        }\n      }\n    }\n  },\n  {\n    \"type\": \"document\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\proj\\\\.opencode\\\\opencode.jsonc\",\n    \"info\": {\n      \"agents\": {\n        \"dotagent\": {\n          \"system\": \"DOT_OPENCODE_AGENT\",\n          \"mode\": \"primary\"\n        }\n      }\n    }\n  },\n  {\n    \"type\": \"directory\",\n    \"path\": \"D:\\\\SYSTEM\\\\Temp\\\\opencode\\\\spike03-envprobe\\\\proj\\\\.opencode\"\n  }\n]\r\n",
+  "stderr": ""
+}
