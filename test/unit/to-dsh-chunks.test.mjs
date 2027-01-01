@@ -203,6 +203,76 @@ test("error 事件 -> end() 时 usage 全零 + error(<event.code>)", () => {
   ]);
 });
 
+test("上游 429/free-limit -> DSH failure 带 RATE_LIMIT、status、providerRetryAfterMs 与可读冷却时长", () => {
+  const c = new DshChunkConverter();
+  const msg = "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.";
+  c.push({
+    kind: "error",
+    code: "UPSTREAM_ERROR",
+    message: msg,
+    upstream: { type: "provider.free-limit", message: msg, status: 429, retryAfterMs: 4190000 },
+  });
+  assert.deepEqual(c.end(), [
+    { type: "usage", usage: mapUsage(ZERO_USAGE) },
+    {
+      type: "finish",
+      reason: {
+        kind: "error",
+        failure: {
+          message: `${msg} (provider.free-limit; HTTP 429; retry after 1h 9m 50s)`,
+          code: "RATE_LIMIT",
+          status: 429,
+          providerRetryAfterMs: 4190000,
+        },
+      },
+    },
+  ]);
+});
+
+test("上游 5xx -> DSH failure code=SERVER + 保留 message/status（无 retry 时不伪造）", () => {
+  const c = new DshChunkConverter();
+  c.push({
+    kind: "error",
+    code: "UPSTREAM_ERROR",
+    message: "upstream down",
+    upstream: { type: "provider.upstream", message: "upstream down", status: 503 },
+  });
+  assert.deepEqual(c.end()[1].reason, {
+    kind: "error",
+    failure: {
+      message: "upstream down (provider.upstream; HTTP 503)",
+      code: "SERVER",
+      status: 503,
+    },
+  });
+});
+
+test("其他上游错误保留 error.type 作为 DSH code；无 type 才回退 UPSTREAM_ERROR", () => {
+  const c = new DshChunkConverter();
+  c.push({
+    kind: "error",
+    code: "UPSTREAM_ERROR",
+    message: "route missing",
+    upstream: { type: "provider.no-route", message: "Model unavailable: opencode/x" },
+  });
+  assert.deepEqual(c.end()[1].reason, {
+    kind: "error",
+    failure: { message: "Model unavailable: opencode/x", code: "provider.no-route" },
+  });
+
+  const c2 = new DshChunkConverter();
+  c2.push({
+    kind: "error",
+    code: "UPSTREAM_ERROR",
+    message: "upstream op failed",
+    upstream: { message: "upstream op failed" },
+  });
+  assert.deepEqual(c2.end()[1].reason, {
+    kind: "error",
+    failure: { message: "upstream op failed", code: "UPSTREAM_ERROR" },
+  });
+});
+
 test("CLI_NOT_FOUND 的 failure 消息附安装命令与下载链接（与设置面板同一口径）", () => {
   const c = new DshChunkConverter();
   c.push({ kind: "error", code: "CLI_NOT_FOUND", message: "whatever" });

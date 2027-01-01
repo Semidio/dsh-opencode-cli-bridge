@@ -691,13 +691,29 @@ v2 帮助文本：`--session, -s string  Session ID to continue, or to create if
   不会再把「会话不存在」误判成协议错误；
 - 集成用例 R03 已按 v2 语义改写（断言不判 `SESSION_INVALID`、回显给定 id）。
 
-v2 `error` 事件形状（免费额度耗尽实测）：
+v2 `error` 事件形状（2027-01-01 v2.7 免费额度耗尽实测）：
 
 ```json
-{"type":"error","sessionID":"ses_...","error":{"type":"provider.free-limit","message":"...","status":429}}
+{"type":"error","timestamp":1798791274308,"sessionID":"ses_...","error":{
+  "type":"provider.free-limit",
+  "message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "status":429,
+  "response":{"body":"{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: ...\"}}"},
+  "retryAfterMs":4190000}}
 ```
 
-映射层仍统一产出 `UPSTREAM_ERROR` finish（错误正文进 stderr/诊断，不污染正文）。
+0.1.15-rc.1 起映射：
+
+- 桥级仍产出 `UPSTREAM_ERROR`（`runCliBridge.errorCode` 兼容不变），但事件附 `upstream`：
+  白名单 `type`/`message`/`status`/`retryAfterMs`（仅缺失 message/type 时回退解析 `response.body`
+  内层错误；不转发 headers/request/旧式 `error.data` 任意原文），写入 `upstream-error` 诊断。
+- DSH 转换：HTTP 429 / rate-limit / free-limit → `RATE_LIMIT`，HTTP 5xx → `SERVER`，其他保留
+  `error.type`，无 type 回退 `UPSTREAM_ERROR`；`failure.message` 使用上游真实说明并附
+  `(provider.free-limit; HTTP 429; retry after 1h 9m 50s)`，同时传 `status` 与
+  `providerRetryAfterMs`（4190000）。
+- DSH 重试策略（适配器 `maxRetries:1`、`maxDelayMs:3000`）：`providerRetryAfterMs > maxDelayMs`
+  时 normal 模式不自动等待重试，直接展示错误与冷却提示；短冷却（≤3s）或无冷却时 429 可按
+  `RATE_LIMIT` 重试一次。
 
 ### 13.4 复验清单
 

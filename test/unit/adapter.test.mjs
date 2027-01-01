@@ -358,6 +358,38 @@ test("stream: 空请求 -> 直接 error finish，不 spawn", async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("stream: 上游 429 完整错误进入 DSH failure，终结摘要记录 RATE_LIMIT", async () => {
+  let ended;
+  const { dir, adapter } = makeAdapter({
+    cli: {
+      command: process.execPath,
+      extraArgs: [FAKE, "mode:upstream-error"],
+      timeouts: { startupMs: 5000, firstEventMs: 5000, idleMs: 5000, totalMs: 15000, shutdownMs: 1000 },
+    },
+    onRequestEnd: (info) => { ended = info; },
+  });
+  try {
+    const chunks = [];
+    for await (const c of adapter.stream({
+      provider: "opencode-bridge",
+      model: "opencode/deepseek-v4.1-flash-free",
+      messages: MESSAGES,
+      sessionId: "ses_dsh_429",
+    })) chunks.push(c);
+    const finish = chunks.at(-1);
+    assert.equal(finish.type, "finish");
+    assert.equal(finish.reason.kind, "error");
+    const failure = finish.reason.failure;
+    assert.equal(failure.code, "RATE_LIMIT");
+    assert.equal(failure.status, 429);
+    assert.equal(failure.providerRetryAfterMs, 4190000);
+    assert.match(failure.message, /Free usage limit reached\. Connect a provider/);
+    assert.match(failure.message, /retry after 1h 9m 50s/);
+    assert.equal(ended.finishKind, "error");
+    assert.equal(ended.finishCode, "RATE_LIMIT");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("prepareCall 返回 model + stream，stream 行为一致", async () => {
   const { dir, adapter } = makeAdapter();
   try {

@@ -227,12 +227,13 @@ test("startup 超时：spawn 成功但无任何事件时触发 timedOutLayer=sta
 });
 
 test("startup 不误杀（ISSUE-009）：首事件已到达的长回合（>startupMs）正常完成", async () => {
-  // fake "slow" 立刻写 step_start（首事件 <100ms），随后 800ms 才写正文。
-  // startupMs=150 远小于总时长：startup 层必须在首事件到达时解除，
-  // 不得在回合进行中把进程杀掉（修复前 timedOut=true / layer=startup）。
+  // fake "slow" 立刻写 step_start（首事件通常 <150ms），随后 1000ms 才写正文。
+  // 并行跑测试时 Node 子进程启动可能超过 150ms，故 startupMs 取 500ms，仍远小于总时长：
+  // startup 层必须在首事件到达时解除，不得在回合进行中把进程杀掉
+  //（修复前 timedOut=true / layer=startup）。
   const { opts, stdoutLines } = makeOpts("slow", {
-    timeouts: { startupMs: 150, firstEventMs: 5000, idleMs: 5000, totalMs: 5000, shutdownMs: 500 },
-    env: { ...process.env, FAKE_MODE: "slow", FAKE_SLOW_MS: "800" },
+    timeouts: { startupMs: 500, firstEventMs: 5000, idleMs: 5000, totalMs: 5000, shutdownMs: 500 },
+    env: { ...process.env, FAKE_MODE: "slow", FAKE_SLOW_MS: "1000" },
   });
   const out = await runCliProcess(opts);
   assert.equal(out.timedOut, false);

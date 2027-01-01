@@ -91,6 +91,32 @@ switch (MODE) {
     line(finish("msg_1", "stop", T1));
     break;
 
+  case "upstream-error": {
+    // 2027-01-01 OpenCode v2.7 实测 shape：error 对象带 type/message/status/retryAfterMs 与 response.body。
+    const body = JSON.stringify({
+      type: "error",
+      error: {
+        type: "FreeUsageLimitError",
+        message: "Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go?utm_source=gateway&utm_medium=refusal&utm_campaign=free-limit",
+      },
+    });
+    line(stepStart("msg_1"));
+    line({
+      type: "error",
+      timestamp: 1798791274308,
+      sessionID: SID,
+      error: {
+        type: "provider.free-limit",
+        message: "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        status: 429,
+        response: { body },
+        retryAfterMs: 4190000,
+      },
+    });
+    process.exitCode = 1;
+    break;
+  }
+
   case "partial-line":
     line(stepStart("msg_1"));
     line(text("msg_1", "BEFORE_TRUNCATION"));

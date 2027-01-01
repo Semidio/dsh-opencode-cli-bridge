@@ -16,6 +16,7 @@ export type {
   CliUsage,
   FinishReason,
   ErrorCode,
+  CliUpstreamError,
   CliDiagnostic,
   CliBridgeEvent,
   CliBridgeOptions,

@@ -2,6 +2,7 @@ import type { CliBridgeEvent, CliDiagnostic, CliUsage } from "./types.js";
 import { ZERO_USAGE } from "./types.js";
 import { toFinishMapping, type FinishMapping } from "./errors.js";
 import { isRecord } from "./parse-lines.js";
+import { extractUpstreamError } from "./upstream-error.js";
 
 export interface MapperOptions {
   /**
@@ -170,7 +171,19 @@ export class OpenCodeEventMapper {
 
       case "error": {
         this.#sawErrorEvent = true;
-        events.push({ kind: "error", code: "UPSTREAM_ERROR", message: "upstream error" });
+        // OpenCode v2.7 的 error 事件带结构化 error.{type,message,status,retryAfterMs}。
+        // 桥仍按 UPSTREAM_ERROR 分类，但把白名单字段附在事件上传给 DSH 转换层，
+        // 避免 DSH 只能显示静态 "Upstream model error" + UPSTREAM_ERROR。
+        const upstream = extractUpstreamError(raw);
+        events.push({
+          kind: "error",
+          code: "UPSTREAM_ERROR",
+          message: upstream?.message ?? "upstream error",
+          ...(upstream !== undefined ? { upstream } : {}),
+        });
+        if (upstream !== undefined) {
+          diagnostics.push({ kind: "upstream-error", error: upstream });
+        }
         break;
       }
 

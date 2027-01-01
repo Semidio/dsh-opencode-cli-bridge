@@ -59,7 +59,7 @@ test("tool_use 产出 tool 事件但不产出正文", () => {
   assert.equal(m.hasText, false);
 });
 
-test("stdout error 事件 -> UPSTREAM_ERROR，且不搬运 payload 原文", () => {
+test("stdout 旧式 error 事件仍 -> UPSTREAM_ERROR，且不搬运任意 payload 原文", () => {
   const m = new OpenCodeEventMapper();
   const r = m.push({
     type: "error",
@@ -70,10 +70,64 @@ test("stdout error 事件 -> UPSTREAM_ERROR，且不搬运 payload 原文", () =
   assert.equal(r.events[0].kind, "error");
   assert.equal(r.events[0].code, "UPSTREAM_ERROR");
   assert.equal(r.events[0].message, "upstream error");
+  assert.equal(r.events[0].upstream, undefined);
   assert.ok(!r.events[0].message.includes("sensitive upstream details"));
   assert.equal(r.diagnostics.length, 0);
   assert.equal(m.sawAnyEvent, true);
   assert.equal(m.finalize().length, 0, "error 事件已是终止事件，finalize 不再补 PROTOCOL_ERROR");
+});
+
+test("OpenCode v2.7 结构化 error -> 提取 message/type/status/retryAfterMs 并记录诊断", () => {
+  const m = new OpenCodeEventMapper();
+  const outer = "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.";
+  const r = m.push({
+    type: "error",
+    timestamp: 1798791274308,
+    sessionID: "ses_limit",
+    error: {
+      type: "provider.free-limit",
+      message: outer,
+      status: 429,
+      response: {
+        body: JSON.stringify({
+          type: "error",
+          error: { type: "FreeUsageLimitError", message: "Free models work in OpenCode (https://opencode.ai)" },
+        }),
+      },
+      retryAfterMs: 4190000,
+    },
+  });
+  assert.equal(r.events.length, 1);
+  const ev = r.events[0];
+  assert.equal(ev.kind, "error");
+  assert.equal(ev.code, "UPSTREAM_ERROR", "桥级分类保持 UPSTREAM_ERROR");
+  assert.equal(ev.message, outer, "事件 message 用上游真实说明，不再是 generic 'upstream error'");
+  assert.deepEqual(ev.upstream, {
+    type: "provider.free-limit", message: outer, status: 429, retryAfterMs: 4190000,
+  });
+  assert.deepEqual(r.diagnostics, [{ kind: "upstream-error", error: ev.upstream }]);
+});
+
+test("结构化 error 缺外层 message/type 时回退 response.body 内层错误，非法 status/retry 丢弃", () => {
+  const m = new OpenCodeEventMapper();
+  const r = m.push({
+    type: "error",
+    sessionID: "ses_limit",
+    error: {
+      status: 429,
+      retryAfterMs: -1,
+      response: {
+        body: JSON.stringify({
+          type: "error",
+          error: { type: "FreeUsageLimitError", message: "Too many requests" },
+        }),
+      },
+    },
+  });
+  const ev = r.events[0];
+  assert.equal(ev.kind, "error");
+  assert.deepEqual(ev.upstream, { type: "FreeUsageLimitError", message: "Too many requests", status: 429 });
+  assert.equal(ev.message, "Too many requests");
 });
 
 test("未知事件 -> unknown-event 诊断，不抛错", () => {

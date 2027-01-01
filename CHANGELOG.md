@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.15-rc.1（2027-01-01，预发布）
+
+### 改进：OpenCode 上游 429 等错误详情与冷却时长透传到 DSH
+
+- **根因**：`map-events.ts` 把 OpenCode `type:"error"` 事件压成 generic `"upstream error"`，丢弃了
+  v2.7 `error` 对象里的 `type` / `message` / `status` / `retryAfterMs`；`to-dsh-chunks.ts` 又只按
+  桥级 `ErrorCode` 查静态文案表，所以 DSH 只能看到 `Upstream model error` + `UPSTREAM_ERROR`。
+- **结构化提取**：新增 `src/upstream-error.ts` 白名单读取上述四个字段（缺失 message/type 时回退解析
+  `response.body` 的内层错误）；不转发 headers/request/整段 payload，旧式 `error.data` 任意内容仍
+  不搬运；清洗 ANSI/控制字符并限长 1000 字符。诊断新增 `upstream-error` 记录（写入 `diagnostics.log`）。
+- **DSH 失败对象**：HTTP 429 / rate-limit / free-limit → `RATE_LIMIT`；HTTP 5xx → `SERVER`；其余保留
+  上游 `error.type`（如 `provider.no-route`），无 type 回退 `UPSTREAM_ERROR`。`failure.message` 使用
+  上游真实说明并附 `(provider.free-limit; HTTP 429; retry after 1h 9m 50s)`，同时传
+  `status: 429` 与 `providerRetryAfterMs: 4190000`（来自 OpenCode 实测 `retryAfterMs`）。
+- **与 DSH 重试策略的配合**：适配器策略为 `maxRetries: 1`、`maxDelayMs: 3000`；DSH `dsh-llm-retry`
+  在 `providerRetryAfterMs > maxDelayMs` 的 normal 模式下不会等待自动重试（本次 419 万 ms 直接展示
+  错误与冷却提示）；若冷却 ≤3s 或未给出，429 可按 `RATE_LIMIT` 重试一次。
+- 桥级 `runCliBridge.errorCode` 仍为 `UPSTREAM_ERROR`（兼容既有日志/测试）；面向 DSH 的失败对象使用
+  上述更具体的 code 与详情。`requests.log` 终结摘要相应记录 `finish=error:RATE_LIMIT`。
+
 ## 0.1.14（2027-01-01）
 
 > 由预发布 `0.1.14-rc.2` 经用户实机两轮续聊验收通过后转正。

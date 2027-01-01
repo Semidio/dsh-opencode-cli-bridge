@@ -1,4 +1,4 @@
-import type { CliBridgeEvent, CliUsage, ErrorCode, FinishReason } from "./types.js";
+import type { CliBridgeEvent, CliUsage, CliUpstreamError, ErrorCode, FinishReason } from "./types.js";
 import { ZERO_USAGE } from "./types.js";
 import { CliBridgeAbortError, CliBridgeError } from "./errors.js";
 import { formatNotFoundMessage } from "./install-advice.js";
@@ -73,8 +73,62 @@ export function mapUsage(usage: CliUsage): DshTokenUsage {
   return out;
 }
 
-function toFailure(code: ErrorCode): DshLlmFailure {
-  return { message: FAILURE_MESSAGES[code], code };
+const RATE_LIMIT_RE = /rate[-_. ]?limit|free[-_. ]?(?:usage[-_. ]?)?limit/i;
+
+/** 上游结构化错误 → DSH 失败对象可读的冷却时长（向上取整到秒）。 */
+function formatRetryAfterMs(ms: number): string {
+  const totalSeconds = Math.max(1, Math.ceil(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const parts: string[] = [];
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0) parts.push(`${minutes}m`);
+  if (seconds > 0 || parts.length === 0) parts.push(`${seconds}s`);
+  return parts.join(" ");
+}
+
+/**
+ * 上游错误 → DSH `LlmFailure.code`：
+ * - HTTP 429 / rate-limit / free-limit → `RATE_LIMIT`（DSH 重试策略据此识别可重试；
+ *   实际是否等待由 DSH 根据 providerRetryAfterMs 与 policy.maxDelayMs 决定）；
+ * - HTTP 5xx → `SERVER`；
+ * - 其余保留上游 `error.type`（如 `provider.no-route`），无 type 时回退桥级 code。
+ */
+function upstreamDshCode(upstream: CliUpstreamError): string | undefined {
+  if (upstream.status === 429 || (upstream.type !== undefined && RATE_LIMIT_RE.test(upstream.type))) {
+    return "RATE_LIMIT";
+  }
+  if (upstream.status !== undefined && upstream.status >= 500 && upstream.status <= 599) {
+    return "SERVER";
+  }
+  return upstream.type;
+}
+
+/**
+ * 桥级错误码 → DSH 失败对象。
+ * 带 upstream 时保留上游 message，并把原始 type / HTTP status / 冷却时长补进可见文案
+ * （DSH 聊天界面只渲染 failure.message 与 failure.code，不直接展示 providerRetryAfterMs）。
+ */
+function toFailure(code: ErrorCode, upstream?: CliUpstreamError): DshLlmFailure {
+  if (upstream === undefined) {
+    return { message: FAILURE_MESSAGES[code], code };
+  }
+  const dshCode = upstreamDshCode(upstream) ?? code;
+  let message = upstream.message ?? FAILURE_MESSAGES[code];
+  const details: string[] = [];
+  if (upstream.type !== undefined && upstream.type !== dshCode) details.push(upstream.type);
+  if (upstream.status !== undefined) details.push(`HTTP ${upstream.status}`);
+  if (upstream.retryAfterMs !== undefined) {
+    details.push(`retry after ${formatRetryAfterMs(upstream.retryAfterMs)}`);
+  }
+  if (details.length > 0) message = `${message} (${details.join("; ")})`;
+  return {
+    message,
+    code: dshCode,
+    ...(upstream.status !== undefined ? { status: upstream.status } : {}),
+    ...(upstream.retryAfterMs !== undefined ? { providerRetryAfterMs: upstream.retryAfterMs } : {}),
+  };
 }
 
 function toDshFinish(reason: FinishReason, code?: ErrorCode): DshFinishReason {
@@ -194,7 +248,7 @@ export class DshChunkConverter {
         return [];
       case "error":
         this.#usage = mapUsage(ZERO_USAGE);
-        this.#finish = { kind: "error", failure: toFailure(event.code) };
+        this.#finish = { kind: "error", failure: toFailure(event.code, event.upstream) };
         return [];
     }
   }

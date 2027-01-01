@@ -114,3 +114,21 @@ test("fake empty -> finish(error, EMPTY_RESPONSE)", async () => {
     assert.equal(finish.reason.failure.code, "EMPTY_RESPONSE");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("fake upstream-error -> OpenCode 429 错误内容与 CD 时长透传到 DSH failure", async () => {
+  const { dir, opts } = baseOpts("upstream-error");
+  try {
+    const chunks = await collect(opts);
+    const finish = chunks.at(-1);
+    assert.equal(finish.type, "finish");
+    assert.equal(finish.reason.kind, "error");
+    const failure = finish.reason.failure;
+    assert.equal(failure.code, "RATE_LIMIT");
+    assert.equal(failure.status, 429);
+    assert.equal(failure.providerRetryAfterMs, 4190000);
+    assert.match(failure.message, /Free usage limit reached\. Connect a provider/);
+    assert.match(failure.message, /provider\.free-limit/);
+    assert.match(failure.message, /HTTP 429/);
+    assert.match(failure.message, /retry after 1h 9m 50s/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

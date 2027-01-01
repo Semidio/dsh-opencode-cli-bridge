@@ -53,11 +53,28 @@ export type ErrorCode =
   | "TOOL_ONLY_RESPONSE"
   | "UNKNOWN";
 
+/**
+ * OpenCode `type:"error"` 事件里可安全转发的结构化字段（2027-01-01 v2.7 实测）。
+ * 只提取面向用户的 message、错误 type、HTTP status 与冷却 retryAfterMs；
+ * 不搬运 response headers、request 或整段原始 payload。
+ */
+export interface CliUpstreamError {
+  /** OpenCode `error.type`，如 `provider.free-limit`。 */
+  type?: string;
+  /** 上游错误说明（优先 `error.message`，缺失时解析 `response.body` 的内层 message）。 */
+  message?: string;
+  /** 上游 HTTP 状态码（100–599，非法值丢弃）。 */
+  status?: number;
+  /** 上游建议的再次尝试冷却时间（毫秒，>0，非法值丢弃）。 */
+  retryAfterMs?: number;
+}
+
 export type CliDiagnostic =
   | { kind: "unknown-event"; raw: unknown }
   | { kind: "protocol-line"; line: string; reason: string }
   | { kind: "stderr"; chunk: string }
-  | { kind: "state"; message: string };
+  | { kind: "state"; message: string }
+  | { kind: "upstream-error"; error: CliUpstreamError };
 
 export type CliBridgeEvent =
   | { kind: "start"; sessionId: string; messageId?: string }
@@ -73,7 +90,7 @@ export type CliBridgeEvent =
       cost: number;
       code?: ErrorCode;
     }
-  | { kind: "error"; code: ErrorCode; message: string; raw?: unknown };
+  | { kind: "error"; code: ErrorCode; message: string; raw?: unknown; upstream?: CliUpstreamError };
 
 export interface CliBridgeOptions {
   workspace: string;

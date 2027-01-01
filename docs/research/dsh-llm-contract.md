@@ -199,4 +199,8 @@ yield { type: "finish", reason: ... }   // 错误路径 reason.kind = "error"/"a
 
 ## 8. 遗留改进项（继承自 memory.md 3A.9）
 
-stdout `type:"error"` 事件当前被 CliBridge 按未知事件处理，错误码兜底 `PROTOCOL_ERROR`；应显式映射 `UPSTREAM_ERROR`（子项目 3 前处理）。
+- ~~stdout `type:"error"` 事件当前被 CliBridge 按未知事件处理，错误码兜底 `PROTOCOL_ERROR`；应显式映射 `UPSTREAM_ERROR`。~~
+  已在 0.1.15-rc.1 解决并增强：桥级仍映射 `UPSTREAM_ERROR`，同时把 OpenCode v2.7 `error` 事件中的
+  `message` / `type` / `status` / `retryAfterMs` 转成 DSH `LlmFailure`（`RATE_LIMIT`/`SERVER`/上游 type、
+  `failure.status`、`failure.providerRetryAfterMs` 与含冷却提示的可见 message），详见
+  `docs/research/upstream-error.md`。
