@@ -1,6 +1,6 @@
 /**
  * dsh-opencode-bridge Client 半区：插件管理页（Plugins）中的快速自检页面。
- * 只注册 plugins.row.config（key = 包名#行 id），不注册 settings.section，不进入 Settings 导航。
+ * 只注册 plugins.bundle.config（key = 包名 dsh-opencode-bridge），直接显示在插件管理页的“设置”标签；不注册 settings.section，不进入 Settings 导航。
  */
 window.__ModuleLoader__.load({
   id: "dsh-opencode-bridge",
@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
     const React = require("react");
     const h = React.createElement;
     const { useCallback, useEffect, useRef, useState } = React;
-    const ROW_CONFIG_KEY = "dsh-opencode-bridge#llm-opencode-bridge";
+    const BUNDLE_CONFIG_KEY = "dsh-opencode-bridge";
     const SELF_CHECK_URL = "/api/opencode-bridge.selfcheck";
     const GROUP_ORDER = ["plugin", "cli", "models", "paths", "runtime", "recent"];
 
@@ -162,9 +162,9 @@ window.__ModuleLoader__.load({
     return {
       inject: ["slots"],
       apply(ctx) {
-        const dispose = ctx.slots.inject("plugins.row.config", () => ctx.slots.register({
-          name: "plugins.row.config",
-          key: ROW_CONFIG_KEY,
+        const dispose = ctx.slots.inject("plugins.bundle.config", () => ctx.slots.register({
+          name: "plugins.bundle.config",
+          key: BUNDLE_CONFIG_KEY,
         }, SelfCheckPage));
         return () => {
           try {

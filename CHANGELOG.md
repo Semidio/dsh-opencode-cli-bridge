@@ -2,7 +2,7 @@
 
 ## 0.1.6-rc.1 (2027-01-02)（预发布）
 
-- 插件管理页新增快速自检页面：Client 半区只注册 `plugins.row.config`（key `dsh-opencode-bridge#llm-opencode-bridge`），仅在 Plugins 页 `dsh-opencode-bridge` 插件行显示 **Configure** 入口；不注册 `settings.section`、不进入 Settings 导航；不提供深度 ACP/模型探测。
+- 插件管理页新增快速自检页面：Client 半区只注册 `plugins.bundle.config`（key `dsh-opencode-bridge`），直接渲染在 Plugins 页 `dsh-opencode-bridge` 插件的“设置”标签；不注册 `settings.section`、不进入 Settings 导航；不提供深度 ACP/模型探测。
 - Host 注册只读路由 `GET /api/opencode-bridge.selfcheck`：检查插件/provider、acpArgs、OpenCode CLI 路径与版本、用户环境模型目录、运行目录可写、会话映射、诊断日志、隔离运行时 `auth.json` 副本与最近 ACP 错误摘要（含 429 的 errorName/status/retryAfterMs）；不启动 ACP、不调用模型。
 - `package.json` 增加 `./client` 导出与 `dsh.client.platform=web`；新增 `scripts/build-client.mjs` 将 `src/client.js` 复制到 `lib/client.js`，构建/测试脚本同步执行。单元测试 27 项 + 集成测试 11 项连续两轮全绿（新增自检、路由、Client 槽位与插件接线测试）；以预发布 `0.1.6-rc.1` 打包安装；等待用户确认后再转正式版 `0.1.6`。
 

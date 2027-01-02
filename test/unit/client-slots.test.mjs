@@ -18,7 +18,7 @@ function loadClient() {
 
 const reactStub = { createElement: () => null };
 
-test('client: registers plugins.row.config for the plugin row only (no settings.section)', () => {
+test('client: registers plugins.bundle.config for the bundle Settings tab only (no settings.section)', () => {
   const definition = loadClient();
   assert.equal(definition.id, 'dsh-opencode-bridge');
   const injected = [];
@@ -30,10 +30,10 @@ test('client: registers plugins.row.config for the plugin row only (no settings.
     },
   };
   const dispose = definition.factory(() => reactStub).apply(ctx);
-  assert.deepEqual(injected, ['plugins.row.config'], '只注册插件管理页行配置槽位');
+  assert.deepEqual(injected, ['plugins.bundle.config'], '只注册插件管理页 bundle 配置槽位');
   assert.equal(registered.length, 1);
-  assert.equal(registered[0].descriptor.name, 'plugins.row.config');
-  assert.equal(registered[0].descriptor.key, 'dsh-opencode-bridge#llm-opencode-bridge');
+  assert.equal(registered[0].descriptor.name, 'plugins.bundle.config');
+  assert.equal(registered[0].descriptor.key, 'dsh-opencode-bridge');
   assert.equal(typeof registered[0].component, 'function');
   assert.ok(!injected.includes('settings.section'), '不注册 Settings 导航页面');
   assert.equal(typeof dispose, 'function');
