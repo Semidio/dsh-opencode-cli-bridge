@@ -1,0 +1,44 @@
+# Changelog
+
+## 0.1.4 (2027-01-02)
+
+- 变体改为随 DSH 会话的 agent preset 自动切换：`ptc`→`agent`，`chat`→`chat`，`minimal`→`minimal`，`standard` 等 legacy→视同 `ptc`→`agent`；DSH 0.4.1 已弃用的 `cordis` 不做兼容。移除模型 id 后缀选择（不再暴露 `@chat`/`@minimal` 模型）与 `exposeVariants` 配置；模型选择器只显示基础模型 id。
+- 新增 `resolvePreset`（通过 `ctx.agents.get(sessionId)` + `ctx.agentPresets.presetForSession/composedPreset`/session header 读取当前 preset），日志 `turn-started` 记录 `variant`/`mode`/`preset`；变体或执行模式变化时重建 OpenCode 会话。
+- 不再要求 DSH 必须提供 `run_code`（移除 `PTC_PRESET_REQUIRED`）：有 `run_code` 时直接 yield 真实 DSH root `run_code`（0.4.1 ptc 方式）；没有 `run_code`（0.4.0 的 chat/minimal/standard 等原生 preset）时走插件内兼容——OpenCode 仍只看到 `dsh_run_code`，桥接把当前会话可用 DSH 原生工具按标准 `Available run_code tool <name>:` SDK 格式注入工具描述（含参数 TS 类型），解析程序中的单个 `tools.<name>({...})` 调用并 yield 对应的真实 DSH 原生 tool call；无对应工具/多个调用/参数无法解析时返回 MCP 错误（`fallback-rejected` 日志），全部可用工具由当前 preset 声明 ∩ 变体白名单决定。
+- 兼容模式只做静态解析，不执行模型生成的程序；单个工具调用的结果（文本/图片）直接作为 MCP 工具结果回传 OpenCode。
+- 测试：单元 18 项（新增 preset→变体映射、fallback 解析器/SDK 描述）与集成 9 项（新增 preset 选变体、fallback 工具回退、缺失工具报错、模型列表无后缀）全部通过；版本 0.1.4 重打包并重装 desktop profile。
+
+## 0.1.3 (2027-01-02)
+
+- 用户上传的文件（含音频/视频）转发：解析 DSH 文件句柄文本（`[File "name" (...): verbatim read-only copy saved at "path"...]`），以 ACP `resource_link`（`file:` URI + 准确 MIME）附给 OpenCode；同时支持原始 DSH `file` 块（通过附件服务 `fileHostPath`）。音频/视频按 OpenCode 支持的媒体类型映射（mp3/mp4/mov/webm/ogg/wav/flac/...），PDF/图片/文本也会正确映射。
+- 音频/视频“作为文件处理”：OpenCode 对 `audio/*`、`video/*` 媒体附件按其模型能力转发给模型（Gemini 等支持的模型可直接理解），不支持的容器作为普通文件保存路径文本，由模型自行处理。
+- DSH 工具结果图片回传：`lastToolResult` 收集工具结果里的 `image` 块（如 `read_image`、cua 截图），适配器读取字节后作为 MCP `image` 内容块（base64 + mimeType）随 `dsh_run_code` 工具结果返回，OpenCode 转为模型可见的图片附件；读取失败附占位文本不中断。`toolResultText` 不再输出 `[image result omitted]`。
+- 诊断：`dsh-tool-result` 增加 `imageCount`；损坏图片读取记录 `tool-image-read-failed`。
+- 单元测试 13 项 + 集成测试 5 项全部通过；版本 0.1.3 重打包并重装 desktop profile。
+
+## 0.1.2 (2027-01-02)
+
+- 模型目录改为在**用户真实 OpenCode 环境**中查询 `opencode --standalone models`（只读、不隔离、不复制凭据），与用户在 OpenCode 后台允许的模型列表一致（实测 3 个，而非隔离环境默认的 8 个）。
+- 移除 `filterFreeModels`：模型列表**不再只保留免费模型**，免费与付费均原样暴露、无开关切换；静态保底仍为免费模型。
+- 新增 `userOpencodeEnv`：只移除 DSH 注入的 `OPENCODE_*` 覆盖项，保留用户 HOME/XDG/凭据/配置；目录查询失败时回退静态免费列表。
+- `catalog-loaded` 诊断改为 `source=user-opencode-env` 并记录模型 id 列表。
+- 单元测试 9 项 + 集成测试 3 项通过；版本 0.1.2 重打包并重装 desktop profile（原版 `dsh-opencode-cli-bridge` 保持停用）。
+
+## 0.1.1 (2027-01-02)
+
+- 按用户澄清简化职责：插件**只把 OpenCode 免费模型像普通模型一样暴露给 DSH**，不承担付费 provider 的接入/可用性保证。
+- 移除 `copyAuth`、`freeModelsOnly`、`opencodeConfig` 配置项与合并逻辑；`prepareRuntime` 永远不复制真实 `auth.json`，并删除隔离目录中已有的 `auth.json` 副本。
+- 模型目录始终只保留 id 含 `free` 的 `opencode/*` 免费模型（实测 8 个）；不再暴露/配置任何付费 provider。
+- 清理旧运行时与临时目录中的 `auth.json` 凭据副本；用户源 `~/.local/share/opencode/auth.json` 与 `~/.config/opencode/opencode.jsonc` 未改动。
+- 单元测试 7 项 + 集成测试 3 项全部通过；重新打包并重装到 desktop profile（原版 `dsh-opencode-cli-bridge` 保持停用）。
+
+## 0.1.0 (2027-01-01)
+
+- 首个 v2 桥接实现：LlmAdapter provider `opencode-bridge-next`，OpenCode ACP（`opencode acp`）+ MCP Streamable HTTP 网关（server `dsh`，工具 `run_code`）。
+- 真实 DSH `run_code` root tool call 映射：MCP `dsh_run_code` → 真实 root tool-call → 下一 step 回填结果；通过 Auto 权限预设 auto-review（辅助请求转发到非桥接 provider）。
+- 白名单包装（程序前置 IIFE 收窄 `globalThis.tools`）+ 三变体 agent/chat/minimal（`@chat`/`@minimal` 模型后缀）。
+- 隔离 OpenCode 运行时（独立 XDG + auth 复制 + `OPENCODE_DISABLE_PROJECT_CONFIG` + `OPENCODE_CONFIG_CONTENT` 受控 agent/权限/策略），系统提示与 SDK 从 DSH system section 提取并过滤。
+- 回合状态机、`session/resume` 续轮、会话绑定持久化、MCP 网关 token 鉴权、取消/清理、诊断日志。
+- 单元测试 5 项 + 集成测试 3 项（mock ACP 驱动真实 MCP 网关与适配器）；真实桌面 Spike 07 E2E（mock ACP）通过。
+- 2027-01-02：真实桌面 + 真实 OpenCode 模型（`deepseek/deepseek-flash`）工具调用级 E2E 通过；`turn.ts` 增加 MCP 调用/DSH 结果预览诊断日志。
+- 2027-01-02：默认改为不复制 OpenCode `auth.json`、只暴露免费模型（该版本的 `copyAuth`/`freeModelsOnly`/`opencodeConfig` 选项已在 0.1.1 移除）。
