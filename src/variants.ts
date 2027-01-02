@@ -31,7 +31,9 @@ const BASE_LOCAL_RULES: readonly OpenCodeRule[] = [
   { action: 'grep', resource: '*', effect: 'allow' },
   { action: 'skill', resource: '*', effect: 'allow' },
   { action: 'question', resource: '*', effect: 'allow' },
-  { action: 'dsh_*', resource: '*', effect: 'allow' },
+  { action: 'webfetch', resource: '*', effect: 'allow' },
+  { action: 'websearch', resource: '*', effect: 'allow' },
+  { action: 'dshbridge_*', resource: '*', effect: 'allow' },
 ];
 
 /** 硬策略：禁止任何本地写/执行/子代理/外部目录/插件/非 dsh MCP。 */
@@ -43,10 +45,7 @@ const BASE_POLICIES: readonly OpenCodeRule[] = [
   { action: 'tool.use', resource: 'edit:*', effect: 'deny' },
   { action: 'tool.use', resource: 'subagent:*', effect: 'deny' },
   { action: 'tool.use', resource: 'execute:*', effect: 'deny' },
-  { action: 'tool.use', resource: 'webfetch:*', effect: 'deny' },
-  { action: 'tool.use', resource: 'websearch:*', effect: 'deny' },
   { action: 'tool.use', resource: 'external_directory:*', effect: 'deny' },
-  { action: 'websearch.use', resource: '*', effect: 'deny' },
 ];
 
 /** 只读/研究型 DSH 工具（chat 变体）。 */

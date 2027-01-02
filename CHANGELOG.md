@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4-rc.3 (2027-01-02)（预发布）
+
+- 修复 rc.2 重命名 MCP server 后的权限遗漏：OpenCode agent 的 permissions allow 规则由 `dsh_*` 改为 **`dshbridge_*`**（原规则只匹配旧的 `dsh_run_code`；新的 `dshbridge_run_code` 被首条 `* deny` 挡住，模型无法调用任何 DSH 工具，只能用本地 read/glob 并回答“无法联网”）。`mcp.use` allow 保持 `resource: dshbridge`。
+- 按原计划恢复 OpenCode 本地只读网络工具：agent permissions 增加 `webfetch`/`websearch` allow；从硬策略中移除 `tool.use webfetch:*`、`tool.use websearch:*`、`websearch.use *` 的拒绝规则。仍禁用本地 `edit`/`shell`/`subagent`/`execute`/`external_directory`、`plugin.use` 与非桥接 `mcp.use`。说明：OpenCode v2.7.0 源码中没有本地 `webfetch` 工具实现（权限动作名存在但模型侧无该工具），本地 `websearch` 工具可见但需要 OpenCode 自身的搜索 provider/额度（隔离环境不复制用户 provider 凭据或 OpenCode 付费额度）；实际联网通过 `dshbridge_run_code` 调用 DSH 的 `web_search`/`web_fetch`（chat/agent 等 preset 声明了这些工具）已验证可用。
+- 单元测试 20 项 + 集成测试 9 项连续两轮全绿；真实模型冒烟：fallback 聊天模式模型通过 `dshbridge_run_code` 调用 DSH `tools.web_search`/`tools.web_fetch`，本地 `webfetch`/`websearch` 已放开。以预发布 `0.1.4-rc.3` 重新打包并安装；等待用户确认后再转正式版 `0.1.4`。
+
 ## 0.1.4-rc.2 (2027-01-02)（预发布）
 
 - 修复 DSH 会话中免费模型（`opencode/*-free`）稳定报 `session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.` 的问题：根因是 **OpenCode 对名为 `dsh` 的 MCP server 存在冲突/特殊处理**（同一隔离环境、同一模型、同一 config 下：MCP server 名 `dsh` → 429；`bar`/`dshbridge`/`dsh2` 或无 MCP → 正常）。

@@ -35,10 +35,10 @@ npm run build
 
 # 打包并安装到 DSH profile（Desktop 的 profile 名是 desktop）
 npm pack
-dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.2.tgz
+dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.3.tgz
 ```
 
-仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.4-rc.2.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.2.tgz`。
+仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.4-rc.3.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.3.tgz`。
 
 也可以在 profile 的 `cordis.patch.yml` 手动加入（开发期热加载可直接指向构建产物）：
 
@@ -86,7 +86,7 @@ DSH 会话（主模型 = opencode-bridge-next/<model>；变体/执行模式由�
       └─ OpenCode 结束（end_turn）→ 桥接输出 usage + finish(stop) → 关闭 MCP 网关 / session/close / 退出 ACP
 ```
 
-- **OpenCode 本地工具**：只读 `read`/`glob`/`grep`/`skill` 等保留（直接读文件，不经过 DSH 沙箱，这是已接受的取舍）；`edit`/`shell`/`subagent`/`webfetch`/`websearch`/`external_directory` 被 OpenCode 硬策略禁用。
+- **OpenCode 本地工具**：只读 `read`/`glob`/`grep`/`skill`/`websearch` 等保留（直接执行，不经过 DSH 沙箱，这是已接受的取舍）；`webfetch`/`websearch` 的权限均已放行，但 OpenCode v2.7.0 源码中**没有本地 `webfetch` 工具实现**（模型侧不会出现该工具），本地 `websearch` 需要 OpenCode 自身的搜索 provider/额度（隔离环境不复制用户 provider 凭据/付费额度）；`edit`/`shell`/`subagent`/`execute`/`external_directory` 被 OpenCode 硬策略禁用。通过 `dshbridge_run_code` 调用 DSH 的 `web_search`/`web_fetch` 仍可用（受当前 preset 声明的工具限制），联网实际走这里。
 - **DSH 工具**：OpenCode 只能通过 `dshbridge_run_code` 程序内的 `await tools.<name>(args)` 调用。`ptc` preset 下程序由 DSH 的 PTC 运行时在会话沙箱内执行，`agent` 变体暴露 DSH 绑定的全部工具（含 `cua` 与对应指引段）；`chat` 仅只读集合；`minimal` 仅 `pwsh`/`bash`/`read_image`。会话没有 `run_code` 时（0.4.0 的 `chat`/`minimal`/`standard` 等原生 preset）：兼容模式每次程序只支持一个 `await tools.<name>({...})` 调用（不支持变量/多调用/结果后处理）；可用工具 = 当前 preset 声明的工具 ∩ 变体白名单，按标准 run_code SDK 格式列在 `dshbridge_run_code` 描述中；桥接解析后 yield 对应的真实 DSH 原生 tool call；无对应工具、多个调用或无法解析时返回 MCP 错误。
 - **系统提示**：从 DSH 请求的 system 消息 `source.sections` 按 section 名提取——工具指引段（`tool:*`/`tools:*`/`mcp*`，按变体决定是否保留 `computer-use:*`）不进入 OpenCode agent system；`tools:sdk` 段进入 MCP 工具描述并按白名单过滤工具声明块。
 - **隔离**：`~/.dsh-opencode-bridge-next/runtime/<dsh-session>/` 下独立 `home`/`cfg`/`data`/`cache`/`state`；**不复制真实 OpenCode `auth.json`**（不把用户 OpenCode 凭据带进隔离运行时）；模型目录来自用户真实 OpenCode 环境（见「模型目录」）；项目配置、AGENTS.md 自动注入、项目/全局插件、非 `dshbridge` MCP、skills 均被压制（spikes 03 实测）。
@@ -123,7 +123,7 @@ npm run test:integration  # mock ACP + 真实 MCP 网关 + 适配器跨 step/多
 
 ## 已知限制与注意事项
 
-- **MCP server 名**：桥接的 MCP server 名为 `dshbridge`（OpenCode 模型看到 `dshbridge_run_code`）。不要改回 `dsh`：OpenCode 对名为 `dsh` 的 MCP server 会把免费模型请求报成 `Free usage limit reached`（同一隔离环境/同一模型下 A/B 验证；与额度、凭据无关）。
+- **MCP server 名**：桥接的 MCP server 名为 `dshbridge`（OpenCode 模型看到 `dshbridge_run_code`）。不要改回 `dsh`：OpenCode 对名为 `dsh` 的 MCP server 会把免费模型请求报成 `Free usage limit reached`（同一隔离环境/同一模型下 A/B 验证；与额度、凭据无关）。 OpenCode agent 权限 allow 规则也必须是 `dshbridge_*`（不是旧的 `dsh_*`），否则 `dshbridge_run_code` 会被 agent 的 `* deny` 挡住，模型只能使用本地 read/glob，无法调用 DSH 的 web_search/web_fetch 等工具。
 - **DSH preset 兼容**：`ptc` 下走真实 root `run_code`（PTC 程序、auto-review 正常）。0.4.0 的非 PTC 原生 preset（`chat`/`minimal`/`standard`）没有 `run_code`，桥接采用插件内回退：每次 `dshbridge_run_code` 仅支持单个 `tools.<name>({...})` 调用（不支持变量/多调用/结果后处理），解析后 yield 对应 DSH 原生工具调用；可用工具受当前 preset 声明与变体白名单交集限制，缺失工具/解析失败/多个调用返回 MCP 错误。0.4.1 已弃用的 `cordis` preset 不兼容。
 - **真实模型 E2E 已通过（2027-01-02）**：真实桌面 Auto 预设下跑通：模型调 MCP `dshbridge_run_code` → 真实 root `run_code` → 嵌套 `tools.write` 写出文件 → 结果回传 → `REAL2-DONE` 收尾（Spike 07）。该次验证因免费模型当时被短期探测限流，临时用了 `deepseek/deepseek-flash`（OpenCode `auth.json` 的凭据）；**此后插件不复制任何 OpenCode 凭据**。模型目录跟随用户在 OpenCode 中允许的模型列表（免费/付费均暴露），但只保证免费模型在隔离运行时可用；`opencode/*` 免费模型高频调用会报 `Free usage limit reached`，属 OpenCode 侧限流。
 - **审批映射**：OpenCode 本地工具权限使用 allow/deny 规则（无 `ask`），避免 OpenCode 弹出客户端权限卡；DSH 工具的审批/auto-review 仍由 DSH 原生管线弹出与决定。OpenCode 的 `session/request_permission` 尚未映射到 DSH 审批 UI（缺省 fail-closed）。

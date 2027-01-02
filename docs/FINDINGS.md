@@ -285,7 +285,10 @@ Spike 07（`spikes/07-desktop-e2e/`）：把 `lib/index.js` 以临时 profile �
   - 即使没有凭据同步（无 `credential` 行、无 auth.json），`bar` 与无 MCP 仍然成功，只有 `dsh` 失败。
 - 结论：根因不是免费额度、不是凭据、也不是桥接 config/policies，而是 **MCP server 名为 `dsh` 与 OpenCode 冲突**（具体内部原因未深究；A/B 可稳定复现）。因此不需要也不应复制 OpenCode 登录凭据。
 - 修复：`McpGateway` 默认 `serverName` 与 `serverInfo.name` 由 `dsh` 改为 `dshbridge`（`acpServerEntry()` 的 `name` 同步）；OpenCode 模型看到的工具名变为 `dshbridge_run_code`；`variants.ts` 的 `mcp.use` allow 规则改为 `resource: dshbridge`；`buildToolDescription`/`fallback` 描述与 README 中的工具名同步更新；未引入凭据复制（turn.ts 恢复为不读真实 OpenCode DB）。
+- 按原计划修正只读工具策略（rc.3）：`webfetch`/`websearch` 加入 OpenCode agent permissions allow，移除硬策略 `tool.use webfetch:*`、`tool.use websearch:*`、`websearch.use *` 的 deny；仍禁 edit/shell/subagent/execute/external_directory。之前把本地 webfetch/websearch 一并禁用属于偏离“只读工具不拦截”的计划。
+- 实测补充：OpenCode v2.7.0 源码树无本地 `webfetch` 工具实现（仅权限动作名/文档提及；工具列表只有 `websearch` 插件等），放行 webfetch 权限不会凭空出现该工具；本地 `websearch` 放开后工具可见，但隔离环境没有 OpenCode 的搜索 provider 凭据/额度，调用失败（OpenCode Web Search 依赖 exa/firecrawl/parallel/perplexity/tavily/tinyfish 或 OpenCode 付费额度）。DSH 的 `web_search`/`web_fetch` 通过 `dshbridge_run_code` 调用在 fallback 聊天模式下实测成功（模型生成 `tools.web_search({query})`/`tools.web_fetch({url})`）。
 - 验证：桥接真实冒烟（`OpenCodeTurn` + 真实 `opencode acp` + `opencode/deepseek-v4.1-flash-free`）在 server 名 `dshbridge` 下正常返回；`dsh` 名称可复现 429。按预发布约定版本升为 `0.1.4-rc.2`（rc.1→rc.2：同周期新增可感知行为修复）。
+- 后续发现（用户反馈“能回复但提示无法联网”）：重命名 server 后 OpenCode agent 的 permissions allow 规则仍是 `dsh_*`，只匹配旧工具名（`dsh_run_code`），新的 `dshbridge_run_code` 被首条 `* deny` 挡住；模型只能用本地 `read`/`glob`，无法调用 DSH 的 `web_search`/`web_fetch`。修复：`BASE_LOCAL_RULES` 的 allow 规则改为 `dshbridge_*`（`mcp.use` allow 已是 `dshbridge`）。日志中该回合只有 `read`/`glob` 的 `acp-tool-update`、没有任何 `mcp-tool-call`/`yield-root-native-tool`，与权限被挡一致。
 ## 6. 下一步
 
 1. **端到端原型**（bridge-next 代码骨架）：DSH 插件注册 LlmAdapter（provider 如 `opencode-bridge`）→ 每轮 spawn `opencode acp` → `session/new|resume(cwd, mcpServers:[dsh])` → 运行期 HTTP/stdin MCP 网关（工具名 `run_code`，带每轮 token）→ 网关内用本次验证的 `PtcToolRegistry` 白名单入口执行 → 收集 logs/错误回传 OpenCode → 把 OpenCode 最终文本作为模型输出流回 DSH；首轮 `set_config_option(model/effort)` + `set_mode(<custom agent>)`。

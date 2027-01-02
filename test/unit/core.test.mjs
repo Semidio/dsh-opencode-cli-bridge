@@ -278,3 +278,29 @@ test('fallback: description uses the standard run_code SDK format and only varia
   assert.match(desc, /tools\.web_search: \(args: \{/);
   assert.ok(!desc.includes('pwsh'));
 });
+
+test('config: OpenCode agent permissions allow the dshbridge MCP tool namespace', () => {
+  const cfg = buildOpenCodeConfigContent('agent', 'SYS');
+  const rules = cfg.agents.dsh.permissions;
+  assert.ok(rules.some((r) => r.action === 'dshbridge_*' && r.effect === 'allow'), 'dshbridge_* allow rule present');
+  assert.ok(!rules.some((r) => r.action === 'dsh_*'), 'old dsh_* allow rule removed');
+  assert.ok(cfg.policies.some((p) => p.action === 'mcp.use' && p.resource === 'dshbridge' && p.effect === 'allow'), 'mcp.use allows dshbridge');
+  assert.ok(!cfg.policies.some((p) => p.action === 'mcp.use' && p.resource === 'dsh' && p.effect === 'allow'), 'old dsh mcp.use allow removed');
+});
+
+test('config: allows OpenCode local read-only web tools (webfetch/websearch) without loosening write/exec barriers', () => {
+  const cfg = buildOpenCodeConfigContent('agent', 'SYS');
+  const rules = cfg.agents.dsh.permissions;
+  assert.ok(rules.some((r) => r.action === 'webfetch' && r.effect === 'allow'), 'webfetch allowed');
+  assert.ok(rules.some((r) => r.action === 'websearch' && r.effect === 'allow'), 'websearch allowed');
+  const deny = (action, resource) => cfg.policies.some((p) => p.action === action && p.resource === resource && p.effect === 'deny');
+  assert.ok(!deny('tool.use', 'webfetch:*'), 'webfetch hard deny removed');
+  assert.ok(!deny('tool.use', 'websearch:*'), 'websearch hard deny removed');
+  assert.ok(!cfg.policies.some((p) => p.action === 'websearch.use' && p.effect === 'deny'), 'websearch.use deny removed');
+  assert.ok(deny('tool.use', 'shell:*'), 'shell still denied');
+  assert.ok(deny('tool.use', 'edit:*'), 'edit still denied');
+  assert.ok(deny('tool.use', 'subagent:*'), 'subagent still denied');
+  assert.ok(deny('tool.use', 'execute:*'), 'execute still denied');
+  assert.ok(deny('tool.use', 'external_directory:*'), 'external_directory still denied');
+  assert.ok(deny('plugin.use', '*'), 'plugin.use still denied');
+});
