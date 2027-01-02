@@ -24,6 +24,12 @@ async function handlePrompt(msg) {
   const { sessionId, prompt } = msg.params;
   const sess = sessions.get(sessionId) || {};
   log({ event: 'prompt', sessionId, prompt });
+  if (process.env.MOCK_ACP_PROMPT_ERROR === '1') {
+    const retryAfterMs = Number(process.env.MOCK_ACP_RETRY_AFTER_MS || '3978000');
+    log({ event: 'prompt-error', sessionId, retryAfterMs });
+    send({ jsonrpc: '2.0', id: msg.id, error: { code: -32603, message: 'Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.', data: { service: 'session', errorName: process.env.MOCK_ACP_ERROR_NAME || 'provider.free-limit', status: Number(process.env.MOCK_ACP_ERROR_STATUS || '429'), retryAfterMs } } });
+    return;
+  }
   update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'MOCK: thinking about ' + JSON.stringify(prompt) + '\n' } });
   const mcp = (sess.mcpServers || [])[0];
   if (mcp) {

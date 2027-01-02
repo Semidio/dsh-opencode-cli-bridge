@@ -304,3 +304,54 @@ test('adapter: listModels exposes base model ids only (variant comes from DSH pr
   assert.ok(!models.some((m) => m.id.includes('@')));
   await adapter.disposeAll();
 });
+
+test('adapter: ACP prompt error exposes retryAfterMs in message, long cooldown is not passed as providerRetryAfterMs', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-long-'));
+  process.env.MOCK_ACP_LOG = join(dir, 'mock-429.log');
+  process.env.MOCK_ACP_PROMPT_ERROR = '1';
+  process.env.MOCK_ACP_RETRY_AFTER_MS = '3978000';
+  const { adapter, logs } = makeAdapter(dir);
+  try {
+    const chunks = await collect(adapter.stream(makeOptions({ sessionId: 'dsh-session-429-long', model: 'mock/model-1', messages: [systemMessage(), userMessage('今日新闻')] })));
+    const finish = finishOf(chunks);
+    assert.equal(finish?.kind, 'error');
+    assert.equal(finish.failure.code, 'RATE_LIMIT');
+    assert.equal(finish.failure.status, 429);
+    assert.equal(finish.failure.providerRetryAfterMs, undefined, 'long cooldown must not be passed through');
+    assert.match(finish.failure.message, /Free usage limit reached/);
+    assert.match(finish.failure.message, /\(provider\.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000\)$/);
+    const perr = logs.find((e) => e.event === 'acp-prompt-error');
+    assert.ok(perr, 'acp-prompt-error logged');
+    assert.equal(perr.errorName, 'provider.free-limit');
+    assert.equal(perr.status, 429);
+    assert.equal(perr.retryAfterMs, 3978000);
+    assert.equal(perr.providerRetryAfterMs, undefined);
+  } finally {
+    delete process.env.MOCK_ACP_PROMPT_ERROR;
+    delete process.env.MOCK_ACP_RETRY_AFTER_MS;
+    delete process.env.MOCK_ACP_LOG;
+    await adapter.disposeAll();
+  }
+});
+
+test('adapter: ACP prompt error passes providerRetryAfterMs when cooldown is within 1 minute', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-short-'));
+  process.env.MOCK_ACP_LOG = join(dir, 'mock-429-short.log');
+  process.env.MOCK_ACP_PROMPT_ERROR = '1';
+  process.env.MOCK_ACP_RETRY_AFTER_MS = '30000';
+  const { adapter } = makeAdapter(dir);
+  try {
+    const chunks = await collect(adapter.stream(makeOptions({ sessionId: 'dsh-session-429-short', model: 'mock/model-1', messages: [systemMessage(), userMessage('retry soon')] })));
+    const finish = finishOf(chunks);
+    assert.equal(finish?.kind, 'error');
+    assert.equal(finish.failure.code, 'RATE_LIMIT');
+    assert.equal(finish.failure.status, 429);
+    assert.equal(finish.failure.providerRetryAfterMs, 30000);
+    assert.match(finish.failure.message, /retry after 30s; retryAfterMs=30000/);
+  } finally {
+    delete process.env.MOCK_ACP_PROMPT_ERROR;
+    delete process.env.MOCK_ACP_RETRY_AFTER_MS;
+    delete process.env.MOCK_ACP_LOG;
+    await adapter.disposeAll();
+  }
+});

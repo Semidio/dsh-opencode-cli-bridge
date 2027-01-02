@@ -187,8 +187,9 @@ export function lastToolResult(options: DshGenerateOptions): ToolResultInfo | un
   return undefined;
 }
 
-/** 生成一个带 usage 的错误收尾流。 */
-export async function* errorStream(code: string, message: string): AsyncIterable<DshStreamChunk> {
+/** 生成一个带 usage 的错误收尾流；可附带上游 HTTP 状态与短冷却（providerRetryAfterMs）。 */
+export async function* errorStream(code: string, message: string, extra?: { status?: number; providerRetryAfterMs?: number }): AsyncIterable<DshStreamChunk> {
   yield { type: 'usage', usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } };
-  yield { type: 'finish', reason: { kind: 'error', failure: { message, code } } };
+  const failure = { message, code, ...(extra?.status === undefined ? {} : { status: extra.status }), ...(extra?.providerRetryAfterMs === undefined ? {} : { providerRetryAfterMs: extra.providerRetryAfterMs }) };
+  yield { type: 'finish', reason: { kind: 'error', failure } };
 }

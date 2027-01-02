@@ -304,3 +304,35 @@ test('config: allows OpenCode local read-only web tools (webfetch/websearch) wit
   assert.ok(deny('tool.use', 'external_directory:*'), 'external_directory still denied');
   assert.ok(deny('plugin.use', '*'), 'plugin.use still denied');
 });
+
+import { acpFailureCode, appendAcpErrorDetails, extractAcpUpstreamError, formatRetryAfterMs, providerRetryAfterMsFor } from '../../lib/acp-error.js';
+
+test('acp-error: extracts errorName/status/retryAfterMs and appends cooldown to visible message', () => {
+  const error = Object.assign(new Error('session/prompt failed: Internal error: Free usage limit reached.'), { rpc: { code: -32603, message: 'Internal error: Free usage limit reached.', data: { service: 'session', errorName: 'provider.free-limit', status: 429, retryAfterMs: 3978000 } } });
+  const info = extractAcpUpstreamError(error);
+  assert.deepEqual(info, { errorName: 'provider.free-limit', status: 429, retryAfterMs: 3978000 });
+  assert.equal(formatRetryAfterMs(3978000), '1h 6m 18s');
+  assert.equal(formatRetryAfterMs(4470000), '1h 14m 30s');
+  assert.equal(formatRetryAfterMs(60000), '1m');
+  assert.equal(formatRetryAfterMs(999), '1s');
+  const msg = appendAcpErrorDetails('Internal error: Free usage limit reached.', info);
+  assert.equal(msg, 'Internal error: Free usage limit reached. (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)');
+  assert.equal(acpFailureCode(info), 'RATE_LIMIT');
+  assert.equal(providerRetryAfterMsFor(info), undefined, 'cooldown over 1 minute is not passed as providerRetryAfterMs');
+});
+
+test('acp-error: passes providerRetryAfterMs only within 1 minute, maps 5xx to SERVER, drops invalid fields', () => {
+  const rpcError = (data) => Object.assign(new Error('session/prompt failed'), { rpc: { code: -32603, message: 'x', data } });
+  const shortInfo = extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 45000 }));
+  assert.equal(providerRetryAfterMsFor(shortInfo), 45000);
+  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60000 }))), 60000, 'exactly 1 minute is still passed');
+  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60001 }))), undefined, 'over 1 minute is dropped');
+  const serverInfo = extractAcpUpstreamError(rpcError({ errorName: 'provider.upstream', status: 503 }));
+  assert.equal(acpFailureCode(serverInfo), 'SERVER');
+  assert.equal(appendAcpErrorDetails('boom', serverInfo), 'boom (provider.upstream; HTTP 503)');
+  assert.deepEqual(extractAcpUpstreamError(rpcError({ errorName: '', status: 99, retryAfterMs: -5 })), {});
+  assert.deepEqual(extractAcpUpstreamError(rpcError({ status: 1234, retryAfterMs: 'soon' })), {});
+  assert.deepEqual(extractAcpUpstreamError(new Error('plain')), {});
+  assert.equal(acpFailureCode({ status: 500 }), 'SERVER');
+  assert.equal(acpFailureCode({}), 'OPENCODE_ERROR');
+});

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4-rc.4 (2027-01-02)（预发布）
+
+- 真实 429（`provider.free-limit`）时从 ACP JSON-RPC 错误 `error.data` 提取 `errorName`/`status`/`retryAfterMs`（白名单校验，非法值丢弃），并追加到可见错误文案，例如：`session/prompt failed: Internal error: Free usage limit reached. ... (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)`；诊断日志 `acp-prompt-error` 同步记录 `errorName`/`status`/`retryAfterMs`/`providerRetryAfterMs`。
+- 失败码映射：HTTP 429 或 `errorName` 匹配限流/免费额度 → `RATE_LIMIT`；5xx → `SERVER`；其余回退 `OPENCODE_ERROR`；并透传 `failure.status`。
+- `providerRetryAfterMs` 仅在 `retryAfterMs <= 60000`（1 分钟）时透传；超过 1 分钟只在可见错误文案中展示冷却时长（`retry after ...; retryAfterMs=...`），避免 DSH 因长冷却等待/挂起而不正常报错。
+- 单元测试 22 项 + 集成测试 11 项连续两轮全绿；真实 ACP 冒烟确认 429 错误文案与字段；以预发布 `0.1.4-rc.4` 重新打包并安装；等待用户确认后再转正式版 `0.1.4`。
+
 ## 0.1.4-rc.3 (2027-01-02)（预发布）
 
 - 修复 rc.2 重命名 MCP server 后的权限遗漏：OpenCode agent 的 permissions allow 规则由 `dsh_*` 改为 **`dshbridge_*`**（原规则只匹配旧的 `dsh_run_code`；新的 `dshbridge_run_code` 被首条 `* deny` 挡住，模型无法调用任何 DSH 工具，只能用本地 read/glob 并回答“无法联网”）。`mcp.use` allow 保持 `resource: dshbridge`。

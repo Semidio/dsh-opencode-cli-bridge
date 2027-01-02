@@ -351,7 +351,7 @@ export class OpenCodeBridgeAdapter {
           yield* closeOpen();
           state.activeTurn = undefined;
           await turn.finish().catch(() => undefined);
-          yield* errorStream('OPENCODE_ERROR', ev.message);
+          yield* errorStream(ev.code ?? 'OPENCODE_ERROR', ev.message, { status: ev.status, providerRetryAfterMs: ev.providerRetryAfterMs });
           return;
         }
       }
