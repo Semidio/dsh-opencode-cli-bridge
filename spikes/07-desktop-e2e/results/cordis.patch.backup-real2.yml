@@ -1,0 +1,148 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    purpose: both
+    process: standard
+    completion: completed
+    usage: detailed
+    developerTools: true
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: standard
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true
+- id: session-log-deepseek
+  name: "@deepseek-ai/dsh-session-log-deepseek"
+  config:
+    enabled: true
+- id: web
+  name: "@deepseek-ai/dsh-web"
+  config:
+    fetchProvider: deepseek-fetch-api
+- id: subagent-model-selection-settings
+  name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+  config:
+    enabled: true
+    allowedModels:
+      - provider: deepseek-account
+        model: deepseek-flash
+      - provider: opencode-bridge
+        model: opencode/deepseek-v4.1-flash-free
+- id: ui-theme
+  name: "@deepseek-ai/dsh-client-ui-theme"
+  config:
+    preference: system
+    fontSize: 14
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - https://dshopen.org/index.json
+- id: dsh-context
+  name: dsh-context
+  config:
+    insightsEntry: hide
+    fleetTab: hide
+- id: dsh-rewind-plugin
+  name: dsh-rewind-plugin
+  config:
+    autoCleanupEnabled: true
+    autoCleanupMaxAgeDays: 7
+- id: auto-update
+  name: "@chendaleiq/dsh-plugin-auto-update"
+  config:
+    enabled: true
+    trigger: 1796973721311
+    packages:
+      - "*"
+    allowMajor: true
+    allowPrerelease: false
+    dryRun: false
+    intervalHours: 6
+    initialDelayMinutes: 1
+    maxUpdatesPerRun: 5
+    registry: https://registry.npmjs.org
+    timeoutMs: 20000
+    logPath: ~/.dsh/plugin-auto-update.log
+    historyPath: ~/.dsh/plugin-auto-update-history.json
+    historyLimit: 200
+  disabled: true
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers: {}
+- id: import-claude
+  name: dsh-chat-import
+  config:
+    injectTools: off
+  disabled: false
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+- id: agent-preset-registry
+  name: "@deepseek-ai/dsh-agent-preset-registry"
+  config:
+    default: standard
+    selectedDefault: ptc
+- id: speech-to-text
+  name: "@deepseek-ai/dsh-experimental-speech-to-text"
+  config:
+    defaultProvider: sensevoice-local
+    language: auto
+- id: ui-sidebar-documentpreview
+  name: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+  config:
+    newFilePreview: true
+- id: ui-conversation
+  name: "@deepseek-ai/dsh-client-ui-conversation"
+  config:
+    busyEnter: steer
+- id: experimental-inspector
+  disabled: true
+- id: web-deepseek-api
+  name: "@deepseek-ai/dsh-web-deepseek-api"
+  config:
+    fetchBilling: account
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    enabled: true
+    blockSystemInput: false
+- id: forge-gitlab
+  disabled: true
+- id: dsh-sidebar-fold
+  name: dsh-sidebar-fold
+  config:
+    keepLabels:
+      - 插件
+    hideLabels:
+      - 代码评审
+      - 回收站
+      - 自动化任务
+- id: auxiliary-model
+  name: "@deepseek-ai/dsh-auxiliary-model"
+  config:
+    model:
+      provider: opencode-bridge
+      model: opencode/deepseek-v4.1-flash-free
+    reasoningEffort: off
+- id: agent-team
+  name: "@deepseek-ai/dsh-agent-team"
+  config:
+    maxTasks: 256
+    defaultEnabled: true

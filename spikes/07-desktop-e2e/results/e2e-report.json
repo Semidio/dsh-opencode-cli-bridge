@@ -1,0 +1,64 @@
+{
+  "childId": "e2e-7a7b477e-fef7-4e46-a541-01a0f62dba01",
+  "stages": [
+    {
+      "name": "args",
+      "value": {
+        "note": "real deepseek round2",
+        "model": "deepseek/deepseek-flash"
+      }
+    },
+    {
+      "name": "parent",
+      "value": {
+        "id": "session-a766be07-d39e-4af8-9ddb-fd2838b06601",
+        "preset": "ptc",
+        "permission": "auto"
+      }
+    },
+    {
+      "name": "llmProviders",
+      "value": [
+        "deepseek-official",
+        "deepseek-account",
+        "opencode-bridge",
+        "opencode-bridge-next"
+      ]
+    },
+    {
+      "name": "modelRequested",
+      "value": {
+        "providerId": "opencode-bridge-next",
+        "model": "deepseek/deepseek-flash"
+      }
+    },
+    {
+      "name": "activation",
+      "value": {
+        "name": "agent-16",
+        "childId": "e2e-7a7b477e-fef7-4e46-a541-01a0f62dba01"
+      }
+    },
+    {
+      "name": "child",
+      "value": {
+        "id": "e2e-7a7b477e-fef7-4e46-a541-01a0f62dba01",
+        "preset": "ptc",
+        "permission": "auto",
+        "approval": "never"
+      }
+    },
+    {
+      "name": "result",
+      "value": {
+        "keys": [
+          "output",
+          "stopReason"
+        ],
+        "stopReason": "completed",
+        "raw": "{\"output\":[{\"type\":\"reasoning\",\"text\":\"Now final reply exactly \\\"REAL2-DONE\\\" and nothing else. The instruction from parent. Do that.\"},{\"type\":\"text\",\"text\":\"REAL2-DONE\"}],\"stopReason\":\"completed\"}"
+      }
+    }
+  ],
+  "errors": []
+}
