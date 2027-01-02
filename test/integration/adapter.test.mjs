@@ -83,7 +83,7 @@ function makeAdapter(dir, extra = {}) {
 }
 
 test('adapter: two-step turn + second turn resume (mock ACP)', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-adapter-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-adapter-'));
   const logFile = join(dir, 'mock.log');
   process.env.MOCK_ACP_LOG = logFile;
   const { adapter } = makeAdapter(dir);
@@ -136,7 +136,7 @@ test('adapter: two-step turn + second turn resume (mock ACP)', async () => {
 });
 
 test('adapter: chat variant restricts SDK and wraps program with allow-list', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-adapter-chat-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-adapter-chat-'));
   const logFile = join(dir, 'mock-chat.log');
   process.env.MOCK_ACP_LOG = logFile;
   const { adapter } = makeAdapter(dir);
@@ -163,7 +163,7 @@ test('adapter: chat variant restricts SDK and wraps program with allow-list', as
 });
 
 test('adapter: user audio attachment is forwarded to OpenCode as ACP resource_link', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-adapter-media-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-adapter-media-'));
   const logFile = join(dir, 'mock-media.log');
   process.env.MOCK_ACP_LOG = logFile;
   const { adapter } = makeAdapter(dir);
@@ -184,7 +184,7 @@ test('adapter: user audio attachment is forwarded to OpenCode as ACP resource_li
 });
 
 test('adapter: DSH tool-result image is returned to OpenCode as MCP image content', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-adapter-img-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-adapter-img-'));
   const logFile = join(dir, 'mock-img.log');
   process.env.MOCK_ACP_LOG = logFile;
   const { adapter, logs } = makeAdapter(dir, { readImage: async () => new Uint8Array([1, 2, 3, 4]) });
@@ -213,7 +213,7 @@ test('adapter: DSH tool-result image is returned to OpenCode as MCP image conten
 });
 
 test('adapter: DSH preset chat selects the chat variant for a PTC request (no model suffix)', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-preset-chat-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-preset-chat-'));
   const logFile = join(dir, 'mock-preset-chat.log');
   process.env.MOCK_ACP_LOG = logFile;
   const { adapter, logs } = makeAdapter(dir, { resolvePreset: () => 'chat' });
@@ -232,7 +232,7 @@ test('adapter: DSH preset chat selects the chat variant for a PTC request (no mo
 });
 
 test('adapter: fallback mode translates a tools.<name>(args) program into the native DSH tool call', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-fallback-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-fallback-'));
   const logFile = join(dir, 'mock-fallback.log');
   process.env.MOCK_ACP_LOG = logFile;
   process.env.MOCK_ACP_FALLBACK = '1';
@@ -270,7 +270,7 @@ test('adapter: fallback mode translates a tools.<name>(args) program into the na
 });
 
 test('adapter: fallback mode returns an MCP error when the requested DSH tool is unavailable', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-fallback-err-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-fallback-err-'));
   const logFile = join(dir, 'mock-fallback-err.log');
   process.env.MOCK_ACP_LOG = logFile;
   process.env.MOCK_ACP_CODE = 'await tools.read({ "file_path": "x.txt" });';
@@ -297,7 +297,7 @@ test('adapter: fallback mode returns an MCP error when the requested DSH tool is
 });
 
 test('adapter: listModels exposes base model ids only (variant comes from DSH preset)', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-models-only-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-models-only-'));
   const { adapter } = makeAdapter(dir);
   const models = await adapter.listModels('test-provider');
   assert.deepEqual(models.map((m) => m.id), ['mock/model-1']);
@@ -306,7 +306,7 @@ test('adapter: listModels exposes base model ids only (variant comes from DSH pr
 });
 
 test('adapter: ACP prompt error exposes retryAfterMs in message and passes it as providerRetryAfterMs (long cooldown)', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-long-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-429-long-'));
   process.env.MOCK_ACP_LOG = join(dir, 'mock-429.log');
   process.env.MOCK_ACP_PROMPT_ERROR = '1';
   process.env.MOCK_ACP_RETRY_AFTER_MS = '3978000';
@@ -338,7 +338,7 @@ test('adapter: ACP prompt error exposes retryAfterMs in message and passes it as
 });
 
 test('adapter: ACP prompt error passes providerRetryAfterMs for short cooldown', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-short-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-429-short-'));
   process.env.MOCK_ACP_LOG = join(dir, 'mock-429-short.log');
   process.env.MOCK_ACP_PROMPT_ERROR = '1';
   process.env.MOCK_ACP_RETRY_AFTER_MS = '30000';

@@ -14,7 +14,7 @@ export interface RuntimePaths {
 }
 
 export function bridgeHomeDir(): string {
-  return process.env.DSH_OPENCODE_BRIDGE_NEXT_HOME ?? join(homedir(), '.dsh-opencode-bridge-next');
+  return process.env.DSH_OPENCODE_BRIDGE_HOME ?? join(homedir(), '.dsh-opencode-bridge');
 }
 
 function safeName(value: string): string {

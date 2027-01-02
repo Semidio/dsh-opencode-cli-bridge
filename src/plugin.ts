@@ -1,4 +1,4 @@
-/** DSH 插件入口：注册 opencode-bridge-next LlmAdapter、辅助请求分流、回合清理。 */
+/** DSH 插件入口：注册 opencode-bridge LlmAdapter、辅助请求分流、回合清理。 */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OpenCodeBridgeAdapter } from './adapter.js';
@@ -17,11 +17,11 @@ function buildVersion(): string {
   }
 }
 
-export const name = 'llm-opencode-bridge-next';
+export const name = 'llm-opencode-bridge';
 export const inject = ['llm'];
 
 export interface PluginConfig {
-  /** 模型提供方 id；默认 opencode-bridge-next（避免与本机 v1 opencode-bridge 冲突）。 */
+  /** 模型提供方 id；默认 opencode-bridge。 */
   providerId?: string;
   /** OpenCode CLI 路径；缺省自动发现。 */
   opencodeBin?: string;
@@ -29,7 +29,7 @@ export interface PluginConfig {
   acpArgs?: string[];
   /** 模型目录缓存毫秒；默认 10 分钟。 */
   modelCacheTtlMs?: number;
-  /** 诊断日志文件；默认 ~/.dsh-opencode-bridge-next/diagnostics.log。 */
+  /** 诊断日志文件；默认 ~/.dsh-opencode-bridge/diagnostics.log。 */
   diagnosticsFile?: string;
   /** 附加到 OpenCode agent system 的说明（可选）。 */
   systemNote?: string;
@@ -84,7 +84,7 @@ function resolvePreset(ctx: PluginContext, sessionId?: string): string | undefin
   return undefined;
 }
 export function apply(ctx: PluginContext, config: PluginConfig = {}): (() => void) & { replace?: (providers: string[]) => void } {
-  const providerId = config.providerId ?? 'opencode-bridge-next';
+  const providerId = config.providerId ?? 'opencode-bridge';
   const diagFile = config.diagnosticsFile ?? join(bridgeHomeDir(), 'diagnostics.log');
   const log = (entry: Record<string, unknown>): void => { appendJsonLine(diagFile, entry); };
   log({ event: 'plugin-loaded', providerId, build: buildVersion() });

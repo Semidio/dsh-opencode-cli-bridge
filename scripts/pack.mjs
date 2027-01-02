@@ -6,7 +6,7 @@ const root = resolve(process.cwd());
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const version = process.argv[2] ?? pkg.version;
 const stage = join(root, '.pack');
-const out = join(root, `dsh-opencode-bridge-next-${version}.tgz`);
+const out = join(root, `dsh-opencode-bridge-${version}.tgz`);
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, 'package'), { recursive: true });
 for (const item of ['package.json', 'cordis.patch.yml', 'README.md', 'CHANGELOG.md', 'LICENSE']) cpSync(join(root, item), join(stage, 'package', item));

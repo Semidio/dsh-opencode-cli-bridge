@@ -36,7 +36,7 @@ function sdk() {
 }
 
 test('OpenCodeTurn: MCP run_code -> DSH root tool-call -> result -> finish', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-turn-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-turn-'));
   const logFile = join(dir, 'mock-acp.log');
   process.env.MOCK_ACP_LOG = logFile;
   const events = [];

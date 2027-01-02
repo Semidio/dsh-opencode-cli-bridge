@@ -117,7 +117,7 @@ test('catalog: userOpencodeEnv strips injected OPENCODE_* overrides and points H
 });
 
 test('free-only: prepareRuntime never keeps an auth.json in the isolated runtime', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ocb-next-cfg-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-cfg-'));
   const paths = {
     root: dir, home: join(dir, 'home'), configHome: join(dir, 'cfg'), dataHome: join(dir, 'data'),
     cacheHome: join(dir, 'cache'), stateHome: join(dir, 'state'), opencodeData: join(dir, 'data', 'opencode'),

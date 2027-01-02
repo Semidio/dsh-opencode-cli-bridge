@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 (2027-01-02)
+
+- 项目统一更名为 `dsh-opencode-bridge`：npm 包名/插件包 `dsh-opencode-bridge`、插件名 `llm-opencode-bridge`、模型 provider id `opencode-bridge`、模型提供方显示名 `OpenCode Bridge`、打包产物 `dsh-opencode-bridge-<version>.tgz`。
+- 运行时目录与标识同步更新：状态/运行时目录由 `~/.dsh-opencode-bridge-next` 改为 `~/.dsh-opencode-bridge`（诊断日志 `diagnostics.log`、`sessions.json`、`runtime/<dsh-session>/`），环境变量改为 `DSH_OPENCODE_BRIDGE_HOME`；ACP clientInfo 名称改为 `dsh-opencode-bridge`。
+- MCP server 名仍为 `dshbridge`、工具仍为 `dshbridge_run_code`（不变）。README 同步更新安装命令、provider id、配置默认值与路径；GitHub 仓库已更名为 `Semidio/dsh-opencode-bridge`。
+- 从旧包 `dsh-opencode-bridge-next` 升级：先移除旧包/旧 provider 引用，再安装 `dsh-opencode-bridge-0.1.5.tgz` 并把模型配置中的 provider 改为 `opencode-bridge`。单元测试 22 项 + 集成测试 11 项连续两轮全绿；正式版 `0.1.5` 已打包安装并热重载。
+
 ## 0.1.4 (2027-01-02)
 
 - 正式版发布（由 0.1.4-rc.1 → rc.7 定稿）。

@@ -29,26 +29,26 @@ DeepSeek Harness (DSH) ↔ OpenCode 桥接插件：OpenCode 作为 DSH 的模型
 npm install
 npm run build
 node scripts/pack.mjs
-dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4.tgz
+dsh plugin --profile desktop add ./dsh-opencode-bridge-0.1.5.tgz
 ```
 
-仓库根目录也提供预构建的 `dsh-opencode-bridge-next-0.1.4.tgz`，可直接安装。安装后在模型选择器中选择 **OpenCode Bridge (Next)**（provider id `opencode-bridge-next`）下的模型。
+仓库根目录也提供预构建的 `dsh-opencode-bridge-0.1.5.tgz`，可直接安装。安装后在模型选择器中选择 **OpenCode Bridge**（provider id `opencode-bridge`）下的模型。
 
 ## 配置
 
 | 配置项 | 默认 | 说明 |
 |---|---|---|
-| `providerId` | `opencode-bridge-next` | DSH 模型提供方 id |
+| `providerId` | `opencode-bridge` | DSH 模型提供方 id |
 | `opencodeBin` | 自动发现（`OPENCODE_BIN` / scoop / PATH） | OpenCode CLI 路径 |
 | `acpArgs` | `['acp']` | 传给 OpenCode 的参数 |
 | `modelCacheTtlMs` | `600000` | 模型目录缓存时间 |
-| `diagnosticsFile` | `~/.dsh-opencode-bridge-next/diagnostics.log` | JSONL 诊断日志 |
+| `diagnosticsFile` | `~/.dsh-opencode-bridge/diagnostics.log` | JSONL 诊断日志 |
 | `systemNote` | 无 | 附加到 OpenCode agent system 的说明 |
 
 ## 工作原理
 
 ```text
-DSH 会话（模型 = opencode-bridge-next/<model>）
+DSH 会话（模型 = opencode-bridge/<model>）
   └─ stream(GenerateOptions)
       ├─ 启动 MCP 网关 + opencode acp → session/new|resume → 设置 model/mode → session/prompt
       ├─ OpenCode 调 MCP dshbridge_run_code
@@ -61,7 +61,7 @@ DSH 会话（模型 = opencode-bridge-next/<model>）
 - **DSH 工具**：只能通过 `dshbridge_run_code` 程序内的 `await tools.<name>(args)` 调用；PTC 程序在 DSH 会话沙箱内执行。非 PTC preset 每次程序仅支持单个 `await tools.<name>({...})` 调用（不支持变量、多调用或结果后处理）。
 - **OpenCode 本地工具**：保留只读 `read`/`glob`/`grep`/`skill`/`websearch`；`edit`/`shell`/`subagent`/`execute`/`external_directory` 被硬策略禁用。
 - **系统提示**：从 DSH system 消息的 sections 中提取非工具段作为 OpenCode agent system；`tools:sdk` 段按变体白名单过滤后作为 MCP 工具描述。
-- **隔离与会话**：运行时目录 `~/.dsh-opencode-bridge-next/runtime/<dsh-session>/`；`sessions.json` 记录 DSH 会话与 OpenCode 会话的映射，下一回合用 `session/resume` 续接。
+- **隔离与会话**：运行时目录 `~/.dsh-opencode-bridge/runtime/<dsh-session>/`；`sessions.json` 记录 DSH 会话与 OpenCode 会话的映射，下一回合用 `session/resume` 续接。
 
 ## 变体
 

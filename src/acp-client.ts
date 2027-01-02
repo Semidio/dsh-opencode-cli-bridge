@@ -225,7 +225,7 @@ export class AcpClient extends EventEmitter {
         terminal: false,
         ...(extra?.elicitation !== undefined ? { elicitation: { form: {} } } : {}),
       },
-      clientInfo: this.opts.clientInfo ?? { name: 'dsh-opencode-bridge-next', version: '0.1.0' },
+      clientInfo: this.opts.clientInfo ?? { name: 'dsh-opencode-bridge', version: '0.1.5' },
       ...extra,
     }, 30000);
   }

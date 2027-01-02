@@ -1,7 +1,7 @@
 {
-  "name": "dsh-opencode-bridge-next",
-  "version": "0.1.4",
-  "description": "DeepSeek Harness ↔ OpenCode ACP bridge v2: OpenCode as the model, DSH executes tools through real PTC root tool calls.",
+  "name": "dsh-opencode-bridge",
+  "version": "0.1.5",
+  "description": "DeepSeek Harness ↔ OpenCode bridge: OpenCode as the model, DSH executes tools through real PTC root tool calls.",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",
@@ -39,5 +39,13 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Semidio/dsh-opencode-bridge.git"
+  },
+  "homepage": "https://github.com/Semidio/dsh-opencode-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/Semidio/dsh-opencode-bridge/issues"
   }
 }

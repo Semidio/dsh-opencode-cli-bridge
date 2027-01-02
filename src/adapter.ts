@@ -71,7 +71,7 @@ export class OpenCodeBridgeAdapter {
   }
 
   providerInfo(provider: string): { id: string; name: string } {
-    return { id: provider, name: 'OpenCode Bridge (Next)' };
+    return { id: provider, name: 'OpenCode Bridge' };
   }
 
   providerRetryPolicy(): undefined { return undefined; }
