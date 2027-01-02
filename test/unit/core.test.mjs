@@ -305,7 +305,7 @@ test('config: allows OpenCode local read-only web tools (webfetch/websearch) wit
   assert.ok(deny('plugin.use', '*'), 'plugin.use still denied');
 });
 
-import { acpFailureCode, appendAcpErrorDetails, extractAcpUpstreamError, formatRetryAfterMs, providerRetryAfterMsFor } from '../../lib/acp-error.js';
+import { acpErrorMessage, acpFailureCode, appendAcpErrorDetails, extractAcpUpstreamError, formatRetryAfterMs, formatRetryAtMs, providerRetryAfterMsFor } from '../../lib/acp-error.js';
 
 test('acp-error: extracts errorName/status/retryAfterMs and appends cooldown to visible message', () => {
   const error = Object.assign(new Error('session/prompt failed: Internal error: Free usage limit reached.'), { rpc: { code: -32603, message: 'Internal error: Free usage limit reached.', data: { service: 'session', errorName: 'provider.free-limit', status: 429, retryAfterMs: 3978000 } } });
@@ -315,8 +315,14 @@ test('acp-error: extracts errorName/status/retryAfterMs and appends cooldown to 
   assert.equal(formatRetryAfterMs(4470000), '1h 14m 30s');
   assert.equal(formatRetryAfterMs(60000), '1m');
   assert.equal(formatRetryAfterMs(999), '1s');
-  const msg = appendAcpErrorDetails('Internal error: Free usage limit reached.', info);
-  assert.equal(msg, 'Internal error: Free usage limit reached. (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)');
+  const now = new Date(2027, 0, 2, 13, 35, 0);
+  const msg = appendAcpErrorDetails('Internal error: Free usage limit reached.', info, now);
+  assert.equal(msg, 'Internal error: Free usage limit reached. (retry after 1h 6m 18s at 14:41)');
+  assert.ok(!msg.includes('provider.free-limit') && !msg.includes('HTTP 429') && !msg.includes('retryAfterMs='), 'visible message avoids redundant details');
+  assert.equal(acpErrorMessage(error), 'Internal error: Free usage limit reached.', 'upstream message used without session/prompt failed prefix');
+  assert.equal(acpErrorMessage(new Error('plain')), undefined);
+  assert.equal(formatRetryAtMs(3600000, new Date(2027, 0, 2, 23, 30, 0)), '01/03 00:30', 'cross-day adds MM/DD');
+  assert.equal(formatRetryAtMs(30000, new Date(2027, 0, 2, 13, 35, 0)), '13:35', 'same-day uses HH:mm');
   assert.equal(acpFailureCode(info), 'RATE_LIMIT');
   assert.equal(providerRetryAfterMsFor(info), 3978000, 'long cooldown is still passed: DSH sees > maxDelayMs and errors without retrying');
 });

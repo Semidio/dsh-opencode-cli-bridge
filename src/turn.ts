@@ -6,7 +6,7 @@ import { buildOpenCodeConfigContent, buildToolDescription, RUN_CODE_INPUT_SCHEMA
 import { buildOpencodeEnv, prepareRuntime, runtimePathsFor } from './opencode-config.js';
 import type { ExtractedPrompts } from './prompt.js';
 import { errorStack, errorText } from './util.js';
-import { acpFailureCode, appendAcpErrorDetails, extractAcpUpstreamError, providerRetryAfterMsFor } from './acp-error.js';
+import { acpErrorMessage, acpFailureCode, appendAcpErrorDetails, extractAcpUpstreamError, providerRetryAfterMsFor } from './acp-error.js';
 
 export type TurnEvent =
   | { kind: 'text'; text: string }
@@ -234,7 +234,7 @@ export class OpenCodeTurn {
         const info = extractAcpUpstreamError(error);
         const providerRetryAfterMs = providerRetryAfterMsFor(info);
         log({ event: 'acp-prompt-error', error: errorStack(error), errorName: info.errorName, status: info.status, retryAfterMs: info.retryAfterMs, providerRetryAfterMs });
-        this.queue.push({ kind: 'error', message: appendAcpErrorDetails(errorText(error), info), code: acpFailureCode(info), status: info.status, providerRetryAfterMs, errorName: info.errorName, retryAfterMs: info.retryAfterMs });
+        this.queue.push({ kind: 'error', message: appendAcpErrorDetails(acpErrorMessage(error) ?? errorText(error), info), code: acpFailureCode(info), status: info.status, providerRetryAfterMs, errorName: info.errorName, retryAfterMs: info.retryAfterMs });
       },
     );
   }

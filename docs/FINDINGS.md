@@ -303,6 +303,12 @@ Spike 07（`spikes/07-desktop-e2e/`）：把 `lib/index.js` 以临时 profile �
 - **结论（与最初直觉相反）**：重试由失败码 `RATE_LIMIT` 触发；**不透传** `providerRetryAfterMs` 时 DSH 会用本地退避重试 5 次（约 0.5+1+2+4+8s，带抖动）；**透传一个大于 10s 的 `providerRetryAfterMs`** 时 DSH 反而直接不重试并立即报错。
 - **最终修复（0.1.4-rc.6）**：撤销 60s 阈值与中间版 `QUOTA` 方案；`src/acp-error.ts`：429/限流统一 `RATE_LIMIT`，`providerRetryAfterMsFor` 始终返回有效的 `retryAfterMs`；`turn.ts`/`adapter.ts` 透传 `providerRetryAfterMs`。因此长冷却（如 1h）→ DSH 判定 > `maxDelayMs` 10s → 不重试直接报错（message 仍含 `(provider.free-limit; HTTP 429; retry after ...; retryAfterMs=...)`）；短冷却（<=10s）→ 等待后重试；无 `retryAfterMs` → DSH 默认本地重试。5xx 仍 `SERVER`。
 - **验证**：单元测试 22 项 + 集成测试 11 项连续两轮全绿（长冷却 3978000 → `code=RATE_LIMIT`、`providerRetryAfterMs=3978000` 透传；短冷却 30000 → 透传 30000；5xx → `SERVER`；非法字段丢弃）；真实 ACP 429 冒烟确认 `code=RATE_LIMIT`、`status=429`、`providerRetryAfterMs=retryAfterMs`、message 含冷却信息。
+## 5.23 429 可见错误文案简化与具体可重试时间（2027-01-02）
+
+- **问题**：`0.1.4-rc.6` 的 429 可见文案为 `session/prompt failed: Internal error: Free usage limit reached. ... (provider.free-limit; HTTP 429; retry after 1h 8m 5s; retryAfterMs=4085000)`，上游说明与 `provider.free-limit`/`HTTP 429`/`retryAfterMs` 语义重复。
+- **调整**：`src/acp-error.ts`：`acpErrorMessage` 取 `error.rpc.message` 原文（去掉 `session/prompt failed: ` 包装前缀）；`appendAcpErrorDetails` 在存在 `retryAfterMs` 时只追加 `retry after <时长> at <时刻>`，其中 `formatRetryAtMs` 按本地时区计算目标时刻——当天 `HH:mm`，跨天 `MM/DD HH:mm`；无 `retryAfterMs` 时才追加 `(errorName; HTTP 状态)`。可见文案变为 `Internal error: Free usage limit reached. ... (retry after 1h 8m 5s at 14:43)`。
+- **保留信息**：结构化 `errorName`/`status`/`retryAfterMs`/`providerRetryAfterMs` 仍记录在 `acp-prompt-error` 诊断日志，并透传 `failure.status` 与 `failure.providerRetryAfterMs`（DSH 重试判断仍生效；长冷却 > `maxDelayMs` 10s 不重试）。
+- **验证**：单元测试 22 项 + 集成测试 11 项连续两轮全绿（同日/跨天时刻格式化、前缀剥离、可见文案不含冗余字段与 `retryAfterMs=` 断言）；真实 ACP 429 冒烟可见文案为 `Internal error: Free usage limit reached. ... (retry after ... at HH:mm)`，`code=RATE_LIMIT`、`providerRetryAfterMs=retryAfterMs` 仍透传。
 ## 6. 下一步
 
 1. **端到端原型**（bridge-next 代码骨架）：DSH 插件注册 LlmAdapter（provider 如 `opencode-bridge`）→ 每轮 spawn `opencode acp` → `session/new|resume(cwd, mcpServers:[dsh])` → 运行期 HTTP/stdin MCP 网关（工具名 `run_code`，带每轮 token）→ 网关内用本次验证的 `PtcToolRegistry` 白名单入口执行 → 收集 logs/错误回传 OpenCode → 把 OpenCode 最终文本作为模型输出流回 DSH；首轮 `set_config_option(model/effort)` + `set_mode(<custom agent>)`。

@@ -27,6 +27,12 @@ export function extractAcpUpstreamError(error: unknown): AcpUpstreamErrorInfo {
   return info;
 }
 
+/** 上游 JSON-RPC 错误原文（不含 `session/prompt failed:` 包装前缀）；缺失时返回 undefined。 */
+export function acpErrorMessage(error: unknown): string | undefined {
+  const rpc = isRecord(error) ? (error as { rpc?: unknown }).rpc : undefined;
+  if (isRecord(rpc) && typeof (rpc as { message?: unknown }).message === 'string' && (rpc as { message: string }).message.length > 0) return (rpc as { message: string }).message;
+  return undefined;
+}
 /** 冷却时长可读化（向上取整到秒），例如 3978000 → `1h 6m 18s`。 */
 export function formatRetryAfterMs(ms: number): string {
   const totalSeconds = Math.max(1, Math.ceil(ms / 1000));
@@ -40,6 +46,15 @@ export function formatRetryAfterMs(ms: number): string {
   return parts.join(' ');
 }
 
+/** 计算具体可重试时刻：当天显示 `HH:mm`，跨天显示 `MM/DD HH:mm`（本地时区）。 */
+export function formatRetryAtMs(ms: number, now: Date = new Date()): string {
+  const target = new Date(now.getTime() + ms);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const hm = pad(target.getHours()) + ':' + pad(target.getMinutes());
+  const sameDay = target.getFullYear() === now.getFullYear() && target.getMonth() === now.getMonth() && target.getDate() === now.getDate();
+  return sameDay ? hm : pad(target.getMonth() + 1) + '/' + pad(target.getDate()) + ' ' + hm;
+}
+
 /** 上游错误 → DSH 失败码：429/限流 → RATE_LIMIT；5xx → SERVER；其余回退桥级错误码。
  * RATE_LIMIT 命中 DSH 默认重试码，但 DSH 重试插件会在 providerRetryAfterMs > maxDelayMs 时直接报错不重试。 */
 export function acpFailureCode(info: AcpUpstreamErrorInfo, fallback = 'OPENCODE_ERROR'): string {
@@ -48,12 +63,16 @@ export function acpFailureCode(info: AcpUpstreamErrorInfo, fallback = 'OPENCODE_
   return fallback;
 }
 
-/** 在可见错误文案后追加 `(errorName; HTTP status; retry after 1h 6m 18s; retryAfterMs=3978000)`。 */
-export function appendAcpErrorDetails(baseMessage: string, info: AcpUpstreamErrorInfo): string {
+/** 在可见错误文案后追加简化详情：有冷却时长时只显示 `retry after 1h 6m 18s at 14:41`（跨天 `01/03 02:15`），
+ * 不再重复 errorName/HTTP 状态/原始毫秒数（这些保留在诊断日志与结构化 failure 字段中）；无冷却时才补 errorName/HTTP 状态。 */
+export function appendAcpErrorDetails(baseMessage: string, info: AcpUpstreamErrorInfo, now: Date = new Date()): string {
   const details: string[] = [];
-  if (info.errorName !== undefined) details.push(info.errorName);
-  if (info.status !== undefined) details.push('HTTP ' + info.status);
-  if (info.retryAfterMs !== undefined) details.push('retry after ' + formatRetryAfterMs(info.retryAfterMs) + '; retryAfterMs=' + info.retryAfterMs);
+  if (info.retryAfterMs !== undefined) {
+    details.push('retry after ' + formatRetryAfterMs(info.retryAfterMs) + ' at ' + formatRetryAtMs(info.retryAfterMs, now));
+  } else {
+    if (info.errorName !== undefined) details.push(info.errorName);
+    if (info.status !== undefined) details.push('HTTP ' + info.status);
+  }
   if (details.length === 0) return baseMessage;
   return baseMessage + ' (' + details.join('; ') + ')';
 }

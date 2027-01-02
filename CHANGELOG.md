@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4-rc.7 (2027-01-02)（预发布）
+
+- 简化 429 可见错误文案：去掉 `session/prompt failed: ` 包装前缀（直接显示上游 `Internal error: ...`）；有冷却时长时括号内只保留 `retry after 1h 8m 5s at 14:43`（当天 `HH:mm`，跨天 `MM/DD HH:mm`，本地时区），不再重复 `errorName`、`HTTP 429` 与原始 `retryAfterMs=...`。无冷却时长时仍保留 `(errorName; HTTP 状态)`。结构化字段（`errorName`/`status`/`retryAfterMs`/`providerRetryAfterMs`）仍记录在 `acp-prompt-error` 诊断日志与 DSH failure 的 `status`/`providerRetryAfterMs` 中。
+- 单元测试 22 项 + 集成测试 11 项连续两轮全绿（新增同日/跨天可重试时刻格式化、上游报文前缀剥离与“去重冗余字段”断言）；以预发布 `0.1.4-rc.7` 重新打包并安装；等待用户确认后再转正式版 `0.1.4`。
+
 ## 0.1.4-rc.6 (2027-01-02)（预发布）
 
 - 修复真实 429 长冷却时 DSH 仍自动重试 5 次才报错的问题：根因是失败码 `RATE_LIMIT` 命中 DSH 默认重试策略（`dsh-llm` 的 `retry-policy.ts`：`maxRetries: 5`，`retryableCodes` 默认包含 `RATE_LIMIT`/`SERVER`/`TRANSPORT`/`TIMEOUT` 等）；`dsh-llm-retry` 插件逻辑：`providerRetryAfterMs > maxDelayMs`（默认 10s）时直接不重试并报错，否则按 `providerRetryAfterMs` 等待后重试；只有缺失 `providerRetryAfterMs` 时才用本地退避（约 0.5s→1s→2s→4s→8s，带抖动）重试 5 次。

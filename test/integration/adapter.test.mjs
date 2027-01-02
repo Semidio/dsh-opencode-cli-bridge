@@ -318,8 +318,11 @@ test('adapter: ACP prompt error exposes retryAfterMs in message and passes it as
     assert.equal(finish.failure.code, 'RATE_LIMIT');
     assert.equal(finish.failure.status, 429);
     assert.equal(finish.failure.providerRetryAfterMs, 3978000, 'long cooldown is passed so DSH sees > maxDelayMs and skips retries');
-    assert.match(finish.failure.message, /Free usage limit reached/);
-    assert.match(finish.failure.message, /\(provider\.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000\)$/);
+    assert.match(finish.failure.message, /^Internal error: Free usage limit reached\./);
+    assert.match(finish.failure.message, /\(retry after 1h 6m 18s at (?:\d{2}\/\d{2} )?\d{2}:\d{2}\)$/);
+    assert.ok(!finish.failure.message.includes('session/prompt failed:'), 'wrapper prefix stripped');
+    assert.ok(!finish.failure.message.includes('retryAfterMs='), 'raw retryAfterMs not shown in visible message');
+    assert.ok(!finish.failure.message.includes('HTTP 429'), 'redundant status not shown when cooldown is present');
     const perr = logs.find((e) => e.event === 'acp-prompt-error');
     assert.ok(perr, 'acp-prompt-error logged');
     assert.equal(perr.errorName, 'provider.free-limit');
@@ -347,7 +350,7 @@ test('adapter: ACP prompt error passes providerRetryAfterMs for short cooldown',
     assert.equal(finish.failure.code, 'RATE_LIMIT');
     assert.equal(finish.failure.status, 429);
     assert.equal(finish.failure.providerRetryAfterMs, 30000);
-    assert.match(finish.failure.message, /retry after 30s; retryAfterMs=30000/);
+    assert.match(finish.failure.message, /\(retry after 30s at (?:\d{2}\/\d{2} )?\d{2}:\d{2}\)$/);
   } finally {
     delete process.env.MOCK_ACP_PROMPT_ERROR;
     delete process.env.MOCK_ACP_RETRY_AFTER_MS;
