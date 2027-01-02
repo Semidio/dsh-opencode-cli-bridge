@@ -3,8 +3,9 @@
 ## 0.1.6-rc.1 (2027-01-02)（预发布）
 
 - 插件管理页新增快速自检页面：Client 半区只注册 `plugins.bundle.config`（key `dsh-opencode-bridge`），直接渲染在 Plugins 页 `dsh-opencode-bridge` 插件的“设置”标签；不注册 `settings.section`、不进入 Settings 导航；不提供深度 ACP/模型探测。
-- Host 注册只读路由 `GET /api/opencode-bridge.selfcheck`：检查插件/provider、acpArgs、OpenCode CLI 路径与版本、用户环境模型目录、运行目录可写、会话映射、诊断日志、隔离运行时 `auth.json` 副本与最近 ACP 错误摘要（含 429 的 errorName/status/retryAfterMs）；不启动 ACP、不调用模型。
-- `package.json` 增加 `./client` 导出与 `dsh.client.platform=web`；新增 `scripts/build-client.mjs` 将 `src/client.js` 复制到 `lib/client.js`，构建/测试脚本同步执行。单元测试 27 项 + 集成测试 11 项连续两轮全绿（新增自检、路由、Client 槽位与插件接线测试）；以预发布 `0.1.6-rc.1` 打包安装；等待用户确认后再转正式版 `0.1.6`。
+- Host 注册只读路由 `GET /api/opencode-bridge.selfcheck`：检查插件配置、OpenCode CLI 路径与版本、用户环境模型目录、运行目录可写、会话映射、诊断日志、隔离运行时 `auth.json` 副本与最近真实 ACP 错误摘要；不启动 ACP、不调用模型。
+- 自检结果精简：移除“插件与提供方”冗余行（版本/providerId 已在页面头部）；模型缓存时长与模型列表合并展示，模型以列表项显示；会话映射显示 DSH 会话 → OpenCode 会话（variant/更新时间）；诊断日志与最近运行仅在存在非 429 的真实错误时显示，429/限流不计为错误/警告。
+- `package.json` 增加 `./client` 导出与 `dsh.client.platform=web`；新增 `scripts/build-client.mjs` 将 `src/client.js` 复制到 `lib/client.js`，构建/测试脚本同步执行。单元测试 28 项 + 集成测试 11 项连续两轮全绿（新增自检、路由、Client 槽位与插件接线测试）；以预发布 `0.1.6-rc.1` 打包安装；等待用户确认后再转正式版 `0.1.6`。
 
 ## 0.1.5 (2027-01-02)
 

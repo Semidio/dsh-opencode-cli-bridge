@@ -85,6 +85,8 @@ window.__ModuleLoader__.load({
       ".ocb-row-status{font-size:12px;color:var(--dsw-alias-label-secondary,#a8a8b3);}",
       ".ocb-detail{color:var(--dsw-alias-label-secondary,#a8a8b3);font-size:12px;margin-top:2px;word-break:break-word;white-space:pre-wrap;}",
       ".ocb-hint{color:var(--dsw-alias-state-warn-label,#c69026);font-size:12px;margin-top:2px;}",
+      ".ocb-list{margin:4px 0 0;padding-left:18px;color:var(--dsw-alias-label-secondary,#a8a8b3);font-size:12px;}",
+      ".ocb-list-item{white-space:normal;word-break:break-all;margin:1px 0;}",
       ".ocb-foot{color:var(--dsw-alias-label-tertiary,#8a8a94);font-size:12px;}",
     ].join("");
 
@@ -100,6 +102,9 @@ window.__ModuleLoader__.load({
             h("span", { className: "ocb-row-title" }, check.title),
             h("span", { className: "ocb-row-status" }, statusText(check.status))),
           h("div", { className: "ocb-detail" }, check.detail),
+          Array.isArray(check.items) && check.items.length > 0
+            ? h("ul", { className: "ocb-list" }, check.items.map((item, index) => h("li", { key: index, className: "ocb-list-item" }, item)))
+            : null,
           check.hint ? h("div", { className: "ocb-hint" }, check.hint) : null,
         ),
       );

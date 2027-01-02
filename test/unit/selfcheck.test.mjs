@@ -10,7 +10,7 @@ function baseOptions(home, diag) {
   return { providerId: 'opencode-bridge', build: '0.1.6-rc.1', bin: 'opencode', configuredBin: 'opencode', acpArgs: ['acp'], diagnosticsFile: diag, bridgeHome: home, modelCacheTtlMs: 600000 };
 }
 
-test('selfcheck: healthy environment passes with recent 429 reported as a warning', async () => {
+test('selfcheck: healthy environment passes, 429 is ignored, models/sessions are listed', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ocb-selfcheck-'));
   try {
     const home = join(dir, 'home');
@@ -22,7 +22,7 @@ test('selfcheck: healthy environment passes with recent 429 reported as a warnin
       { t: '2027-01-02T06:00:02.000Z', event: 'acp-prompt-error', error: 'Error: rate limited', errorName: 'provider.free-limit', status: 429, retryAfterMs: 3600000 },
     ].map((e) => JSON.stringify(e)).join('\n') + '\n';
     writeFileSync(diag, lines, 'utf8');
-    writeFileSync(join(home, 'sessions.json'), JSON.stringify({ s1: {} }), 'utf8');
+    writeFileSync(join(home, 'sessions.json'), JSON.stringify({ s1: { opencodeSessionId: 'ses_abc', variant: 'chat', updatedAt: '2027-01-02T06:00:00.000Z' } }), 'utf8');
     mkdirSync(join(home, 'runtime', 's1', 'data', 'opencode'), { recursive: true });
     const report = await runSelfCheck(baseOptions(home, diag), {
       env: {},
@@ -32,21 +32,24 @@ test('selfcheck: healthy environment passes with recent 429 reported as a warnin
     });
     assert.equal(report.ok, true);
     assert.equal(report.counts.fail, 0);
-    assert.equal(report.counts.warn, 1);
+    assert.equal(report.counts.warn, 0, '429/limit is not counted as a warning');
     assert.equal(report.generatedAt, '2027-01-02T06:00:10.000Z');
     const byId = Object.fromEntries(report.checks.map((c) => [c.id, c]));
-    assert.equal(byId.plugin.status, 'ok');
+    assert.equal(byId.plugin, undefined, 'redundant plugin/provider row removed');
     assert.equal(byId.config.status, 'ok');
+    assert.equal(byId.config.detail, 'acpArgs=["acp"]');
     assert.equal(byId.cli.status, 'ok');
     assert.match(byId.cli.detail, /2\.7\.0/);
     assert.match(byId.cli.detail, /配置 opencodeBin/);
     assert.match(byId.models.detail, /1 个模型/);
+    assert.match(byId.models.detail, /模型缓存 10 分钟/);
+    assert.deepEqual(byId.models.items, ['opencode/deepseek-v4.1-flash-free']);
     assert.match(byId.sessions.detail, /已记录 1 个会话/);
+    assert.ok(Array.isArray(byId.sessions.items));
+    assert.match(byId.sessions.items[0], /s1 → ses_abc \[chat · 2027-01-02T06:00:00\.000Z\]/);
     assert.match(byId.runtime.detail, /未发现 auth\.json 副本/);
-    assert.equal(byId.diagnostics.status, 'ok');
-    assert.equal(byId.recent.status, 'warn');
-    assert.match(byId.recent.detail, /provider\.free-limit/);
-    assert.match(byId.recent.detail, /retryAfterMs=3600000/);
+    assert.equal(byId.diagnostics, undefined, 'no diagnostics row when there is no real error');
+    assert.equal(byId.recent, undefined, 'no recent-error row for 429-only log');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -73,7 +76,8 @@ test('selfcheck: missing CLI, failed model catalog, corrupt sessions and auth co
     assert.equal(byId.diagnostics.status, 'warn');
     assert.equal(byId.runtime.status, 'warn');
     assert.match(byId.runtime.detail, /auth\.json 副本/);
-    assert.equal(byId.recent.status, 'ok');
+    assert.equal(byId.recent, undefined);
+    assert.equal(byId.diagnostics.status, 'warn');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -96,6 +100,28 @@ test('selfcheck: route serves JSON report over GET', async () => {
     assert.equal(data.providerId, 'opencode-bridge');
     assert.equal(data.build, '0.1.6-rc.1');
     assert.ok(Array.isArray(data.checks));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('selfcheck: real non-429 errors show recent row and diagnostics row', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ocb-selfcheck-err-'));
+  try {
+    const home = join(dir, 'home');
+    mkdirSync(home, { recursive: true });
+    const diag = join(home, 'diagnostics.log');
+    writeFileSync(diag, JSON.stringify({ t: '2027-01-02T06:00:03.000Z', event: 'turn-start-failed', error: 'Error: ACP process exited (code=1)' }) + '\n', 'utf8');
+    const report = await runSelfCheck(baseOptions(home, diag), {
+      env: {},
+      probeVersion: async () => ({ ok: true, version: '2.7.0' }),
+      runModels: async () => [{ id: 'opencode/deepseek-v4.1-flash-free', name: 'Test' }],
+    });
+    assert.equal(report.ok, true);
+    assert.equal(report.counts.warn, 1);
+    const byId = Object.fromEntries(report.checks.map((c) => [c.id, c]));
+    assert.equal(byId.recent.status, 'warn');
+    assert.match(byId.recent.detail, /ACP process exited/);
+    assert.equal(byId.diagnostics.status, 'ok');
+    assert.match(byId.diagnostics.detail, /存在错误记录/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

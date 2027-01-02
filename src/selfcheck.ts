@@ -17,6 +17,7 @@ export interface SelfCheckItem {
   readonly status: SelfCheckStatus;
   readonly detail: string;
   readonly hint?: string;
+  readonly items?: readonly string[];
 }
 
 export interface SelfCheckCounts { readonly ok: number; readonly warn: number; readonly fail: number }
@@ -117,9 +118,16 @@ interface DiagnosticsSummary {
   exists: boolean;
   readable: boolean;
   lineCount: number;
-  lastLoad?: { t?: string; build?: string };
-  lastCatalog?: { t?: string; count?: number; source?: string };
   lastError?: { t?: string; event?: string; message?: string; errorName?: string; status?: number; retryAfterMs?: number };
+}
+
+/** 429/限流不算错误：只用于忽略日志中的 rate-limit 事件。 */
+function isRateLimitEntry(entry: Record<string, unknown>): boolean {
+  if (entry.status === 429) return true;
+  const name = typeof entry.errorName === 'string' ? entry.errorName : '';
+  if (/rate[-_. ]?limit|free[-_. ]?(?:usage[-_. ]?)?limit/i.test(name)) return true;
+  const msg = String(entry.error ?? entry.message ?? '');
+  return /Free usage limit reached|rate[-_. ]?limit|HTTP 429|RATE_LIMIT/i.test(msg);
 }
 
 function readTextTail(file: string, maxBytes = 128 * 1024): { text: string; partial: boolean } | undefined {
@@ -149,9 +157,8 @@ function summarizeDiagnostics(file: string): DiagnosticsSummary {
     let entry: Record<string, unknown>;
     try { const parsed: unknown = JSON.parse(text); if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) continue; entry = parsed as Record<string, unknown>; } catch { continue; }
     summary.lineCount++;
-    if (entry.event === 'plugin-loaded') summary.lastLoad = { t: typeof entry.t === 'string' ? entry.t : undefined, build: typeof entry.build === 'string' ? entry.build : undefined };
-    if (entry.event === 'catalog-loaded') summary.lastCatalog = { t: typeof entry.t === 'string' ? entry.t : undefined, count: typeof entry.count === 'number' ? entry.count : undefined, source: typeof entry.source === 'string' ? entry.source : undefined };
     if (entry.event === 'acp-prompt-error' || entry.event === 'turn-start-failed') {
+      if (isRateLimitEntry(entry)) continue;
       summary.lastError = {
         t: typeof entry.t === 'string' ? entry.t : undefined,
         event: String(entry.event),
@@ -190,19 +197,12 @@ export async function runSelfCheck(options: SelfCheckOptions, deps: SelfCheckDep
   const env = deps.env ?? process.env;
   const push = (item: SelfCheckItem): void => { checks.push(item); };
   try {
-    // 插件与配置
-    const buildKnown = options.build !== '' && options.build !== 'unknown';
-    push({
-      id: 'plugin', group: 'plugin', title: '插件与提供方',
-      status: buildKnown && options.providerId !== '' ? 'ok' : 'warn',
-      detail: 'dsh-opencode-bridge ' + options.build + ' · providerId: ' + (options.providerId === '' ? '(空)' : options.providerId),
-    });
+    // 插件配置（插件/提供方信息已显示在页面头部，不再重复）
     const acpArgsOk = Array.isArray(options.acpArgs) && options.acpArgs.includes('acp');
-    const ttlMin = options.modelCacheTtlMs !== undefined ? Math.round(options.modelCacheTtlMs / 60000) + ' 分钟' : '默认 10 分钟';
     push({
       id: 'config', group: 'plugin', title: '插件配置',
       status: acpArgsOk ? 'ok' : 'warn',
-      detail: 'acpArgs=' + JSON.stringify(options.acpArgs) + ' · 模型缓存 ' + ttlMin,
+      detail: 'acpArgs=' + JSON.stringify(options.acpArgs),
       ...(acpArgsOk ? {} : { hint: 'acpArgs 未包含 acp，OpenCode 可能无法以 ACP 模式启动。' }),
     });
     // CLI 发现来源
@@ -228,12 +228,12 @@ export async function runSelfCheck(options: SelfCheckOptions, deps: SelfCheckDep
       const hardFail = /ENOENT|not found|no such file|EACCES|EINVAL|路径不存在/i.test(error);
       push({ id: 'cli', group: 'cli', title: 'OpenCode CLI（路径与版本）', status: hardFail ? 'fail' : 'warn', detail: '无法运行 ' + options.bin + '：' + clip(error, 200), hint: '检查 opencodeBin 配置与 PATH；需要 OpenCode v2.x（opencode acp / opencode models 可用）。' });
     }
-    // 模型目录
+    // 模型目录（模型缓存时长并入此处，模型以列表项返回）
+    const ttlMin = options.modelCacheTtlMs !== undefined ? Math.round(options.modelCacheTtlMs / 60000) + ' 分钟' : '默认 10 分钟';
     if (models !== null && models.length > 0) {
-      const ids = models.slice(0, 3).map((m) => m.id).join(', ');
-      push({ id: 'models', group: 'models', title: 'OpenCode 模型列表', status: 'ok', detail: '获取到 ' + models.length + ' 个模型：' + ids + (models.length > 3 ? ' 等' : '') });
+      push({ id: 'models', group: 'models', title: 'OpenCode 模型列表', status: 'ok', detail: '获取到 ' + models.length + ' 个模型 · 模型缓存 ' + ttlMin, items: models.map((m) => m.id) });
     } else {
-      push({ id: 'models', group: 'models', title: 'OpenCode 模型列表', status: 'warn', detail: '无法从用户 OpenCode 环境获取模型列表', hint: '将回退到内置免费模型列表；请检查 OpenCode CLI、网络或用户配置。' });
+      push({ id: 'models', group: 'models', title: 'OpenCode 模型列表', status: 'warn', detail: '无法从用户 OpenCode 环境获取模型列表 · 模型缓存 ' + ttlMin, hint: '将回退到内置免费模型列表；请检查 OpenCode CLI、网络或用户配置。' });
     }
     // 运行目录
     const homeOk = dirWritable(options.bridgeHome);
@@ -250,20 +250,26 @@ export async function runSelfCheck(options: SelfCheckOptions, deps: SelfCheckDep
       try {
         const parsed: unknown = JSON.parse(readFileSync(sessionsFile, 'utf8'));
         const valid = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
-        const count = valid ? Object.keys(parsed as Record<string, unknown>).length : 0;
-        push({ id: 'sessions', group: 'paths', title: '会话映射文件', status: valid ? 'ok' : 'warn', detail: valid ? '已记录 ' + count + ' 个会话：' + sessionsFile : '文件格式异常：' + sessionsFile, ...(valid ? {} : { hint: '文件损坏时下个回合会自动重建（可能丢失旧会话绑定）。' }) });
+        const entries = valid ? Object.entries(parsed as Record<string, unknown>) : [];
+        const items = entries.map(([dshId, value]) => {
+          const rec = value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+          const oc = typeof rec.opencodeSessionId === 'string' ? rec.opencodeSessionId : '?';
+          const extra = [typeof rec.variant === 'string' ? rec.variant : undefined, typeof rec.updatedAt === 'string' ? rec.updatedAt : undefined].filter((v): v is string => v !== undefined);
+          return dshId + ' → ' + oc + (extra.length > 0 ? ' [' + extra.join(' · ') + ']' : '');
+        });
+        push({ id: 'sessions', group: 'paths', title: '会话映射文件', status: valid ? 'ok' : 'warn', detail: valid ? '已记录 ' + entries.length + ' 个会话：' + sessionsFile : '文件格式异常：' + sessionsFile, ...(valid ? { items } : { hint: '文件损坏时下个回合会自动重建（可能丢失旧会话绑定）。' }) });
       } catch (error) {
         push({ id: 'sessions', group: 'paths', title: '会话映射文件', status: 'warn', detail: '无法解析：' + clip(errorText(error), 160), hint: '文件损坏时下个回合会自动重建（可能丢失旧会话绑定）。' });
       }
     }
-    // 诊断日志
+    // 诊断日志：可读且无真实错误时不提示；文件缺失/不可读或存在真实错误时才显示
     const diag = summarizeDiagnostics(options.diagnosticsFile);
     if (!diag.exists) {
       push({ id: 'diagnostics', group: 'paths', title: '诊断日志', status: 'warn', detail: '尚未生成：' + options.diagnosticsFile, hint: '检查诊断日志目录是否可写（diagnosticsFile 配置）。' });
     } else if (!diag.readable) {
       push({ id: 'diagnostics', group: 'paths', title: '诊断日志', status: 'warn', detail: '无法读取：' + options.diagnosticsFile, hint: '检查文件权限。' });
-    } else {
-      push({ id: 'diagnostics', group: 'paths', title: '诊断日志', status: 'ok', detail: '可读：' + options.diagnosticsFile + '（最近 ' + diag.lineCount + ' 条 JSONL）' });
+    } else if (diag.lastError !== undefined) {
+      push({ id: 'diagnostics', group: 'paths', title: '诊断日志', status: 'ok', detail: '存在错误记录，日志可读：' + options.diagnosticsFile + '（最近 ' + diag.lineCount + ' 条 JSONL）' });
     }
     // 隔离运行时
     const runtime = scanRuntime(options.bridgeHome);
@@ -274,13 +280,11 @@ export async function runSelfCheck(options: SelfCheckOptions, deps: SelfCheckDep
         ? '发现 ' + runtime.authCopies + ' 个隔离运行时的 auth.json 副本（下次准备运行时会自动清理）'
         : '现有 ' + runtime.sessions + ' 个运行时目录，未发现 auth.json 副本',
     });
-    // 最近运行
+    // 最近运行：仅展示真实错误（429/限流已在 summarizeDiagnostics 中忽略）
     if (diag.lastError !== undefined) {
       const e = diag.lastError;
       const extras = [e.errorName, e.status !== undefined ? 'HTTP ' + e.status : undefined, e.retryAfterMs !== undefined ? 'retryAfterMs=' + e.retryAfterMs : undefined].filter((v): v is string => v !== undefined);
-      push({ id: 'recent', group: 'recent', title: '最近运行状态', status: 'warn', detail: (e.t ?? '') + ' ' + String(e.event) + '：' + String(e.message ?? '') + (extras.length > 0 ? '（' + extras.join('; ') + '）' : ''), hint: '429/限流或 OpenCode 侧失败通常可在稍后重试或切换模型后恢复；详见诊断日志。' });
-    } else {
-      push({ id: 'recent', group: 'recent', title: '最近运行状态', status: 'ok', detail: '未发现最近的 ACP 失败' + (diag.lastCatalog?.count !== undefined ? ' · 最近模型目录 ' + diag.lastCatalog.count + ' 个模型' : '') });
+      push({ id: 'recent', group: 'recent', title: '最近运行状态', status: 'warn', detail: (e.t ?? '') + ' ' + String(e.event) + '：' + String(e.message ?? '') + (extras.length > 0 ? '（' + extras.join('; ') + '）' : ''), hint: 'OpenCode 侧失败通常可在稍后重试或切换模型后恢复；详见诊断日志。' });
     }
   } catch (error) {
     push({ id: 'internal', group: 'plugin', title: '自检执行', status: 'fail', detail: '自检内部错误：' + clip(errorText(error), 240) });
