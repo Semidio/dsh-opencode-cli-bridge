@@ -12,6 +12,7 @@ DeepSeek Harness (DSH) ↔ OpenCode 桥接插件：OpenCode 作为 DSH 的模型
 - **模型目录跟随 OpenCode**：读取用户真实 OpenCode 环境允许的模型列表（免费/付费均展示，缓存 10 分钟）；免费模型在隔离运行时可直接使用，付费模型取决于用户自己的 OpenCode 配置。
 - **辅助请求分流**：auto-review、标题、压缩等 `purpose` 非空请求转发给 `agentDefaultModel` 或第一个非桥接 provider。
 - **附件与媒体**：用户图片以 ACP `image` 转发，其它文件（含音频/视频）以 ACP `resource_link` 转发；DSH 工具结果中的图片以 MCP `image` 回传。
+- **插件管理页自检**：在 DSH 的 Plugins 页打开 `dsh-opencode-bridge` 插件行的 **Configure**，可查看快速自检结果（插件/提供方、OpenCode CLI 路径与版本、模型目录、运行目录与会话映射、诊断日志、隔离运行时与最近运行错误）；只读检查，不启动 ACP、不调用模型。
 - **限流错误**：429/限流错误显示冷却时长与具体可重试时刻（如 `retry after 1h 6m 18s at 14:41`）；长冷却直接报错不重试。
 
 ## 前置要求
@@ -29,10 +30,10 @@ DeepSeek Harness (DSH) ↔ OpenCode 桥接插件：OpenCode 作为 DSH 的模型
 npm install
 npm run build
 node scripts/pack.mjs
-dsh plugin --profile desktop add ./dsh-opencode-bridge-0.1.5.tgz
+dsh plugin --profile desktop add ./dsh-opencode-bridge-0.1.6-rc.1.tgz
 ```
 
-仓库根目录也提供预构建的 `dsh-opencode-bridge-0.1.5.tgz`，可直接安装。安装后在模型选择器中选择 **OpenCode Bridge**（provider id `opencode-bridge`）下的模型。
+仓库根目录也提供预构建的 `dsh-opencode-bridge-0.1.6-rc.1.tgz`，可直接安装。安装后在模型选择器中选择 **OpenCode Bridge**（provider id `opencode-bridge`）下的模型。
 
 ## 配置
 

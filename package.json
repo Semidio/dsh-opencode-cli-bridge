@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-bridge",
-  "version": "0.1.5",
+  "version": "0.1.6-rc.1",
   "description": "DeepSeek Harness ↔ OpenCode bridge: OpenCode as the model, DSH executes tools through real PTC root tool calls.",
   "license": "MIT",
   "type": "module",
@@ -11,19 +11,23 @@
       "import": "./lib/index.js"
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "manifestVersion": 1
+    "manifestVersion": 1,
+    "client": {
+      "platform": "web"
+    }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-client.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsc -p tsconfig.json && node scripts/run-tests.mjs test/unit",
-    "test:integration": "tsc -p tsconfig.json && node scripts/run-tests.mjs test/integration",
+    "test": "tsc -p tsconfig.json && node scripts/build-client.mjs && node scripts/run-tests.mjs test/unit",
+    "test:integration": "tsc -p tsconfig.json && node scripts/build-client.mjs && node scripts/run-tests.mjs test/integration",
     "pack:tgz": "node scripts/pack.mjs"
   },
   "files": [

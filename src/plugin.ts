@@ -6,6 +6,7 @@ import { createCatalogLoader } from './catalog.js';
 import { bridgeHomeDir, discoverOpencodeBin } from './opencode-config.js';
 import { appendJsonLine, errorStack, errorText } from './util.js';
 import { errorStream } from './prompt.js';
+import { buildSelfCheckRoute, type HostFetchRoute, type SelfCheckOptions } from './selfcheck.js';
 import type { DshGenerateOptions, DshStreamChunk } from './dsh-types.js';
 
 function buildVersion(): string {
@@ -46,6 +47,7 @@ export interface PluginContext {
   get?: (key: string) => any;
   on?: (event: string, listener: (...args: any[]) => any, options?: unknown) => () => void;
   effect?: (factory: () => () => void) => unknown;
+  inject?: (deps: string[], callback: (injected?: { get?: (key: string) => any }) => void) => unknown;
 }
 
 interface AgentLike {
@@ -86,8 +88,9 @@ function resolvePreset(ctx: PluginContext, sessionId?: string): string | undefin
 export function apply(ctx: PluginContext, config: PluginConfig = {}): (() => void) & { replace?: (providers: string[]) => void } {
   const providerId = config.providerId ?? 'opencode-bridge';
   const diagFile = config.diagnosticsFile ?? join(bridgeHomeDir(), 'diagnostics.log');
+  const build = buildVersion();
   const log = (entry: Record<string, unknown>): void => { appendJsonLine(diagFile, entry); };
-  log({ event: 'plugin-loaded', providerId, build: buildVersion() });
+  log({ event: 'plugin-loaded', providerId, build });
   const bin = discoverOpencodeBin(config.opencodeBin);
   const adapter = new OpenCodeBridgeAdapter({
     providerId,
@@ -129,14 +132,65 @@ export function apply(ctx: PluginContext, config: PluginConfig = {}): (() => voi
 
   const registration = ctx.llm.registerAdapter([providerId], adapter);
   log({ event: 'adapter-registered', providerId });
+  const routeDisposers = registerSelfCheckRoute(ctx, {
+    providerId,
+    build,
+    bin,
+    ...(config.opencodeBin !== undefined ? { configuredBin: config.opencodeBin } : {}),
+    acpArgs: config.acpArgs ?? ['acp'],
+    diagnosticsFile: diagFile,
+    bridgeHome: bridgeHomeDir(),
+    ...(config.modelCacheTtlMs !== undefined ? { modelCacheTtlMs: config.modelCacheTtlMs } : {}),
+  }, log);
   try {
     ctx.effect?.(() => () => {
+      for (const dispose of routeDisposers) { try { dispose(); } catch { /* ignore */ } }
       void adapter.disposeAll().catch(() => undefined);
       log({ event: 'plugin-disposed', providerId });
       try { registration(); } catch { /* ignore */ }
     });
   } catch { /* ignore */ }
   return registration;
+}
+
+interface ConnectionLike {
+  fetch?: { register?: (route: HostFetchRoute) => unknown };
+}
+
+/** 注册插件管理页自检路由（只读 GET）；connection 服务不可用只记诊断，不影响桥接主功能。 */
+function registerSelfCheckRoute(ctx: PluginContext, options: SelfCheckOptions, log: (entry: Record<string, unknown>) => void): Array<() => void> {
+  const disposers: Array<() => void> = [];
+  const registerWith = (connection: ConnectionLike | undefined): void => {
+    const fetchApi = connection?.fetch;
+    const register = fetchApi?.register;
+    if (typeof register !== 'function') {
+      log({ event: 'selfcheck-route-unavailable' });
+      return;
+    }
+    try {
+      const dispose = register.call(fetchApi, buildSelfCheckRoute(options));
+      disposers.push(typeof dispose === 'function' ? (dispose as () => void) : () => {});
+      log({ event: 'selfcheck-route-registered', path: '/api/opencode-bridge.selfcheck' });
+    } catch (error) {
+      log({ event: 'selfcheck-route-failed', error: errorText(error) });
+    }
+  };
+  try {
+    if (typeof ctx.inject === 'function') {
+      const seat = ctx.inject(['connection'], (injected) => { registerWith(injected?.get?.('connection') as ConnectionLike | undefined); });
+      disposers.push(() => {
+        try {
+          const stop = typeof seat === 'function' ? seat : (seat as { dispose?: () => void } | undefined)?.dispose;
+          if (typeof stop === 'function') stop();
+        } catch { /* ignore */ }
+      });
+    } else {
+      registerWith(ctx.get?.('connection') as ConnectionLike | undefined);
+    }
+  } catch (error) {
+    log({ event: 'selfcheck-route-inject-failed', error: errorText(error) });
+  }
+  return disposers;
 }
 
 /** 辅助请求（purpose 非空）：转发到非桥接 provider（agentDefaultModel 优先，其次第一个可用 provider）。 */
