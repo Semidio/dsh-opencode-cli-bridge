@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-bridge-next",
-  "version": "0.1.4-rc.7",
+  "version": "0.1.4",
   "description": "DeepSeek Harness ↔ OpenCode ACP bridge v2: OpenCode as the model, DSH executes tools through real PTC root tool calls.",
   "license": "MIT",
   "type": "module",

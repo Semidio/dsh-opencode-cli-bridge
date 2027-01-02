@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 (2027-01-02)
+
+- 正式版发布（由 0.1.4-rc.1 → rc.7 定稿）。
+- MCP server 更名为 `dshbridge`（工具 `dshbridge_run_code`），修复免费模型因 MCP server 名为 `dsh` 被 OpenCode 误报 `Free usage limit reached` 的问题；OpenCode agent 权限同步为 `dshbridge_*`，恢复 DSH `web_search`/`web_fetch` 等工具调用。放行 OpenCode 本地只读 `webfetch`/`websearch` 权限（实测 OpenCode v2.7.0 无本地 webfetch 实现，本地 websearch 需 OpenCode 自身 provider），仍禁用写/执行/子代理。
+- 429/限流错误：从 ACP `error.data` 提取 `errorName`/`status`/`retryAfterMs`；可见文案显示 `retry after <时长> at <时刻>`（当天 `HH:mm`，跨天 `MM/DD HH:mm`），429/限流统一 `RATE_LIMIT` 并始终透传 `providerRetryAfterMs`（DSH `maxDelayMs` 10s：长冷却直接报错不重试，短冷却等待后重试）；5xx → `SERVER`。
+- 补充 Windows GitHub Actions CI（Node 20/22/24，单元+集成测试）与 README badge；README 精简为项目最终呈现并更名为 `dsh-opencode-bridge`（基于 `dsh-opencode-cli-bridge` 重构）；GitHub 仓库更名为 `dsh-opencode-bridge`。单元测试 22 项 + 集成测试 11 项连续两轮全绿，正式版 `0.1.4` 已打包安装并热重载。
+
 ## 0.1.4-rc.7 (2027-01-02)（预发布）
 
 - 简化 429 可见错误文案：去掉 `session/prompt failed: ` 包装前缀（直接显示上游 `Internal error: ...`）；有冷却时长时括号内只保留 `retry after 1h 8m 5s at 14:43`（当天 `HH:mm`，跨天 `MM/DD HH:mm`，本地时区），不再重复 `errorName`、`HTTP 429` 与原始 `retryAfterMs=...`。无冷却时长时仍保留 `(errorName; HTTP 状态)`。结构化字段（`errorName`/`status`/`retryAfterMs`/`providerRetryAfterMs`）仍记录在 `acp-prompt-error` 诊断日志与 DSH failure 的 `status`/`providerRetryAfterMs` 中。
