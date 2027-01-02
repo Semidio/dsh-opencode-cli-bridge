@@ -1,15 +1,13 @@
 /** ACP 上游错误解析：从 JSON-RPC error.data 的白名单字段提取 errorName/status/retryAfterMs，
  * 生成结构化失败信息并追加冷却时长到可见 message（DSH 界面只展示 failure.message 与 failure.code）。
- * 仅当 retryAfterMs <= 1 分钟时才透传 providerRetryAfterMs，避免长冷却让 DSH 等待/挂起会话而不报错。 */
+ * 始终透传 providerRetryAfterMs：DSH 重试插件在 providerRetryAfterMs > maxDelayMs（默认 10s）时直接不重试并报错，
+ * <= maxDelayMs 时才等待该时长后重试；不透传反而会退回本地退避重试 5 次。 */
 
 export interface AcpUpstreamErrorInfo {
   readonly errorName?: string;
   readonly status?: number;
   readonly retryAfterMs?: number;
 }
-
-/** providerRetryAfterMs 透传上限：1 分钟；更长的冷却只写进可见错误文案。 */
-export const PROVIDER_RETRY_AFTER_MAX_MS = 60_000;
 
 const RATE_LIMIT_RE = /rate[-_. ]?limit|free[-_. ]?(?:usage[-_. ]?)?limit/i;
 
@@ -42,7 +40,8 @@ export function formatRetryAfterMs(ms: number): string {
   return parts.join(' ');
 }
 
-/** 上游错误 → DSH 失败码：429/限流 → RATE_LIMIT；5xx → SERVER；其余回退桥级错误码。 */
+/** 上游错误 → DSH 失败码：429/限流 → RATE_LIMIT；5xx → SERVER；其余回退桥级错误码。
+ * RATE_LIMIT 命中 DSH 默认重试码，但 DSH 重试插件会在 providerRetryAfterMs > maxDelayMs 时直接报错不重试。 */
 export function acpFailureCode(info: AcpUpstreamErrorInfo, fallback = 'OPENCODE_ERROR'): string {
   if (info.status === 429 || (info.errorName !== undefined && RATE_LIMIT_RE.test(info.errorName))) return 'RATE_LIMIT';
   if (info.status !== undefined && info.status >= 500 && info.status <= 599) return 'SERVER';
@@ -59,8 +58,7 @@ export function appendAcpErrorDetails(baseMessage: string, info: AcpUpstreamErro
   return baseMessage + ' (' + details.join('; ') + ')';
 }
 
-/** 仅 <=1 分钟的冷却透传 providerRetryAfterMs；更长冷却返回 undefined（仍保留在可见文案里）。 */
+/** 透传 providerRetryAfterMs（DSH 据此判断：超过 maxDelayMs 直接报错不重试，否则等待后重试）。 */
 export function providerRetryAfterMsFor(info: AcpUpstreamErrorInfo): number | undefined {
-  if (info.retryAfterMs === undefined || info.retryAfterMs > PROVIDER_RETRY_AFTER_MAX_MS) return undefined;
   return info.retryAfterMs;
 }

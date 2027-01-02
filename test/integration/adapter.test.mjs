@@ -305,7 +305,7 @@ test('adapter: listModels exposes base model ids only (variant comes from DSH pr
   await adapter.disposeAll();
 });
 
-test('adapter: ACP prompt error exposes retryAfterMs in message, long cooldown is not passed as providerRetryAfterMs', async () => {
+test('adapter: ACP prompt error exposes retryAfterMs in message and passes it as providerRetryAfterMs (long cooldown)', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-long-'));
   process.env.MOCK_ACP_LOG = join(dir, 'mock-429.log');
   process.env.MOCK_ACP_PROMPT_ERROR = '1';
@@ -317,7 +317,7 @@ test('adapter: ACP prompt error exposes retryAfterMs in message, long cooldown i
     assert.equal(finish?.kind, 'error');
     assert.equal(finish.failure.code, 'RATE_LIMIT');
     assert.equal(finish.failure.status, 429);
-    assert.equal(finish.failure.providerRetryAfterMs, undefined, 'long cooldown must not be passed through');
+    assert.equal(finish.failure.providerRetryAfterMs, 3978000, 'long cooldown is passed so DSH sees > maxDelayMs and skips retries');
     assert.match(finish.failure.message, /Free usage limit reached/);
     assert.match(finish.failure.message, /\(provider\.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000\)$/);
     const perr = logs.find((e) => e.event === 'acp-prompt-error');
@@ -325,7 +325,7 @@ test('adapter: ACP prompt error exposes retryAfterMs in message, long cooldown i
     assert.equal(perr.errorName, 'provider.free-limit');
     assert.equal(perr.status, 429);
     assert.equal(perr.retryAfterMs, 3978000);
-    assert.equal(perr.providerRetryAfterMs, undefined);
+    assert.equal(perr.providerRetryAfterMs, 3978000);
   } finally {
     delete process.env.MOCK_ACP_PROMPT_ERROR;
     delete process.env.MOCK_ACP_RETRY_AFTER_MS;
@@ -334,7 +334,7 @@ test('adapter: ACP prompt error exposes retryAfterMs in message, long cooldown i
   }
 });
 
-test('adapter: ACP prompt error passes providerRetryAfterMs when cooldown is within 1 minute', async () => {
+test('adapter: ACP prompt error passes providerRetryAfterMs for short cooldown', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ocb-next-429-short-'));
   process.env.MOCK_ACP_LOG = join(dir, 'mock-429-short.log');
   process.env.MOCK_ACP_PROMPT_ERROR = '1';

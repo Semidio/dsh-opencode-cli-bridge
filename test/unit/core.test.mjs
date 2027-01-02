@@ -318,15 +318,18 @@ test('acp-error: extracts errorName/status/retryAfterMs and appends cooldown to 
   const msg = appendAcpErrorDetails('Internal error: Free usage limit reached.', info);
   assert.equal(msg, 'Internal error: Free usage limit reached. (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)');
   assert.equal(acpFailureCode(info), 'RATE_LIMIT');
-  assert.equal(providerRetryAfterMsFor(info), undefined, 'cooldown over 1 minute is not passed as providerRetryAfterMs');
+  assert.equal(providerRetryAfterMsFor(info), 3978000, 'long cooldown is still passed: DSH sees > maxDelayMs and errors without retrying');
 });
 
-test('acp-error: passes providerRetryAfterMs only within 1 minute, maps 5xx to SERVER, drops invalid fields', () => {
+test('acp-error: always passes positive providerRetryAfterMs, maps 5xx to SERVER, drops invalid fields', () => {
   const rpcError = (data) => Object.assign(new Error('session/prompt failed'), { rpc: { code: -32603, message: 'x', data } });
   const shortInfo = extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 45000 }));
   assert.equal(providerRetryAfterMsFor(shortInfo), 45000);
-  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60000 }))), 60000, 'exactly 1 minute is still passed');
-  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60001 }))), undefined, 'over 1 minute is dropped');
+  assert.equal(acpFailureCode(shortInfo), 'RATE_LIMIT');
+  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60000 }))), 60000, 'positive retryAfterMs is passed through');
+  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429, retryAfterMs: 60001 }))), 60001, 'no threshold: any positive retryAfterMs is passed so DSH compares with maxDelayMs');
+  assert.equal(providerRetryAfterMsFor(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429 }))), undefined, 'missing retryAfterMs stays undefined');
+  assert.equal(acpFailureCode(extractAcpUpstreamError(rpcError({ errorName: 'provider.rate-limit', status: 429 }))), 'RATE_LIMIT');
   const serverInfo = extractAcpUpstreamError(rpcError({ errorName: 'provider.upstream', status: 503 }));
   assert.equal(acpFailureCode(serverInfo), 'SERVER');
   assert.equal(appendAcpErrorDetails('boom', serverInfo), 'boom (provider.upstream; HTTP 503)');

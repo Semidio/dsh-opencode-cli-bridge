@@ -35,10 +35,10 @@ npm run build
 
 # 打包并安装到 DSH profile（Desktop 的 profile 名是 desktop）
 npm pack
-dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.4.tgz
+dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.6.tgz
 ```
 
-仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.4-rc.4.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.4.tgz`。
+仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.4-rc.6.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.6.tgz`。
 
 也可以在 profile 的 `cordis.patch.yml` 手动加入（开发期热加载可直接指向构建产物）：
 
@@ -123,7 +123,7 @@ npm run test:integration  # mock ACP + 真实 MCP 网关 + 适配器跨 step/多
 
 ## 已知限制与注意事项
 
-- **429/限流错误展示**：ACP prompt 失败时，桥接从 JSON-RPC 错误 `data` 提取 `errorName`/`status`/`retryAfterMs` 追加到可见错误文案（如 `... (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)`）；429/限流映射失败码 `RATE_LIMIT`、5xx → `SERVER`，并透传 `status`。`providerRetryAfterMs` 仅在 `retryAfterMs <= 60000`（1 分钟）时透传，超过 1 分钟只显示在文案里，避免 DSH 因长冷却等待而不正常报错。
+- **429/限流错误展示与重试**：ACP prompt 失败时，桥接从 JSON-RPC 错误 `data` 提取 `errorName`/`status`/`retryAfterMs` 追加到可见错误文案（如 `... (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)`），并透传 `status`；429/限流统一映射失败码 `RATE_LIMIT`。有效的 `providerRetryAfterMs` **始终透传**：DSH 默认重试策略为 `maxRetries: 5`、`maxDelayMs: 10000`，当 `providerRetryAfterMs > maxDelayMs` 时直接不重试并报错（因此长冷却会立即报错、冷却时长显示在文案中）；`<= maxDelayMs` 时等待后重试；没有 `retryAfterMs` 时才走本地退避重试 5 次。5xx → `SERVER`。
 - **MCP server 名**：桥接的 MCP server 名为 `dshbridge`（OpenCode 模型看到 `dshbridge_run_code`）。不要改回 `dsh`：OpenCode 对名为 `dsh` 的 MCP server 会把免费模型请求报成 `Free usage limit reached`（同一隔离环境/同一模型下 A/B 验证；与额度、凭据无关）。 OpenCode agent 权限 allow 规则也必须是 `dshbridge_*`（不是旧的 `dsh_*`），否则 `dshbridge_run_code` 会被 agent 的 `* deny` 挡住，模型只能使用本地 read/glob，无法调用 DSH 的 web_search/web_fetch 等工具。
 - **DSH preset 兼容**：`ptc` 下走真实 root `run_code`（PTC 程序、auto-review 正常）。0.4.0 的非 PTC 原生 preset（`chat`/`minimal`/`standard`）没有 `run_code`，桥接采用插件内回退：每次 `dshbridge_run_code` 仅支持单个 `tools.<name>({...})` 调用（不支持变量/多调用/结果后处理），解析后 yield 对应 DSH 原生工具调用；可用工具受当前 preset 声明与变体白名单交集限制，缺失工具/解析失败/多个调用返回 MCP 错误。0.4.1 已弃用的 `cordis` preset 不兼容。
 - **真实模型 E2E 已通过（2027-01-02）**：真实桌面 Auto 预设下跑通：模型调 MCP `dshbridge_run_code` → 真实 root `run_code` → 嵌套 `tools.write` 写出文件 → 结果回传 → `REAL2-DONE` 收尾（Spike 07）。该次验证因免费模型当时被短期探测限流，临时用了 `deepseek/deepseek-flash`（OpenCode `auth.json` 的凭据）；**此后插件不复制任何 OpenCode 凭据**。模型目录跟随用户在 OpenCode 中允许的模型列表（免费/付费均暴露），但只保证免费模型在隔离运行时可用；`opencode/*` 免费模型高频调用会报 `Free usage limit reached`，属 OpenCode 侧限流。

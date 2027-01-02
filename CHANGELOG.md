@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4-rc.6 (2027-01-02)（预发布）
+
+- 修复真实 429 长冷却时 DSH 仍自动重试 5 次才报错的问题：根因是失败码 `RATE_LIMIT` 命中 DSH 默认重试策略（`dsh-llm` 的 `retry-policy.ts`：`maxRetries: 5`，`retryableCodes` 默认包含 `RATE_LIMIT`/`SERVER`/`TRANSPORT`/`TIMEOUT` 等）；`dsh-llm-retry` 插件逻辑：`providerRetryAfterMs > maxDelayMs`（默认 10s）时直接不重试并报错，否则按 `providerRetryAfterMs` 等待后重试；只有缺失 `providerRetryAfterMs` 时才用本地退避（约 0.5s→1s→2s→4s→8s，带抖动）重试 5 次。
+- 调整：429/限流统一映射失败码 `RATE_LIMIT`，并**始终透传有效的 `providerRetryAfterMs`**（不再设 60s 阈值；rc.4 的“>60s 不透传”与中间版 rc.5 的 `QUOTA` 方案均撤销）。效果：冷却 > DSH `maxDelayMs`（默认 10s）→ 不重试、立即报错，冷却时长仍显示在可见 message 中；冷却 <=10s → 等待后重试；无 `retryAfterMs` 的 429 → 走 DSH 默认本地重试。5xx 仍为 `SERVER`。
+- 单元测试 22 项 + 集成测试 11 项连续两轮全绿（长冷却 3978000 → `code=RATE_LIMIT` 且透传 `providerRetryAfterMs=3978000`；短冷却 30000 → 透传 30000）；以预发布 `0.1.4-rc.6` 重新打包并安装；等待用户确认后再转正式版 `0.1.4`。
 ## 0.1.4-rc.4 (2027-01-02)（预发布）
 
 - 真实 429（`provider.free-limit`）时从 ACP JSON-RPC 错误 `error.data` 提取 `errorName`/`status`/`retryAfterMs`（白名单校验，非法值丢弃），并追加到可见错误文案，例如：`session/prompt failed: Internal error: Free usage limit reached. ... (provider.free-limit; HTTP 429; retry after 1h 6m 18s; retryAfterMs=3978000)`；诊断日志 `acp-prompt-error` 同步记录 `errorName`/`status`/`retryAfterMs`/`providerRetryAfterMs`。
