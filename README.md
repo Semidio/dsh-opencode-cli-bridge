@@ -35,10 +35,10 @@ npm run build
 
 # 打包并安装到 DSH profile（Desktop 的 profile 名是 desktop）
 npm pack
-dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.3.tgz
+dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.1.tgz
 ```
 
-仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.3.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.3.tgz`。
+仓库根目录已附预构建 tarball `dsh-opencode-bridge-next-0.1.4-rc.1.tgz`（可用 `node scripts/pack.mjs` 重建，不依赖 npm）（`package/` 顶层结构，与 `npm pack` 产物一致），可直接 `dsh plugin --profile desktop add ./dsh-opencode-bridge-next-0.1.4-rc.1.tgz`。
 
 也可以在 profile 的 `cordis.patch.yml` 手动加入（开发期热加载可直接指向构建产物）：
 

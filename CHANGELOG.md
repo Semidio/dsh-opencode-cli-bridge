@@ -1,12 +1,13 @@
 # Changelog
 
-## 0.1.4 (2027-01-02)
+## 0.1.4-rc.1 (2027-01-02)（预发布）
 
 - 变体改为随 DSH 会话的 agent preset 自动切换：`ptc`→`agent`，`chat`→`chat`，`minimal`→`minimal`，`standard` 等 legacy→视同 `ptc`→`agent`；DSH 0.4.1 已弃用的 `cordis` 不做兼容。移除模型 id 后缀选择（不再暴露 `@chat`/`@minimal` 模型）与 `exposeVariants` 配置；模型选择器只显示基础模型 id。
 - 新增 `resolvePreset`（通过 `ctx.agents.get(sessionId)` + `ctx.agentPresets.presetForSession/composedPreset`/session header 读取当前 preset），日志 `turn-started` 记录 `variant`/`mode`/`preset`；变体或执行模式变化时重建 OpenCode 会话。
 - 不再要求 DSH 必须提供 `run_code`（移除 `PTC_PRESET_REQUIRED`）：有 `run_code` 时直接 yield 真实 DSH root `run_code`（0.4.1 ptc 方式）；没有 `run_code`（0.4.0 的 chat/minimal/standard 等原生 preset）时走插件内兼容——OpenCode 仍只看到 `dsh_run_code`，桥接把当前会话可用 DSH 原生工具按标准 `Available run_code tool <name>:` SDK 格式注入工具描述（含参数 TS 类型），解析程序中的单个 `tools.<name>({...})` 调用并 yield 对应的真实 DSH 原生 tool call；无对应工具/多个调用/参数无法解析时返回 MCP 错误（`fallback-rejected` 日志），全部可用工具由当前 preset 声明 ∩ 变体白名单决定。
 - 兼容模式只做静态解析，不执行模型生成的程序；单个工具调用的结果（文本/图片）直接作为 MCP 工具结果回传 OpenCode。
-- 测试：单元 18 项（新增 preset→变体映射、fallback 解析器/SDK 描述）与集成 9 项（新增 preset 选变体、fallback 工具回退、缺失工具报错、模型列表无后缀）全部通过；版本 0.1.4 重打包并重装 desktop profile。
+- 测试：单元 18 项（新增 preset→变体映射、fallback 解析器/SDK 描述）与集成 9 项（新增 preset 选变体、fallback 工具回退、缺失工具报错、模型列表无后缀）全部通过；以预发布 `0.1.4-rc.1` 重新打包并重装 desktop profile。
+- 按 `dsh-opencode-bridge` 会话的版本约定，0.1.4 先作为预发布 `0.1.4-rc.1` 推送与验证；**等待用户确认后**再转正式版 `0.1.4`。
 
 ## 0.1.3 (2027-01-02)
 
