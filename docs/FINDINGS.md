@@ -276,6 +276,16 @@ Spike 07（`spikes/07-desktop-e2e/`）：把 `lib/index.js` 以临时 profile �
 - fallback 兼容：OpenCode 侧仍只暴露 MCP 工具 `dsh_run_code`（server `dsh` + `run_code`）。桥接把当前会话声明且通过变体白名单的 DSH 原生工具，按 DSH 标准 `tools:sdk` 格式（`Available `run_code` tool `<name>:` + 工具描述 + `tools.<name>: (args: {...}) => Promise<unknown>`；JSON Schema 转 TS 类型）生成 SDK，与兼容说明一起放入 `dsh_run_code` 工具描述（经 `buildToolDescription`/`filterSdk` 变体过滤）。OpenCode 调用时，桥接用静态扫描器（跳过字符串/注释，支持 `tools.name(...)`/`tools?.name?.(...)` 及 JS 字面量参数：单双引号、模板字符串、未加引号 key、尾逗号、嵌套对象/数组）解析程序：仅允许一个 `tools.<name>(args)` 调用；若工具不在可用列表、调用数≠1、参数无法解析或不是对象字面量 → 立即以 MCP `isError` 结果返回错误（不 yield DSH 工具调用，OpenCode 可据此修正）；否则 yield 对应的真实 DSH 原生 root tool call（`yield-root-native-tool`），下一个 DSH step 的 tool 结果（含图片）按现有 `resolveAwaiting` 回填 MCP。
 - 兼容边界：fallback 不执行模型生成的任意程序（避免在宿主进程运行不可信代码），只做单工具调用静态回退；不支持变量、循环、条件、多工具调用、结果后处理。fallback 下产物是真实 DSH 原生 root tool call（审批/auto-review 按 DSH 原生管线生效）。变体/执行模式变化时桥接重建 OpenCode 会话（`turn-mode-changed`）。
 - 测试：单元 18 项（新增 `variantForPreset` 映射、fallback 扫描/字面量解析/SDK 描述、工具白名单过滤/错误矩阵）+ 集成 9 项（新增 DSH preset chat → chat 变体（PTC 请求）、fallback 把 `await tools.web_search({query})` 回退为原生 `web_search` 调用并回填结果、缺失工具返回 MCP 错误不 yield、`listModels` 无后缀）全部通过；按 `dsh-opencode-bridge` 会话的版本约定，以预发布 `0.1.4-rc.1` 重打包并重装 desktop profile，等待用户确认后再转正式版 `0.1.4`。
+## 5.20 免费模型 429 根因：OpenCode 对名为 `dsh` 的 MCP server 冲突（2027-01-02）
+
+现象：用户 cmd 中 `opencode run --standalone --model opencode/deepseek-v4.1-flash-free` 正常返回；但 DSH 今日新闻会话（chat preset / fallback）与另一 agent 会话（ptc）在桥接隔离运行时中均报 `session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.`。
+- 隔离 DB 排查：真实 `~/.local/share/opencode/opencode.db` 有 1 条 `credential` 行（integration_id=`opencode`，label=Personal，OpenCode 登录），隔离运行时 DB 的 `credential` 为空；隔离环境无 `auth.json`（桥接有意不复制）。
+- 凭据同步实验：在隔离 ACP 启动后把真实 DB 中 `integration_id=opencode` 的行同步进隔离 DB，用 `opencode/deepseek-v4.1-flash-free` 冒烟可成功（stopReason=end_turn）。但进一步对照实验（不复制任何凭据、同一隔离环境、full config `agents.dsh`+policies、model 相同）显示：
+  - MCP server 名 `dsh` → 429；无 MCP server → 成功；MCP server 名 `bar` → 成功；`bridge`/`dshbridge`/`dsh2` → 成功；
+  - 即使没有凭据同步（无 `credential` 行、无 auth.json），`bar` 与无 MCP 仍然成功，只有 `dsh` 失败。
+- 结论：根因不是免费额度、不是凭据、也不是桥接 config/policies，而是 **MCP server 名为 `dsh` 与 OpenCode 冲突**（具体内部原因未深究；A/B 可稳定复现）。因此不需要也不应复制 OpenCode 登录凭据。
+- 修复：`McpGateway` 默认 `serverName` 与 `serverInfo.name` 由 `dsh` 改为 `dshbridge`（`acpServerEntry()` 的 `name` 同步）；OpenCode 模型看到的工具名变为 `dshbridge_run_code`；`variants.ts` 的 `mcp.use` allow 规则改为 `resource: dshbridge`；`buildToolDescription`/`fallback` 描述与 README 中的工具名同步更新；未引入凭据复制（turn.ts 恢复为不读真实 OpenCode DB）。
+- 验证：桥接真实冒烟（`OpenCodeTurn` + 真实 `opencode acp` + `opencode/deepseek-v4.1-flash-free`）在 server 名 `dshbridge` 下正常返回；`dsh` 名称可复现 429。按预发布约定版本升为 `0.1.4-rc.2`（rc.1→rc.2：同周期新增可感知行为修复）。
 ## 6. 下一步
 
 1. **端到端原型**（bridge-next 代码骨架）：DSH 插件注册 LlmAdapter（provider 如 `opencode-bridge`）→ 每轮 spawn `opencode acp` → `session/new|resume(cwd, mcpServers:[dsh])` → 运行期 HTTP/stdin MCP 网关（工具名 `run_code`，带每轮 token）→ 网关内用本次验证的 `PtcToolRegistry` 白名单入口执行 → 收集 logs/错误回传 OpenCode → 把 OpenCode 最终文本作为模型输出流回 DSH；首轮 `set_config_option(model/effort)` + `set_mode(<custom agent>)`。

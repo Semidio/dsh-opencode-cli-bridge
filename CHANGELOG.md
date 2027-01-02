@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4-rc.2 (2027-01-02)（预发布）
+
+- 修复 DSH 会话中免费模型（`opencode/*-free`）稳定报 `session/prompt failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.` 的问题：根因是 **OpenCode 对名为 `dsh` 的 MCP server 存在冲突/特殊处理**（同一隔离环境、同一模型、同一 config 下：MCP server 名 `dsh` → 429；`bar`/`dshbridge`/`dsh2` 或无 MCP → 正常）。
+- 将桥接的 MCP server 名由 `dsh` 改为 **`dshbridge`**（OpenCode 模型看到的工具名由 `dsh_run_code` 变为 `dshbridge_run_code`）；同步更新 `policies` 中 `mcp.use` 的 allow 规则、工具描述与 README。
+- 说明：排查过程中验证过把真实 OpenCode DB 的 `credential` 行（integration_id=`opencode`）同步到隔离 DB 可使请求成功，但对照实验证明**无需复制任何凭据**（无凭据时非 `dsh` 名称也正常），最终未引入凭据同步，仍只暴露免费模型/不复制 `auth.json`。
+- 单元测试 18 项 + 集成测试 9 项连续两轮全绿；以预发布 `0.1.4-rc.2` 重新打包并安装到 desktop profile；等待用户确认后再转正式版 `0.1.4`。
+
 ## 0.1.4-rc.1 (2027-01-02)（预发布）
 
 - 变体改为随 DSH 会话的 agent preset 自动切换：`ptc`→`agent`，`chat`→`chat`，`minimal`→`minimal`，`standard` 等 legacy→视同 `ptc`→`agent`；DSH 0.4.1 已弃用的 `cordis` 不做兼容。移除模型 id 后缀选择（不再暴露 `@chat`/`@minimal` 模型）与 `exposeVariants` 配置；模型选择器只显示基础模型 id。

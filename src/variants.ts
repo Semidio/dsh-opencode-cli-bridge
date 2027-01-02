@@ -38,7 +38,7 @@ const BASE_LOCAL_RULES: readonly OpenCodeRule[] = [
 const BASE_POLICIES: readonly OpenCodeRule[] = [
   { action: 'plugin.use', resource: '*', effect: 'deny' },
   { action: 'mcp.use', resource: '*', effect: 'deny' },
-  { action: 'mcp.use', resource: 'dsh', effect: 'allow' },
+  { action: 'mcp.use', resource: 'dshbridge', effect: 'allow' },
   { action: 'tool.use', resource: 'shell:*', effect: 'deny' },
   { action: 'tool.use', resource: 'edit:*', effect: 'deny' },
   { action: 'tool.use', resource: 'subagent:*', effect: 'deny' },
@@ -189,7 +189,7 @@ export function filterSdk(sdk: string, variant: BridgeVariant): string {
 /** 组合 MCP 工具描述：DSH PTC 程序说明 + 过滤后的 SDK。 */
 export function buildToolDescription(baseDescription: string | undefined, sdk: string, variant: BridgeVariant, compat = false): string {
   const intro = [
-    'Run a TypeScript/JavaScript program that calls DeepSeek Harness (DSH) tools. This tool (OpenCode name dsh_run_code) is the only way to reach DSH tools; inside the program call them as await tools.<name>(args).',
+    'Run a TypeScript/JavaScript program that calls DeepSeek Harness (DSH) tools. This tool (OpenCode name dshbridge_run_code) is the only way to reach DSH tools; inside the program call them as await tools.<name>(args).',
     compat
       ? 'Compatibility mode: this DSH session has no run_code root tool. The bridge parses the program and forwards its single tools.<name>(args) call to DSH as a native tool call; the DSH tool result (text/images) is returned to you directly. Unsupported programs or unavailable tools return an error.'
       : 'DSH executes every tools.* call under its own permissions, sandbox, approval and auto-review pipeline; the result returned to you contains the program output (inspect/console logs and errors).',

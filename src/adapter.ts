@@ -1,4 +1,4 @@
-/** OpenCode ↔ DSH LlmAdapter：OpenCode 作为 DSH 模型；MCP dsh_run_code 调用被映射为真实 DSH root run_code tool-call。 */
+/** OpenCode ↔ DSH LlmAdapter：OpenCode 作为 DSH 模型；MCP dshbridge_run_code 调用被映射为真实 DSH root run_code tool-call。 */
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';

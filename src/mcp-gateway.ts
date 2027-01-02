@@ -1,4 +1,4 @@
-/** Streamable HTTP MCP 网关：只暴露一个工具 `run_code`（server 名 `dsh` → OpenCode 模型看到 `dsh_run_code`）。 */
+/** Streamable HTTP MCP 网关：只暴露一个工具 `run_code`（server 名 `dshbridge` → OpenCode 模型看到 `dshbridge_run_code`）。 */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { errorText } from './util.js';
@@ -74,7 +74,7 @@ export class McpGateway {
   acpServerEntry(): { type: 'http'; name: string; url: string; headers: { name: string; value: string }[] } {
     return {
       type: 'http',
-      name: this.opts.serverName ?? 'dsh',
+      name: this.opts.serverName ?? 'dshbridge',
       url: this.url,
       headers: [{ name: 'Authorization', value: `Bearer ${this.token}` }],
     };
@@ -164,7 +164,7 @@ export class McpGateway {
       return { jsonrpc: '2.0', id, result: {
         protocolVersion,
         capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
-        serverInfo: { name: 'dsh', version: '0.1.0' },
+        serverInfo: { name: this.opts.serverName ?? 'dshbridge', version: '0.1.0' },
         instructions: 'DSH tool gateway. Use run_code to run TypeScript programs against DSH tools.',
       } };
     }

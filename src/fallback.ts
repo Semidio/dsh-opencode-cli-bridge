@@ -1,4 +1,4 @@
-/** 0.4.0 非 PTC preset 兼容：把 dsh_run_code 的程序内容回退为单个 DSH 原生工具调用。 */
+/** 0.4.0 非 PTC preset 兼容：把 dshbridge_run_code 的程序内容回退为单个 DSH 原生工具调用。 */
 import type { ToolWhitelist } from './wrapper.js';
 
 export interface FallbackToolSchema {
@@ -203,7 +203,7 @@ class LiteralParser {
   }
 }
 
-/** 把 dsh_run_code 的程序内容解析为单个 DSH 原生工具调用；不支持/无对应工具时返回错误。 */
+/** 把 dshbridge_run_code 的程序内容解析为单个 DSH 原生工具调用；不支持/无对应工具时返回错误。 */
 export function parseFallbackProgram(code: string, available: readonly string[]): FallbackParseResult {
   let calls: RawCall[];
   try { calls = scanToolCalls(code); } catch (error) { return { kind: 'error', message: 'DSH run_code compatibility: failed to scan program: ' + String(error instanceof Error ? error.message : error) }; }
@@ -211,7 +211,7 @@ export function parseFallbackProgram(code: string, available: readonly string[])
     return { kind: 'error', message: 'DSH run_code compatibility: no tools.<name>(...) call found in the program. This session has no run_code tool, so call exactly one available DSH tool as `await tools.<name>({ ... })`.' };
   }
   if (calls.length > 1) {
-    return { kind: 'error', message: 'DSH run_code compatibility: the program calls ' + calls.length + ' DSH tools (' + calls.map((c) => c.name).join(', ') + '). This session has no run_code tool; only a single tools.<name>({...}) call per dsh_run_code is supported. Split it into separate dsh_run_code calls.' };
+    return { kind: 'error', message: 'DSH run_code compatibility: the program calls ' + calls.length + ' DSH tools (' + calls.map((c) => c.name).join(', ') + '). This session has no run_code tool; only a single tools.<name>({...}) call per dshbridge_run_code is supported. Split it into separate dshbridge_run_code calls.' };
   }
   const call = calls[0]!;
   if (!available.includes(call.name)) {
@@ -231,12 +231,12 @@ export function filterFallbackTools(tools: readonly FallbackToolSchema[], whitel
   return tools.filter((tool) => whitelist.kind === 'all' ? !(whitelist.deny ?? []).includes(tool.name) : whitelist.allow.includes(tool.name));
 }
 
-/** 兼容模式下的基础说明（与标准 SDK 一起组成 dsh_run_code 的工具描述）。 */
+/** 兼容模式下的基础说明（与标准 SDK 一起组成 dshbridge_run_code 的工具描述）。 */
 export function buildFallbackBaseDescription(preset?: string): string {
   return [
     '## DSH run_code compatibility mode',
     'The current DSH session does not provide the `run_code` root tool' + (preset !== undefined ? ' (DSH preset: ' + preset + ')' : '') + '. This bridge parses the program content and forwards the single `tools.<name>(args)` call to DSH as a native DSH tool call.',
-    'Write exactly one DSH tool call per `dsh_run_code` invocation, using one of the tools declared in the SDK below: `await tools.<name>({ ...JSON arguments object... });`.',
+    'Write exactly one DSH tool call per `dshbridge_run_code` invocation, using one of the tools declared in the SDK below: `await tools.<name>({ ...JSON arguments object... });`.',
     'Variables, loops, conditionals, multiple tool calls and result post-processing are not supported; unsupported programs return an error. If the requested tool is not available in this DSH session, the call returns an error listing the available tools.',
     'The result returned by this tool is the DSH native tool result (text and images), not program output.',
   ].join('\n');
