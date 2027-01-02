@@ -702,7 +702,7 @@ v2 `error` 事件形状（2027-01-01 v2.7 免费额度耗尽实测）：
   "retryAfterMs":4190000}}
 ```
 
-0.1.15-rc.1 起映射：
+0.1.15 起映射：
 
 - 桥级仍产出 `UPSTREAM_ERROR`（`runCliBridge.errorCode` 兼容不变），但事件附 `upstream`：
   白名单 `type`/`message`/`status`/`retryAfterMs`（仅缺失 message/type 时回退解析 `response.body`

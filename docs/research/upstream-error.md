@@ -1,6 +1,6 @@
 # OpenCode 上游错误透传到 DSH（2027-01-01）
 
-> 关联版本：`0.1.15-rc.1`。用户现场：OpenCode 免费模型额度用尽返回 HTTP 429，DSH 里只看到
+> 关联版本：`0.1.15`（最终正式版，由 `0.1.15-rc.1` 转正）。用户现场：OpenCode 免费模型额度用尽返回 HTTP 429，DSH 里只看到
 > `Upstream model error` / `UPSTREAM_ERROR`，看不到真实原因与可再次尝试的冷却时间。
 
 ## 现象与真实事件
@@ -77,5 +77,10 @@ OpenCode v2.7 的 `type:"error"` 事件（用户实机）：
   运行时接受并原样保留全部字段。
 - 安装核对：desktop profile 为 `0.1.15-rc.1`，6 个核心 `lib` 文件（含 `upstream-error.js`）哈希与
   项目一致；`diagnostics.log` 出现 `BRIDGE_LOADED build=0.1.15-rc.1-2027-01-01.1`。
-- 受上游免费额度 429 限制，正常对话的真实 CLI 集成测试本轮无法完整复跑；桥接层用真实 429 事件、
-  fake CLI 单测与真实 DSH runtime 覆盖。
+- 受上游免费额度 429 限制，正常对话的真实 CLI 集成测试无法在 rc.1 当天完整复跑；桥接层用真实
+  429 事件、fake CLI 单测与真实 DSH runtime 覆盖。
+- **最终版 `0.1.15`（2027-01-02）复验**：上游免费额度恢复后，真实 OpenCode CLI 正常返回
+  `finish=stop` / `"OK"`；不可用模型仍返回 `provider.no-route` 与真实 message；真实 CLI 集成测试
+  `9/9` 全通过；安装 `0.1.15` 后真实 DSH 0.4 runtime 用已安装 adapter 返回完整
+  `block-start/reasoning-delta/text-delta/usage/finish(stop)` 流。desktop profile 为 `0.1.15`，
+  6 个核心 `lib` 哈希一致，`diagnostics.log` 出现 `BRIDGE_LOADED build=0.1.15-2027-01-02.1`。

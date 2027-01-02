@@ -6,6 +6,8 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件 · MIT License
 
+> **项目已收尾：`0.1.15`（2027-01-02）是最后一个版本。** 发布后主分支更名为 `legacy` 以保留历史代码，不再继续迭代或常规维护。
+
 ## 功能特性
 
 - **原生 adapter**——模型选择器出现 `opencode-bridge` provider，装好即用
