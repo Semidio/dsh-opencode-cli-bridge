@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # Windows：进程树清理（taskkill /T）、.cmd shim 解析等行为与平台强绑定，单测在 Windows 上跑才有代表性。
+    # 新版的集成测试（test/integration）基于 mock ACP + 真实 MCP 网关，不依赖真实 OpenCode CLI 或网络，因此一并运行。
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        node-version: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:integration

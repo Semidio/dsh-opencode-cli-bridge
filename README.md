@@ -1,5 +1,7 @@
 # dsh-opencode-bridge-next
 
+[![ci](https://github.com/semidio/dsh-opencode-cli-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/semidio/dsh-opencode-cli-bridge/actions/workflows/ci.yml)
+
 DeepSeek Harness (DSH) ↔ OpenCode 的 v2 桥接插件：**OpenCode 作为 DSH 的模型提供方（LlmAdapter）**，但**工具执行全部回到 DSH**——OpenCode 通过 MCP 调用 `dshbridge_run_code` 时，桥接从 DSH 模型流里 yield 一个**真实的 DSH `run_code` root tool call**，由 DSH 自己的 PTC 运行时执行；权限、审批、沙箱与 auto-review 都按 DSH 原生管线生效。
 
 > 与 v1 `dsh-opencode-cli-bridge` 的差别：v1 把 OpenCode 的工具留在 OpenCode 里执行；v2 把写文件、执行命令等动作迁回 DSH（PTC 工具），OpenCode 本地只保留只读工具，写/执行/子代理被 OpenCode 权限与策略禁用。
